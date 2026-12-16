@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backyard Ultra Crew</title>
+<meta name="description" content="Rennuhr, Verpflegungs-Log und Crew-Ansicht für Backyard Ultras.">
+<meta name="theme-color" content="#12392b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Backyard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0d1411);--pan:light-dark(#fff,#16201b);--ink:light-dark(#111714,#edf2ee);--mute:light-dark(#56625a,#94a39a);--line:light-dark(#d6dbd4,#2a3830);--acc:#ff5a1f;--forest:#12392b;--soft:light-dark(#ffe7dc,#3a2117)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--forest);color:#fff;padding-bottom:20px}
+.row1{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.row1 b{font:800 26px/1.05 "Barlow Condensed",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:#d7e6dd;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600}
+nav a.on{background:#fff;color:var(--forest)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clock{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end;max-width:1240px;margin:14px auto 0}
+.lbl{display:block;color:#a9c7b6;font-size:14px}
+.big{font:800 clamp(64px,13vw,150px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.mid{font:800 clamp(30px,5vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#stat small{display:block;font:500 15px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
+.acc{color:var(--acc)}
+main{max-width:1240px;margin:auto}
+.view{display:none}.view.on{display:block}
+#banner{background:var(--soft);padding:10px 16px;font-weight:500}
+h2{font:800 32px/1.05 "Barlow Condensed",sans-serif;margin:0}
+h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:26px 0 10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.clock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.clock>div:first-child{grid-column:1/-1}}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:active{transform:translateY(1px)}
+.hero{width:100%;min-height:76px;background:var(--acc);border:0;color:#fff;font:800 30px/1 "Barlow Condensed",sans-serif;border-radius:14px}
+.hero.done{background:var(--pan);color:var(--ink);border:2px solid var(--acc);font-size:22px}
+.lapsel{display:flex;align-items:center;gap:10px;margin-top:20px}
+.lapsel h2{flex:1;text-align:center}
+.lapsel button{width:52px;font-size:24px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tile{text-align:left;padding:10px 12px;min-height:66px;display:flex;flex-direction:column;justify-content:center}
+.tile b{font-weight:600;line-height:1.2}
+.tile small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:var(--soft);border-color:transparent;font-weight:600}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.sums div{background:var(--pan);padding:10px 12px}
+.sums b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.sums span{color:var(--mute);font-size:13px}
+.q{margin-bottom:12px}
+.q>span{font-weight:600;display:block;margin-bottom:4px}
+.ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.ten button{padding:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ten button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:9px 12px}
+.msg{display:flex;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.msg div{flex:1}
+.msg small{display:block;color:var(--mute);font-size:13px}
+.msg b{font-size:19px}
+.msg.done{border-left-color:var(--line);opacity:.6}
+.mute{color:var(--mute)}
+.empty{background:var(--pan);border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute)}
+.msgf{display:flex;gap:8px;margin-top:14px}
+.msgf button{background:var(--forest);color:#fff;border:0}
+.eta{background:var(--pan);border-radius:16px;padding:20px;border:1px solid var(--line)}
+.eta .big{color:var(--ink)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:20px;background:var(--forest);border-radius:4px}
+:root[data-theme=dark] .bar i{background:#4f9a78}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:#4f9a78}}
+.bar i.slow{background:var(--acc)}
+.bar.w{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
+#mini td,#mini th{padding:6px 8px}
+svg{display:block;width:100%}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--pan)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 10px}
+.frm .w{grid-column:1/-1}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pri{background:var(--forest);color:#fff;border:0}
+.warn{border-color:var(--acc);color:var(--acc)}
+.frow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.frow div{flex:1}
+.frow small{display:block;color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.ref{font-size:14px;margin-top:8px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.lk{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px}
+.lk b{display:block;font-size:18px}
+.lk code{display:block;font-size:13px;color:var(--mute);margin:4px 0 10px;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:8px;padding:6px;display:inline-block;margin-top:10px}
+.qr svg{width:150px;height:150px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:180px}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="row1"><b id="rname">Backyard Ultra</b>
+    <nav id="nav"><a href="#zelt">Zelt</a><a href="#strecke">Strecke</a><a href="#crew">Crew</a><a href="#auswertung">Auswertung</a><a href="#setup">Setup</a></nav>
+  </div>
+  <div class="clock">
+    <div><span class="lbl" id="clbl">Nächster Start in</span><span id="cd" class="big">--:--</span></div>
+    <div><span class="lbl">Runde</span><span id="lapno" class="mid">–</span></div>
+    <div><span class="lbl" id="slbl">Status</span><span id="stat" class="mid">Verbinde …</span></div>
+  </div>
+</header>
+<div id="banner" hidden></div>
+<main>
+<section id="v-zelt" class="view band">
+  <div class="grid2">
+    <div>
+      <button id="inBtn" class="hero">Reingekommen</button>
+      <div class="lapsel"><button id="prevL" aria-label="Vorherige Runde">‹</button><h2 id="tLap">–</h2><button id="nextL" aria-label="Nächste Runde">›</button></div>
+      <h3>Essen &amp; Trinken antippen</h3>
+      <div id="fgrid" class="fgrid"></div>
+      <div id="chips" class="chips"></div>
+      <div id="lapSum" class="sums"></div>
+    </div>
+    <div>
+      <h3>Wünsche von der Strecke</h3>
+      <div id="inbox"></div>
+      <h3>Check-in</h3>
+      <div id="qs"></div>
+      <label for="note">Notiz zu dieser Runde</label>
+      <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
+      <h3>Letzte Runden</h3>
+      <div class="scroll"><table id="mini"></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-strecke" class="view band">
+  <button id="halfBtn" class="hero">Halbe Runde – bin auf Kurs</button>
+  <h3>Bitte bereitlegen</h3>
+  <div id="wgrid" class="fgrid"></div>
+  <form id="msgF" class="msgf"><input id="msgT" maxlength="140" placeholder="Eigene Nachricht an die Crew" aria-label="Nachricht"><button>Senden</button></form>
+  <h3>Gesendet in dieser Runde</h3>
+  <div id="sent"></div>
+</section>
+
+<section id="v-crew" class="view band">
+  <div class="eta"><span class="lbl mute" id="etaL">Erwartet um</span><span id="etaT" class="big">–</span><div id="etaWhy" class="mute"></div></div>
+  <div class="grid2">
+    <div><h3>Offene Wünsche</h3><div id="cinbox"></div></div>
+    <div><h3>Letzter Check-in</h3><div id="clast"></div></div>
+  </div>
+  <h3>Rundenzeiten</h3>
+  <div id="cbars" class="bars"></div>
+</section>
+
+<section id="v-auswertung" class="view band">
+  <h2>Gesamt</h2>
+  <div id="tot" class="sums"></div>
+  <div id="perh" class="sums"></div>
+  <p class="mute ref">Zum Vergleich: Viele Ultraläufer peilen ca. 60–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p>
+  <h3>Gefühl über die Runden</h3>
+  <svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg>
+  <h3>Rundenzeiten</h3>
+  <div id="bars" class="bars"></div>
+  <h3>Wünsche von der Strecke</h3>
+  <div id="wbars" class="bars"></div>
+  <h3>Pro Runde</h3>
+  <div class="scroll"><table id="tbl"></table></div>
+  <div class="btns"><button id="csv">CSV kopieren</button></div>
+  <textarea id="csvOut" rows="6" hidden aria-label="CSV"></textarea>
+</section>
+
+<section id="v-setup" class="view band">
+  <h2>Rennen</h2>
+  <label for="raceSel">Aktives Rennen</label>
+  <select id="raceSel"></select>
+  <form id="raceF" class="frm">
+    <div class="w"><label for="rName">Name</label><input id="rName" required></div>
+    <div><label for="rStart">Start (Ortszeit)</label><input id="rStart" type="datetime-local" required></div>
+    <div><label for="rKm">Runde in km</label><input id="rKm" type="number" step="0.001" min="0.1"></div>
+  </form>
+  <div class="btns"><button id="rSave" class="pri">Änderungen speichern</button><button id="rNew">Als neues Rennen anlegen</button><button id="rTest">Testlauf ab jetzt</button></div>
+  <p class="mute ref">Der Backyard startet jede volle Stunde ab Startzeit neu. Startzeit des NRD Backyard bitte prüfen. Testläufe kannst du im Training nutzen und später vergleichen.</p>
+
+  <h2 style="margin-top:36px">Favoriten</h2>
+  <p class="mute">Werte pro Portion, so wie du sie im Rennen nimmst.</p>
+  <div id="flist"></div>
+  <form id="foodF" class="frm">
+    <input type="hidden" id="fId">
+    <div class="w"><label for="fName">Name / Portion</label><input id="fName" required placeholder="z.B. Gel 40 g"></div>
+    <div><label for="f_kcal">kcal</label><input id="f_kcal" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="f_carbs">Carbs g</label><input id="f_carbs" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="f_na">Natrium mg</label><input id="f_na" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="f_prot">Protein g</label><input id="f_prot" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="f_water">Wasser ml</label><input id="f_water" type="number" step="any" min="0" inputmode="decimal"></div>
+    <div><label for="f_caf">Koffein mg</label><input id="f_caf" type="number" step="any" min="0" inputmode="decimal"></div>
+  </form>
+  <div class="btns"><button id="fSave" class="pri">Favorit speichern</button><button id="fClear">Neu</button><button id="seed">Beispiel-Liste übernehmen</button></div>
+
+  <h2 style="margin-top:36px">Team-Sync</h2>
+  <div id="team"></div>
+
+  <h2 style="margin-top:36px">Daten</h2>
+  <div class="btns"><button id="reset" class="warn">Runden &amp; Nachrichten dieses Rennens löschen</button></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=3600e3;
+const Q=[['mood','Stimmung'],['bock','Bock'],['body','Körper'],['gut','Magen']];
+const QC=['#ff5a1f','#2f7de1','#1aa37a','#c23b8a'];
+const NUT=[['kcal','kcal',''],['carbs','Carbs','g'],['na','Natrium','mg'],['prot','Protein','g'],['water','Wasser','ml'],['caf','Koffein','mg']];
+const WISH=['Cola','Bouillon','Gel','Banane','Salz','Kaffee','Wasser','Iso','Socken wechseln','Blasen-Tape','Vaseline','Stirnlampe','Warme Jacke','Regenjacke','Toilette','Beine massieren','Bin langsamer','Alles gut'];
+const SEED=[['Gel',100,25,50,0,0,0],['Gel mit Koffein',100,25,50,0,0,75],['Banane',105,27,1,1,0,0],['Cola 3 dl',126,32,10,0,300,30],['Bouillon 2.5 dl',10,1,800,1,250,0],['Salztablette',0,0,200,0,0,0],['Wasser 5 dl',0,0,0,0,500,0],['Iso 5 dl',130,32,400,0,500,0],['Salzkartoffeln 100 g',80,18,300,2,0,0],['Riegel',200,35,80,4,0,0],['Käsebrot',260,28,500,12,0,0],['Gummibärchen 50 g',170,39,10,3,0,0],['Kaffee',5,0,5,0,200,90]];
+
+let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],subs=[],sel=null,formRace=null;
+
+const p2=n=>String(n).padStart(2,'0');
+const hm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const dur=ms=>{ms=Math.max(0,Math.round(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return h?h+':'+p2(m)+':'+p2(s):p2(m)+':'+p2(s)};
+const mins=ms=>Math.floor(ms/60000)+':'+p2(Math.round(ms%60000/1000)%60);
+const dl=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+
+/* storage backends */
+const LB={w:{},k:p=>'byu:'+p,
+  get(p){try{return JSON.parse(localStorage.getItem(LB.k(p)))}catch(e){return null}},
+  list(c){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('byu:'+c+'/')&&!k.slice(c.length+5).includes('/'))o.push(JSON.parse(localStorage.getItem(k)))}}catch(e){}return o},
+  emit(p){const c=p.slice(0,p.lastIndexOf('/'));(LB.w[c]||[]).forEach(f=>f(LB.list(c)));(LB.w[p]||[]).forEach(f=>f(LB.get(p)))},
+  set(p,o){try{localStorage.setItem(LB.k(p),JSON.stringify(o))}catch(e){}LB.emit(p);return Promise.resolve()},
+  del(p){try{localStorage.removeItem(LB.k(p))}catch(e){}LB.emit(p);return Promise.resolve()},
+  coll(c,cb){(LB.w[c]=LB.w[c]||[]).push(cb);cb(LB.list(c));return()=>{LB.w[c]=LB.w[c].filter(f=>f!==cb)}},
+  doc(p,cb){(LB.w[p]=LB.w[p]||[]).push(cb);cb(LB.get(p));return()=>{LB.w[p]=LB.w[p].filter(f=>f!==cb)}}};
+/* Firebase team sync: data lives under teams/<code>/..., the code is the secret */
+const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CONFIG:null;
+const qsp=new URLSearchParams(location.search);
+let TEAM=(qsp.get('team')||'').trim();
+try{if(TEAM)localStorage.setItem('byu-team',TEAM);else TEAM=localStorage.getItem('byu-team')||''}catch(x){}
+if(TEAM&&!qsp.get('team'))history.replaceState(null,'','?team='+encodeURIComponent(TEAM)+location.hash);
+function fbBackend(){
+  if(!CFG||TEAM.length<20||!window.firebase)return null;
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(CFG);
+    const fs=firebase.firestore();
+    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    const P=p=>'teams/'+TEAM+'/'+p;
+    return{
+      set:(p,o)=>{fs.doc(P(p)).set(o).catch(()=>toast('Sync-Fehler'));return Promise.resolve()},
+      del:p=>{fs.doc(P(p)).delete().catch(()=>toast('Löschen fehlgeschlagen'));return Promise.resolve()},
+      coll:(c,cb)=>fs.collection(P(c)).onSnapshot(s=>cb(s.docs.map(x=>x.data())),()=>toast('Sync-Fehler')),
+      doc:(p,cb)=>fs.doc(P(p)).onSnapshot(s=>cb(s.exists?s.data():null),()=>toast('Sync-Fehler'))};
+  }catch(x){return null}
+}
+
+const queue={};
+function put(p,o){const e=queue[p]||(queue[p]={busy:false,next:null});e.next=o;pump(p)}
+async function pump(p){const e=queue[p];if(e.busy||!e.next)return;e.busy=true;const o=e.next;e.next=null;try{await B.set(p,o)}catch(x){toast('Speichern fehlgeschlagen')}e.busy=false;pump(p)}
+const unsub=u=>{if(typeof u==='function')u()};
+
+/* race time */
+const ls=n=>race.start+(n-1)*H;
+const cur=()=>race?(Date.now()<race.start?0:Math.floor((Date.now()-race.start)/H)+1):0;
+const lapArr=()=>Object.values(laps).sort((a,b)=>a.n-b.n);
+const lt=l=>l.fin?l.fin-ls(l.n):null;
+const durs=()=>lapArr().map(lt).filter(d=>d>0&&d<H*1.5);
+const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const tot=items=>{const o={};NUT.forEach(([k])=>o[k]=0);(items||[]).forEach(i=>NUT.forEach(([k])=>o[k]+=(+i[k]||0)*(i.q||1)));return o};
+const sumsHTML=o=>NUT.map(([k,l,u])=>`<div><b>${Math.round(o[k])}</b><span>${u?u+' ':''}${l}</span></div>`).join('');
+
+function eta(){
+  const c=cur();if(c<1)return null;const s0=ls(c),L=laps['L'+c];
+  if(L&&L.fin)return{inn:true,t:L.fin};
+  const half=msgs.filter(m=>m.kind==='half'&&m.lap===c).sort((a,b)=>b.t-a.t)[0];
+  if(half)return{t:half.t+(half.t-s0),why:'aus Halbzeit-Meldung um '+hm(half.t)};
+  const d=durs().slice(-3);
+  if(d.length)return{t:s0+med(d),why:'Mittel der letzten '+(d.length>1?d.length+' Runden':'Runde')};
+  return{t:s0+50*60e3,why:'Schätzung 50 min, noch keine Runde gelaufen'};
+}
+const target=()=>{if(sel)return sel;const a=lapArr();const c=cur();const m=a.length?a[a.length-1].n:0;return Math.max(1,m,c&&laps['L'+c]?c:0)};
+const lapDoc=n=>laps['L'+n]||{n,items:[],sc:{},note:''};
+function saveLap(L){laps['L'+L.n]=L;put(`races/${rid}/laps/L${L.n}`,L);render()}
+
+/* header, every second */
+function tick(){
+  if(!race){$('#cd').textContent='--:--';$('#lapno').textContent='–';$('#stat').textContent=B?'Kein Rennen':'Verbinde …';return}
+  const now=Date.now(),c=cur();
+  if(c<1){$('#clbl').textContent='Start in';$('#cd').textContent=dur(race.start-now);$('#lapno').textContent='0';$('#slbl').textContent='Status';$('#stat').innerHTML='Vor dem Start';}
+  else{
+    $('#clbl').textContent='Nächster Start in';$('#cd').textContent=dur(race.start+c*H-now);$('#lapno').textContent=c;
+    const e=eta();
+    if(e.inn){$('#slbl').textContent='Im Zelt seit';$('#stat').innerHTML=esc(hm(e.t))+'<small>Runde in '+esc(mins(e.t-ls(c)))+'</small>'}
+    else{$('#slbl').textContent='Ankunft ca.';$('#stat').innerHTML='<span class="acc">'+esc(hm(e.t))+'</span><small>'+(e.t>now?'in '+esc(mins(e.t-now)):'überfällig seit '+esc(mins(now-e.t)))+'</small>'}
+  }
+  if(view==='crew')renderCrewEta();
+}
+
+/* views */
+let view='zelt';
+const VIEWS=['zelt','strecke','crew','auswertung','setup'];
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'zelt';VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===view));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));render()}
+window.addEventListener('hashchange',route);
+
+const msgHTML=(m,btn)=>`<div class="msg${m.done?' done':''}"><div><small>${esc(hm(m.t))} · Runde ${esc(m.lap)}</small><b>${esc(m.text)}</b></div>${btn&&!m.done?`<button data-done="${esc(m.id)}">Erledigt</button>`:''}</div>`;
+const openW=()=>msgs.filter(m=>m.kind!=='half'&&!m.done).sort((a,b)=>b.t-a.t);
+const needRace='<div class="empty">Noch kein Rennen. Lege im <a href="#setup">Setup</a> eines an, z.B. einen Testlauf.</div>';
+
+function renderZelt(){
+  if(!race){$('#fgrid').innerHTML=needRace;$('#inBtn').hidden=true;return}
+  $('#inBtn').hidden=false;
+  const c=cur(),Lc=laps['L'+c];
+  const b=$('#inBtn');
+  if(c<1){b.textContent='Rennen startet um '+hm(race.start);b.className='hero done';b.disabled=true}
+  else if(Lc&&Lc.fin){b.disabled=false;b.className='hero done';b.textContent=(b.dataset.arm?'Nochmals tippen: Ankunft löschen':'Runde '+c+' fertig um '+hm(Lc.fin)+' · korrigieren')}
+  else{b.disabled=false;b.className='hero';b.textContent='Reingekommen · Runde '+c}
+  const n=target(),L=lapDoc(n);
+  $('#tLap').textContent='Stopp nach Runde '+n+(L.fin?' · '+mins(lt(L)):'');
+  $('#fgrid').innerHTML=foods.length?foods.map(f=>`<button class="tile" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g C · ${Math.round(+f.na||0)} mg Na</small></button>`).join(''):'<div class="empty">Noch keine Favoriten. Im <a href="#setup">Setup</a> anlegen oder die Beispiel-Liste übernehmen.</div>';
+  $('#chips').innerHTML=(L.items||[]).map((i,x)=>`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${esc(i.q)}× ${esc(i.name)} −</button>`).join('');
+  $('#lapSum').innerHTML=sumsHTML(tot(L.items));
+  const sc=L.sc||{};
+  $('#qs').innerHTML=Q.map(([k,l])=>`<div class="q"><span>${l}${sc[k]?' · '+sc[k]:''}</span><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-q="${k}" data-v="${v}" class="${sc[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
+  const w=openW();$('#inbox').innerHTML=w.length?w.map(m=>msgHTML(m,true)).join(''):'<div class="empty">Keine offenen Wünsche.</div>';
+  const nt=$('#note');if(document.activeElement!==nt)nt.value=L.note||'';
+  const last=lapArr().slice(-5).reverse();
+  $('#mini').innerHTML=last.length?`<thead><tr><th>Runde</th><th>Zeit</th>${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`+
+    last.map(l=>`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
+    :'<tbody><tr><td class="mute">Noch keine Runden.</td></tr></tbody>';
+}
+const wishesOf=n=>msgs.filter(m=>m.kind!=='half'&&m.lap===n).sort((a,b)=>a.t-b.t).map(m=>m.text);
+function renderStrecke(){
+  $('#wgrid').innerHTML=WISH.map(w=>`<button class="tile" data-w="${esc(w)}"><b>${esc(w)}</b></button>`).join('');
+  const c=cur(),s=msgs.filter(m=>m.lap===c).sort((a,b)=>b.t-a.t);
+  $('#sent').innerHTML=s.length?s.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch nichts gesendet.</div>';
+}
+function renderCrewEta(){
+  if(!race){$('#etaT').textContent='–';$('#etaWhy').innerHTML=needRace;return}
+  const c=cur(),e=eta(),now=Date.now();
+  if(c<1){$('#etaL').textContent='Start um';$('#etaT').textContent=hm(race.start);$('#etaWhy').textContent='in '+dur(race.start-now);return}
+  if(e.inn){$('#etaL').textContent='Im Zelt seit';$('#etaT').textContent=hm(e.t);$('#etaWhy').textContent='Nächster Start in '+dur(race.start+c*H-now);return}
+  $('#etaL').textContent='Erwartet um';$('#etaT').textContent=hm(e.t);
+  $('#etaWhy').textContent=(e.t>now?'in '+mins(e.t-now):'überfällig seit '+mins(now-e.t))+' · '+e.why;
+}
+function barsHTML(){
+  const a=lapArr().filter(l=>l.fin);if(!a.length)return'<div class="empty">Noch keine Runde abgeschlossen.</div>';
+  const md=med(a.map(lt));
+  return a.map(l=>{const d=lt(l);return`<div class="bar"><span>R ${l.n}</span><i class="${d>md*1.08?'slow':''}" style="width:${Math.min(100,d/H*100).toFixed(1)}%"></i><span>${mins(d)}</span></div>`}).join('');
+}
+function renderCrew(){
+  renderCrewEta();
+  const w=openW();$('#cinbox').innerHTML=w.length?w.map(m=>msgHTML(m,true)).join(''):'<div class="empty">Keine offenen Wünsche.</div>';
+  const last=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length).pop();
+  $('#clast').innerHTML=last?`<div class="sums">${Q.map(([k,l])=>`<div><b>${last.sc[k]??'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(last.n)}${last.note?' · '+esc(last.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
+  $('#cbars').innerHTML=barsHTML();
+}
+function draw(){
+  const svg=$('#chart'),w=svg.clientWidth||600,h=240,pl=28,pr=74,pt=12,pb=28;
+  const a=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length);
+  if(!a.length){svg.innerHTML=`<text x="0" y="40" fill="currentColor" opacity=".6">Noch keine Check-ins.</text>`;return}
+  const n0=a[0].n,n1=Math.max(a[a.length-1].n,n0+1);
+  const X=n=>pl+(n-n0)/(n1-n0)*(w-pl-pr),Y=v=>pt+(10-v)/9*(h-pt-pb);
+  let g=[1,5,10].map(v=>`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".15"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="currentColor" opacity=".6">${v}</text>`).join('');
+  const step=Math.max(1,Math.ceil((n1-n0)/10));
+  for(let n=n0;n<=n1;n+=step)g+=`<text x="${X(n)}" y="${h-6}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">${n}</text>`;
+  const ends=[];
+  Q.forEach(([k,l],i)=>{const pts=a.filter(x=>x.sc[k]).map(x=>[X(x.n),Y(x.sc[k])]);if(!pts.length)return;
+    g+=`<polyline fill="none" stroke="${QC[i]}" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${QC[i]}"/>`).join('');
+    ends.push({y:pts[pts.length-1][1],x:pts[pts.length-1][0],l,c:QC[i]})});
+  ends.sort((p,q)=>p.y-q.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+  g+=ends.map(e=>`<text x="${w-pr+8}" y="${e.y+4}" font-size="13" font-weight="600" fill="${e.c}">${e.l}</text>`).join('');
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>{if(view==='auswertung')draw()});ro.observe($('#chart'));
+function renderStats(){
+  const a=lapArr(),all=tot(a.flatMap(l=>l.items||[])),done=a.filter(l=>l.fin).length;
+  $('#tot').innerHTML=sumsHTML(all);
+  const per={};NUT.forEach(([k])=>per[k]=done?all[k]/done:0);
+  $('#perh').innerHTML=NUT.map(([k,l,u])=>`<div><b>${Math.round(per[k])}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`).join('');
+  $('#bars').innerHTML=barsHTML();
+  const cnt={};msgs.filter(m=>m.kind!=='half').forEach(m=>cnt[m.text]=(cnt[m.text]||0)+1);
+  const wl=Object.entries(cnt).sort((x,y)=>y[1]-x[1]),mx=wl.length?wl[0][1]:1;
+  $('#wbars').innerHTML=wl.length?wl.map(([t,c])=>`<div class="bar w"><span>${esc(t)}</span><i style="width:${(c/mx*100).toFixed(1)}%"></i><span>${c}×</span></div>`).join(''):'<div class="empty">Noch keine Wünsche gesendet.</div>';
+  draw();
+  $('#tbl').innerHTML=`<thead><tr><th>Runde</th><th>Zeit</th>${NUT.map(([,l])=>`<th>${l}</th>`).join('')}${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>Wünsche</th><th>Notiz</th></tr></thead><tbody>`+
+    (a.length?a.map(l=>{const t=tot(l.items);return`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td>${NUT.map(([k])=>`<td>${Math.round(t[k])}</td>`).join('')}${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td style="text-align:left">${esc(wishesOf(l.n).join(', '))}</td><td style="text-align:left">${esc(l.note||'')}</td></tr>`}).join(''):`<tr><td colspan="${4+NUT.length+Q.length}" class="mute">Noch keine Runden.</td></tr>`)+'</tbody>';
+}
+function renderSetup(){
+  $('#raceSel').innerHTML=races.length?races.sort((a,b)=>b.start-a.start).map(r=>`<option value="${esc(r.id)}"${r.id===rid?' selected':''}>${esc(r.name)} · ${esc(new Date(r.start).toLocaleDateString('de-CH'))}</option>`).join(''):'<option value="">Noch kein Rennen</option>';
+  if(formRace!==(race&&race.id)){formRace=race&&race.id;
+    $('#rName').value=race?race.name:'NRD Backyard';$('#rStart').value=dl(race?race.start:new Date(2027,4,15,9,0).getTime());$('#rKm').value=race?race.km:6.706;}
+  $('#rSave').disabled=!race;
+  $('#flist').innerHTML=foods.length?foods.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><small>${NUT.map(([k,l,u])=>`${Math.round(+f[k]||0)} ${u||''} ${l}`).join(' · ')}</small></div><button data-fe="${esc(f.id)}">Bearbeiten</button><button data-fd="${esc(f.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Favoriten.</div>';
+  $('#seed').hidden=foods.length>0;
+  renderTeam();
+}
+let teamShown=null;
+function renderTeam(){
+  const key=(CFG?'c':'n')+(isLocal?'l':'s')+TEAM;if(teamShown===key)return;teamShown=key;
+  const t=$('#team');
+  if(!CFG){t.innerHTML='<div class="empty">Sync ist noch nicht eingerichtet. Trage die Firebase-Daten in config.js ein (siehe Anleitung). Bis dahin wird alles nur auf diesem Gerät gespeichert.</div>';return}
+  if(!TEAM||isLocal){
+    t.innerHTML=`<p class="mute">${TEAM?'Sync konnte nicht starten (kein Netz beim ersten Laden?). Seite mit Internet neu laden.':'Erstelle ein Team auf dem Tablet und öffne die Links dann auf den anderen Geräten.'}</p>
+      <div class="btns"><button id="tNew" class="pri">Team erstellen</button></div>
+      <label for="tCode">Oder Team-Code eingeben</label><div class="row"><input id="tCode" autocomplete="off"><button id="tJoin">Verbinden</button></div>`;
+    $('#tNew').addEventListener('click',()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);go([...a].map(b=>b.toString(16).padStart(2,'0')).join(''))});
+    $('#tJoin').addEventListener('click',()=>{const c=$('#tCode').value.trim();if(c.length<20){toast('Code zu kurz');return}go(c)});
+    return;
+  }
+  const base=location.origin+location.pathname+'?team='+encodeURIComponent(TEAM);
+  const L=[['Zelt','Tablet im Zelt','#zelt'],['Strecke','Dein Handy','#strecke'],['Crew','Für die Crew','#crew']];
+  const qr=u=>{try{const q=qrcode(0,'M');q.addData(u);q.make();return'<div class="qr">'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'</div>'}catch(x){return''}};
+  t.innerHTML=`<p class="mute">Verbunden. Alle, die einen dieser Links öffnen, sehen dieselben Daten. Gib sie nur deiner Crew.</p>
+    <div class="links">${L.map(([n,d,h])=>`<div class="lk"><b>${n}</b><span class="mute">${d}</span><code>${esc(base+h)}</code><button data-copy="${esc(base+h)}">Link kopieren</button><br>${qr(base+h)}</div>`).join('')}</div>
+    <div class="btns"><button id="tMove">Daten von diesem Gerät ins Team kopieren</button><button id="tLeave" class="warn">Team auf diesem Gerät trennen</button></div>`;
+  t.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Link kopiert'),()=>toast('Kopieren nicht möglich'))));
+  $('#tMove').addEventListener('click',()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('byu:')){B.set(k.slice(4),JSON.parse(localStorage.getItem(k)));n++}}}catch(x){}toast(n?n+' Einträge kopiert':'Keine lokalen Daten gefunden')});
+  $('#tLeave').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Sicher? Die Daten bleiben im Team.';return}try{localStorage.removeItem('byu-team')}catch(x){}location.href=location.pathname+'#setup'});
+}
+function go(code){try{localStorage.setItem('byu-team',code)}catch(x){}location.href=location.pathname+'?team='+encodeURIComponent(code)+'#setup'}
+function render(){
+  $('#rname').textContent=race?race.name:'Backyard Ultra';
+  if(view==='zelt')renderZelt();else if(view==='strecke')renderStrecke();else if(view==='crew')renderCrew();else if(view==='auswertung')renderStats();else renderSetup();
+  tick();
+}
+
+/* events */
+$('#inBtn').addEventListener('click',e=>{
+  const b=e.currentTarget,c=cur();if(c<1)return;const L=lapDoc(c);
+  if(L.fin){if(!b.dataset.arm){b.dataset.arm='1';setTimeout(()=>{delete b.dataset.arm;render()},4000);render();return}
+    delete b.dataset.arm;const o={...L};delete o.fin;saveLap(o);toast('Ankunft gelöscht');return}
+  sel=null;saveLap({...L,fin:Date.now()});toast('Runde '+c+' in '+mins(Date.now()-ls(c)));
+});
+$('#prevL').addEventListener('click',()=>{sel=Math.max(1,target()-1);render()});
+$('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(),1)?null:t;render()});
+$('#fgrid').addEventListener('click',e=>{const t=e.target.closest('[data-f]');if(!t||!rid)return;const f=foods.find(x=>x.id===t.dataset.f);if(!f)return;
+  const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i}));const i=items.find(x=>x.f===f.id);
+  if(i)i.q++;else items.push({f:f.id,name:f.name,q:1,...Object.fromEntries(NUT.map(([k])=>[k,+f[k]||0]))});
+  saveLap({...L,items});});
+$('#chips').addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(!t)return;const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i})),i=items[+t.dataset.r];if(!i)return;
+  if(i.q>1)i.q--;else items.splice(+t.dataset.r,1);saveLap({...L,items});});
+$('#qs').addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t||!rid)return;const L=lapDoc(target()),sc={...(L.sc||{})},v=+t.dataset.v;
+  if(sc[t.dataset.q]===v)delete sc[t.dataset.q];else sc[t.dataset.q]=v;saveLap({...L,sc});});
+let nTimer;
+$('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
+const doneClick=e=>{const t=e.target.closest('[data-done]');if(!t)return;const i=msgs.findIndex(x=>x.id===t.dataset.done);if(i<0)return;
+  const m={...msgs[i],done:true,doneAt:Date.now()};msgs=msgs.map((x,j)=>j===i?m:x);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Erledigt: '+m.text)};
+$('#inbox').addEventListener('click',doneClick);$('#cinbox').addEventListener('click',doneClick);
+function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}const c=cur();if(c<1){toast('Rennen läuft noch nicht');return}
+  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
+$('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
+$('#wgrid').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)send(t.dataset.w,'wish')});
+$('#msgF').addEventListener('submit',e=>{e.preventDefault();const v=$('#msgT').value.trim();if(!v)return;send(v,'text');$('#msgT').value=''});
+
+const raceFromForm=id=>({id,name:$('#rName').value.trim()||'Rennen',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
+function useRace(id){put('app/current',{raceId:id})}
+$('#raceSel').addEventListener('change',e=>{if(e.target.value)useRace(e.target.value)});
+$('#rSave').addEventListener('click',()=>{if(!race)return;const r=raceFromForm(race.id);if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);toast('Gespeichert')});
+$('#rNew').addEventListener('click',()=>{const r=raceFromForm(uid('r'));if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Rennen angelegt')});
+$('#rTest').addEventListener('click',()=>{const d=new Date();d.setSeconds(0,0);const r={id:uid('r'),name:'Testlauf '+d.toLocaleDateString('de-CH'),start:d.getTime(),km:6.706};put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Testlauf gestartet')});
+const fFields=NUT.map(([k])=>k);
+function clearFood(){$('#fId').value='';$('#fName').value='';fFields.forEach(k=>$('#f_'+k).value='')}
+$('#fClear').addEventListener('click',clearFood);
+$('#fSave').addEventListener('click',()=>{const name=$('#fName').value.trim();if(!name){toast('Name fehlt');$('#fName').focus();return}
+  const f={id:$('#fId').value||uid('f'),name};fFields.forEach(k=>f[k]=+$('#f_'+k).value||0);put('foods/'+f.id,f);clearFood();toast('Favorit gespeichert')});
+$('#flist').addEventListener('click',e=>{const ed=e.target.closest('[data-fe]'),dd=e.target.closest('[data-fd]');
+  if(ed){const f=foods.find(x=>x.id===ed.dataset.fe);if(!f)return;$('#fId').value=f.id;$('#fName').value=f.name;fFields.forEach(k=>$('#f_'+k).value=f[k]||'');$('#fName').focus()}
+  if(dd){if(!dd.dataset.arm){dd.dataset.arm='1';dd.textContent='Sicher?';return}B.del('foods/'+dd.dataset.fd).catch(()=>toast('Löschen fehlgeschlagen'))}});
+$('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};fFields.forEach((k,i)=>f[k]=s[i+1]);put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Werte sind Richtwerte, bitte prüfen')});
+$('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rid)return;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich alles von „'+(race?race.name:'')+'“ löschen?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen'},5000);return}
+  delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen';
+  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`))]).then(()=>toast('Gelöscht'),()=>toast('Löschen fehlgeschlagen'))});
+$('#csv').addEventListener('click',()=>{
+  const head=['runde','start','ankunft','rundenzeit_min',...NUT.map(([k])=>k),...Q.map(([k])=>k),'essen','wuensche','notiz'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=lapArr().map(l=>{const t=tot(l.items);return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.items||[]).map(i=>i.q+'x '+i.name).join('; '),wishesOf(l.n).join('; '),l.note||''].map(q).join(',')});
+  const txt=[head.join(','),...rows].join('\n');const o=$('#csvOut');o.value=txt;
+  navigator.clipboard.writeText(txt).then(()=>toast('CSV kopiert'),()=>{o.hidden=false;o.select();toast('Bitte manuell kopieren')});
+});
+
+/* boot */
+function watchRace(id){
+  subs.forEach(unsub);subs=[];laps={};msgs=[];sel=null;rid=id;race=races.find(r=>r.id===id)||null;
+  if(!id){render();return}
+  subs.push(B.coll(`races/${id}/laps`,a=>{laps={};a.forEach(l=>{if(l&&l.n)laps['L'+l.n]=l});render()}));
+  subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);render()}));
+}
+function start(b,local){
+  if(B)return;B=b;isLocal=local;
+  if(local){const bn=$('#banner');bn.hidden=false;bn.textContent='Nur auf diesem Gerät gespeichert. Für die Crew-Verbindung: Setup → Team-Sync.'}
+  else{const net=()=>{const bn=$('#banner');bn.hidden=navigator.onLine;bn.textContent='Kein Netz: Eingaben sind gespeichert und werden synchronisiert, sobald wieder Netz da ist.'};
+    window.addEventListener('online',net);window.addEventListener('offline',net);net()}
+  B.coll('foods',a=>{foods=a.filter(Boolean).sort((x,y)=>x.name.localeCompare(y.name,'de'));render()});
+  B.coll('races',a=>{races=a.filter(Boolean);race=races.find(r=>r.id===rid)||null;render()});
+  B.doc('app/current',d=>{const id=d&&d.raceId||null;if(id!==rid)watchRace(id);else render()});
+  render();
+}
+{const fb=fbBackend();start(fb||LB,!fb)}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* keep open: warn before closing while a race runs, keep screen awake */
+window.addEventListener('beforeunload',e=>{if(race&&cur()>0){e.preventDefault();e.returnValue=''}});
+let wake=null;
+async function keepAwake(){try{if(navigator.wakeLock&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(x){}}
+document.addEventListener('click',keepAwake);
+document.addEventListener('visibilitychange',keepAwake);
+route();
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
