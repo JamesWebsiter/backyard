@@ -275,6 +275,7 @@ dialog .in{padding:20px}
       <div class="w"><label for="rName">Name</label><input id="rName" required></div>
       <div><label for="rStart">Start (Ortszeit)</label><input id="rStart" type="datetime-local" required></div>
       <div><label for="rKm">Runde in km</label><input id="rKm" type="number" step="0.001" min="0.1"></div>
+      <div class="w"><label for="rLive">Live-Tracking-Link der Uhr (Garmin LiveTrack / Coros)</label><input id="rLive" type="url" inputmode="url" placeholder="https://livetrack.garmin.com/…"></div>
     </form>
     <div class="btns"><button id="rSave" class="pri">Speichern</button><button id="rNew">Als neues Rennen anlegen</button></div>
   </div>
@@ -327,6 +328,11 @@ dialog .in{padding:20px}
 
 <section id="v-strecke" class="view">
   <div id="torun"></div>
+  <div class="card">
+    <div class="gpsh"><div><b>⌚ Live-Tracking der Uhr</b><small>Garmin LiveTrack oder Coros Live Tracking starten, Link kopieren und hier einfügen. Die Crew öffnet die Karte dann mit einem Tippen. Funktioniert auch mit Bildschirm aus.</small></div></div>
+    <form id="liveF" class="msgf"><input id="liveIn" type="url" inputmode="url" placeholder="Link einfügen" aria-label="Live-Tracking-Link"><button>Speichern</button></form>
+    <div id="liveCur" class="mute small"></div>
+  </div>
   <div class="card" id="gpsBox"></div>
   <div class="card">
     <button id="halfBtn" class="heroBtn">Halbe Runde – bin auf Kurs</button>
@@ -347,6 +353,7 @@ dialog .in{padding:20px}
     <div id="etaT" class="etaBig">–</div>
     <div id="etaWhy" class="mute"></div>
     <div id="liveS"></div>
+    <a id="liveLink" class="btn pri" style="margin-top:12px;width:100%" target="_blank" rel="noopener noreferrer" hidden>⌚ Live-Karte der Uhr öffnen</a>
     <div id="map" hidden></div>
   </div>
   <div class="grid2">
@@ -598,6 +605,8 @@ const leftOf=f=>race&&+f.stock>0?+f.stock-used(f.id):null;
 const applies=(r,n)=>{const f=Math.max(1,+r.from||1),e=Math.max(1,+r.every||1);return n>=f&&(n-f)%e===0&&(!(+r.to)||n<=+r.to)};
 const ruleTxt=r=>{const f=+r.from||1,e=+r.every||1;return(e===1?'jede Runde':'alle '+e+' Runden')+(f>1?' ab Runde '+f:'')+(+r.to?' bis Runde '+r.to:'')};
 const loopKm=()=>race&&+race.km||6.706;
+const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||'').trim());
+function renderLiveLink(){const a=$('#liveLink'),u=race&&okUrl(race.live)?race.live.trim():'';a.hidden=!u;if(u)a.href=u}
 
 function liveStats(){
   const c=cur(),lv=live;if(!running()||!lv||lv.lap!==c||Date.now()-lv.t>3*60e3)return null;
@@ -798,6 +807,7 @@ function renderZelt(){
   const eb=$('#endBtn');if(!eb.dataset.arm)eb.textContent=race.end?'Rennen fortsetzen (Ende rückgängig)':'Rennen beenden (nicht mehr gestartet)';
 }
 function renderStrecke(){
+  $('#liveCur').innerHTML=race&&okUrl(race.live)?`Gespeichert: <a href="${esc(race.live)}" target="_blank" rel="noopener noreferrer">Live-Karte öffnen</a> · Für einen neuen Link einfach den neuen einfügen.`:'Noch kein Link gespeichert.';
   const tr=toRun().filter(m=>!m.done);
   $('#torun').innerHTML=tr.map(m=>`<div class="msg torun"><div><small>Von der Crew · ${esc(hm(m.t))}</small><b>${esc(m.text)}</b></div><button data-done="${esc(m.id)}">Gelesen</button></div>`).join('');
   renderGps();
@@ -813,6 +823,7 @@ function renderGps(){
    <div class="sums"><div><b>${km.toFixed(2)}</b><span>km diese Runde</span></div><div><b>${Math.max(0,loopKm()-km).toFixed(2)}</b><span>km übrig</span></div><div><b>${gps.pn?pace(gps.pn):'–'}</b><span>Tempo jetzt /km</span></div>${lv&&lv.diff!=null?`<div><b class="${lv.diff>=0?'good':'bad'}">${mins(lv.diff)}</b><span>Reserve bis Start</span></div>`:''}</div>`;
 }
 function renderCrewEta(){
+  renderLiveLink();
   if(!race){$('#etaT').textContent='–';$('#etaWhy').innerHTML=needRace;$('#liveS').innerHTML='';return}
   const c=cur(),now=Date.now();
   if(race.end){$('#etaL').textContent='Rennen beendet';$('#etaT').textContent=(race.loops||0)+' Runden';$('#etaWhy').textContent='';$('#liveS').innerHTML='';return}
@@ -986,7 +997,7 @@ function renderPack(){
 function renderRennen(){
   $('#raceSel').innerHTML=races.length?[...races].sort((a,b)=>b.start-a.start).map(r=>`<option value="${esc(r.id)}"${r.id===rid?' selected':''}>${esc(r.name)} · ${esc(new Date(r.start).toLocaleDateString('de-CH'))}</option>`).join(''):'<option value="">Noch kein Rennen</option>';
   if(formRace!==(race&&race.id)){formRace=race&&race.id;
-    $('#rName').value=race?race.name:'NRD Backyard';$('#rStart').value=dtl(race?race.start:new Date(2027,4,15,9,0).getTime());$('#rKm').value=race?race.km:6.706;}
+    $('#rName').value=race?race.name:'NRD Backyard';$('#rStart').value=dtl(race?race.start:new Date(2027,4,15,9,0).getTime());$('#rKm').value=race?race.km:6.706;$('#rLive').value=race&&race.live||'';}
   $('#rSave').disabled=!race;
 }
 let teamShown=null;
@@ -1083,6 +1094,8 @@ let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
 function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}if(!running()){toast('Rennen läuft gerade nicht');return}const c=cur();
   const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
+$('#liveF').addEventListener('submit',e=>{e.preventDefault();const v=$('#liveIn').value.trim();if(!race){toast('Kein Rennen aktiv');return}if(!okUrl(v)){toast('Bitte den Link mit https:// einfügen');return}
+  race={...race,live:v};put('races/'+race.id,race);$('#liveIn').value='';formRace=null;toast('Live-Link gespeichert – die Crew sieht ihn jetzt');render()});
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
 $('#wgrid').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)send(t.dataset.w,'wish')});
 $('#msgF').addEventListener('submit',e=>{e.preventDefault();const v=$('#msgT').value.trim();if(!v)return;send(v,'text');$('#msgT').value=''});
@@ -1102,7 +1115,7 @@ $('#pkText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 $('#pkSeed').addEventListener('click',()=>{PACK_SEED.forEach((t,i)=>addPack(t,i));toast('Vorschlagsliste übernommen')});
 $('#pkReset').addEventListener('click',()=>{pack.filter(p=>p.done).forEach(p=>put('pack/'+p.id,{...p,done:false}));toast('Häkchen entfernt')});
 
-const raceFromForm=id=>({...(races.find(r=>r.id===id)||{}),id,name:$('#rName').value.trim()||'Rennen',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
+const raceFromForm=id=>({...(races.find(r=>r.id===id)||{}),id,name:$('#rName').value.trim()||'Rennen',live:okUrl($('#rLive').value)?$('#rLive').value.trim():'',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
 const useRace=id=>put('app/current',{raceId:id});
 $('#raceSel').addEventListener('change',e=>{if(e.target.value)useRace(e.target.value)});
 $('#rSave').addEventListener('click',()=>{if(!race)return;const r=raceFromForm(race.id);if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);toast('Gespeichert')});
