@@ -1,5 +1,5 @@
 ﻿// Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
-// fÃ¤llt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurÃ¼ck.
+// fällt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurück.
 const C = 'backyard-v2';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
