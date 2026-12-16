@@ -2,319 +2,447 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Backyard Ultra Crew</title>
 <meta name="description" content="Rennuhr, Verpflegungs-Log und Crew-Ansicht für Backyard Ultras.">
-<meta name="theme-color" content="#12392b">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Backyard">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0d1411);--pan:light-dark(#fff,#16201b);--ink:light-dark(#111714,#edf2ee);--mute:light-dark(#56625a,#94a39a);--line:light-dark(#d6dbd4,#2a3830);--acc:#ff5a1f;--forest:#12392b;--soft:light-dark(#ffe7dc,#3a2117);--ok:light-dark(#dff0e6,#173426)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1110);--pan:light-dark(#fff,#171c1a);--pan2:light-dark(#eef0f3,#202723);--ink:light-dark(#121614,#eef2ef);--mute:light-dark(#69716d,#97a29c);--line:light-dark(#e3e6ea,#29312d);--acc:#ff5a1f;--pri:light-dark(#17573f,#5cc497);--soft:light-dark(#fff0e9,#3a2117);--ok:light-dark(#e4f3ea,#17322a);--grad:linear-gradient(140deg,#21805b,#0f3a2a);--sh:0 1px 2px rgb(0 0 0/.04),0 6px 18px rgb(0 0 0/.05)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.top{background:var(--forest);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:18px}
-.row1{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
-.row1 b{font:800 26px/1.05 "Barlow Condensed",sans-serif}
-.seg{display:flex;background:#0b2a1f;border-radius:12px;padding:4px}
-.seg a{color:#d7e6dd;text-decoration:none;padding:10px 18px;border-radius:9px;font:800 20px/1 "Barlow Condensed",sans-serif}
-.seg a.on{background:var(--acc);color:#fff}
-#sub{display:flex;flex-wrap:wrap;gap:4px;max-width:1240px;margin:12px auto 0}
-#sub a{color:#d7e6dd;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}
-#sub a.on{background:#fff;color:var(--forest)}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-.clock{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:end;max-width:1240px;margin:14px auto 0}
-body.g-pre .clock{display:none}
-.lbl{display:block;color:#a9c7b6;font-size:14px}
-.big{font:800 clamp(64px,13vw,150px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.midnum{font:800 clamp(30px,5vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-#stat small{display:block;font:500 15px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
-.acc{color:var(--acc)}
-main{max-width:1240px;margin:auto}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1100px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+
+/* header */
+header.app{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px}
+h1{font:800 34px/1.05 "Barlow Condensed",sans-serif;margin:0;flex:1}
+.pill{flex:none;font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--pan);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.live{color:var(--pri)}
+.segs{display:flex;gap:4px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:10px}
+.segs[hidden]{display:none}
+.segs a{flex:1;text-align:center;color:var(--mute);text-decoration:none;padding:9px 4px;font-size:15px;border-radius:10px;font-weight:600;white-space:nowrap}
+.segs a.on{background:var(--pri);color:var(--pan)}
+
+/* bottom tab bar */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--pan);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+#tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;padding:6px 0;position:relative;min-height:54px}
+#tabbar a.on{color:var(--pri)}
+#tabbar svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabbar .badge{position:absolute;top:0;left:calc(50% + 6px)}
+.badge{background:var(--acc);color:#fff;border-radius:99px;font:700 12px/1 Barlow,sans-serif;padding:4px 7px;min-width:22px;text-align:center}
+.badge:empty{display:none}
+
+/* building blocks */
 .view{display:none}.view.on{display:block}
-#banner{background:var(--soft);padding:10px 16px;font-weight:500}
-h2{font:800 32px/1.05 "Barlow Condensed",sans-serif;margin:0}
-h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:26px 0 10px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
-@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.clock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.clock>div:first-child{grid-column:1/-1}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--sh);margin-top:14px}
+.card>h3:first-child{margin-top:0}
+h2{font:800 28px/1.05 "Barlow Condensed",sans-serif;margin:28px 0 10px}
+h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 10px}
+.intro{color:var(--mute);margin:4px 0 0;max-width:62ch}
+.mute{color:var(--mute)}.small{font-size:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+#banner{background:var(--soft);padding:10px 16px;font-weight:500;border-radius:14px;margin-top:10px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button,.btn{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+button,.btn{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:inherit;text-decoration:none}
 button:active{transform:translateY(1px)}
-.hero{width:100%;min-height:76px;background:var(--acc);border:0;color:#fff;font:800 30px/1 "Barlow Condensed",sans-serif;border-radius:14px}
-.hero.done{background:var(--pan);color:var(--ink);border:2px solid var(--acc);font-size:22px}
-.lapsel{display:flex;align-items:center;gap:10px;margin-top:20px}
-.lapsel h2{flex:1;text-align:center}
-.lapsel button{width:52px;font-size:24px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.tile{text-align:left;padding:10px 12px;min-height:66px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.tile b{font-weight:600;line-height:1.2}
-.tile small{color:var(--mute);font-size:13px}
+button:disabled{opacity:.55;cursor:default}
+.pri{background:var(--pri);color:var(--pan);border-color:transparent}
+.warn{border-color:var(--acc);color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:9px 12px}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(--acc)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0 0}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 10px}
+.frm .w{grid-column:1/-1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:160px}
+.empty{background:var(--pan2);border-radius:14px;padding:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:20;font-weight:500}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* home */
+.hero{background:var(--grad);color:#fff;border-radius:26px;padding:22px;box-shadow:0 10px 30px rgb(15 58 42/.25);margin-top:6px}
+.kick{display:block;letter-spacing:.18em;text-transform:uppercase;font-size:13px;font-weight:600;color:#bfe3cf}
+.hname{display:block;font:800 34px/1.05 "Barlow Condensed",sans-serif;margin-top:4px}
+.hsub{color:#d6ebdf}
+.hbig{font:800 clamp(52px,13vw,88px)/1 "Barlow Condensed",sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
+.hbtn{display:inline-flex;margin-top:14px;background:#fff;color:#0f3a2a;font-weight:700;padding:11px 18px;border-radius:99px;text-decoration:none}
+.hprog{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.hprog b{font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:0}
+.pbar{height:8px;border-radius:99px;background:rgb(255 255 255/.25);margin-top:10px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:inherit;background:#fff}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--sh)}
+.step .num{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--acc);font:800 22px/1 "Barlow Condensed",sans-serif}
+.step.done .num{background:var(--ok);color:var(--pri)}
+.step b{font-size:18px;display:block;line-height:1.2}
+.step small{color:var(--mute);font-size:14px;display:block}
+.step .go{text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.step:not(.done) .go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.who{display:grid;gap:8px}
+.who a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 4px;border-bottom:1px solid var(--line)}
+.who a:last-child{border-bottom:0}
+.who .e{font-size:26px}
+.who small{display:block;color:var(--mute);font-size:14px}
+.lb{display:grid}
+.lb button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:10px 2px;font-weight:500}
+.lb button:last-child{border-bottom:0}
+.lb .rk{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--mute)}
+.lb .on .rk{color:var(--acc)}
+.lb small{display:block;color:var(--mute);font-size:13px}
+.lb .lp{font:800 24px/1 "Barlow Condensed",sans-serif;text-align:right}
+.lb .lp small{font:500 12px Barlow,sans-serif}
+details.card{padding:0}
+details.card>summary{list-style:none;cursor:pointer;padding:15px 16px;font:700 21px/1.1 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";font-size:26px;color:var(--mute);font-family:Barlow,sans-serif}
+details.card[open]>summary::after{content:"−"}
+details.card>div{padding:0 16px 16px}
+.guide p{margin:0 0 8px}
+
+/* race clock */
+#clock{display:none;margin-top:6px}
+body.g-race #clock{display:grid}
+#clock{background:var(--grad);color:#fff;border-radius:22px;padding:16px 18px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end;box-shadow:0 10px 30px rgb(15 58 42/.2)}
+@media(max-width:700px){#clock{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#clock>div:first-child{grid-column:1/-1}}
+.lbl{display:block;color:#bfe3cf;font-size:14px}
+.big{font:800 clamp(54px,12vw,120px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.midnum{font:800 clamp(28px,5vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#stat small{display:block;font:500 15px Barlow,sans-serif;color:#d6ebdf;margin-top:4px}
+.acc{color:#ffb08f}
+
+/* race views */
+.heroBtn{width:100%;min-height:78px;background:var(--acc);border:0;color:#fff;font:800 30px/1 "Barlow Condensed",sans-serif;border-radius:20px;box-shadow:0 8px 22px rgb(255 90 31/.3)}
+.heroBtn.done{background:var(--pan);color:var(--ink);border:2px solid var(--acc);font-size:22px;box-shadow:none}
+.lapsel{display:flex;align-items:center;gap:10px;margin-top:14px}
+.lapsel h3{flex:1;text-align:center;margin:0}
+.lapsel button{width:52px;font-size:24px;border-radius:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:8px 10px;min-height:66px;border-radius:16px;justify-content:stretch}
+.tile b{font-weight:600;line-height:1.2;display:block}
+.tile small{color:var(--mute);font-size:13px;display:block;font-weight:500}
+.tile em{font-style:normal;font-size:12px;font-weight:700;color:var(--pri)}
+.tile em.low{color:var(--acc)}
 .tile.add{border:2px dashed var(--acc);color:var(--acc);background:transparent}
+.tile.add .ic{background:var(--soft);color:var(--acc)}
+.ic{width:46px;height:46px;border-radius:13px;background:var(--pan2);display:grid;place-items:center;font-size:26px;line-height:1;overflow:hidden;flex:none}
+.ic img{width:100%;height:100%;object-fit:cover}
+.ic.big{width:84px;height:84px;font-size:46px;border-radius:20px}
+.ic.sm{width:24px;height:24px;font-size:15px;border-radius:7px;display:inline-grid;vertical-align:middle}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chip{background:var(--soft);border-color:transparent;font-weight:600}
+.chip{background:var(--soft);border-color:transparent;font-weight:600;border-radius:99px;padding:6px 12px 6px 6px}
 .ago{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .ago span{color:var(--mute);font-size:14px;margin-right:4px}
-.ago button{min-height:38px;padding:4px 12px}
-.ago button.on{background:var(--forest);color:#fff;border-color:var(--forest)}
-.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+.ago button{min-height:38px;padding:4px 12px;border-radius:99px}
+.ago button.on{background:var(--pri);color:var(--pan);border-color:transparent}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:12px}
 .sums div{background:var(--pan);padding:10px 12px}
 .sums b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .sums span{color:var(--mute);font-size:13px}
+.sums .good{color:var(--pri)}.sums .bad{color:var(--acc)}
 .q{margin-bottom:12px}
 .q>span{font-weight:600;display:block;margin-bottom:4px}
 .ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
-.ten button{padding:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ten button{padding:0;font-weight:600;font-variant-numeric:tabular-nums;border-radius:10px}
 .ten button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .syms{display:flex;flex-wrap:wrap;gap:6px}
-.syms button{min-height:40px;padding:4px 12px}
-.syms button.on{background:var(--soft);border-color:var(--acc);font-weight:600}
+.syms button{min-height:40px;padding:4px 12px;border-radius:99px;font-weight:500}
+.syms button.on{background:var(--soft);border-color:var(--acc);font-weight:700}
 .syms button.red.on{background:var(--acc);color:#fff}
-label{display:block;font-weight:600;margin:12px 0 4px}
-input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:9px 12px}
-input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(--acc)}
-.chk{display:flex;gap:8px;align-items:center;font-weight:500;margin:12px 0 0}
-.msg{display:flex;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:8px}
+.msg{display:flex;gap:10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:8px}
 .msg div{flex:1}
 .msg small{display:block;color:var(--mute);font-size:13px}
 .msg b{font-size:19px}
-.msg.note{border-left-color:var(--forest)}
+.msg.note{border-left-color:var(--pri)}
 .msg.note b{font-size:17px;font-weight:500}
-.mute{color:var(--mute)}
-.empty{background:var(--pan);border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute)}
+.msg.torun{border-color:var(--acc);background:var(--soft)}
+.msg.torun b{font-size:22px}
 .msgf{display:flex;gap:8px;margin:10px 0}
-.msgf button{background:var(--forest);color:#fff;border:0}
-.eta{background:var(--pan);border-radius:16px;padding:20px;border:1px solid var(--line)}
-.box{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
-.box h3{margin-top:0}
-.pi{width:100%;justify-content:flex-start;text-align:left;margin-bottom:6px;font-size:18px}
+.msgf button{background:var(--pri);color:var(--pan);border:0}
+.pi{width:100%;justify-content:flex-start;text-align:left;margin-bottom:6px;font-size:18px;border-radius:14px}
 .pi.ok{background:var(--ok);color:var(--mute);text-decoration:line-through}
-.hint{border-left:5px solid var(--acc);background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:500}
+.hint{border-left:5px solid var(--acc);background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:8px;font-weight:500}
 .hint.red{background:var(--acc);color:#fff}
+.etaBig{font:800 clamp(64px,16vw,130px)/.95 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#map{height:280px;border-radius:16px;margin-top:12px;overflow:hidden;z-index:0}
+#map[hidden]{display:none}
+.gpsh{display:flex;gap:12px;align-items:center;justify-content:space-between}.gpsh button{flex:none}
+.gpsh small{display:block;color:var(--mute);font-size:14px}
+.gpsh b{font-size:19px}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
-.bar i{display:block;height:20px;background:var(--forest);border-radius:4px}
-@media(prefers-color-scheme:dark){.bar i{background:#4f9a78}}
+.bar{display:grid;grid-template-columns:3.4em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:20px;background:var(--pri);border-radius:6px}
 .bar i.slow{background:var(--acc)}
 .bar.w{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
+.lnk{min-height:0;border:0;background:none;padding:0;color:var(--pri);text-decoration:underline;font-weight:700}
 svg{display:block;width:100%}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--pan)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--pan)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{font-weight:600;color:var(--mute);font-size:14px}
-#mini td,#mini th{padding:6px 8px}
-.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 10px}
-.frm .w{grid-column:1/-1}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.pri{background:var(--forest);color:#fff;border:0}
-.warn{border-color:var(--acc);color:var(--acc)}
-.frow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.frow div{flex:1}
+.frow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.frow>div{flex:1}
 .frow small{display:block;color:var(--mute);font-size:13px}
 .frow.done b{text-decoration:line-through;color:var(--mute)}
 .frow input[type=checkbox]{width:24px;height:24px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
-#toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-.ref{font-size:14px;margin-top:8px}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
-.lk{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px}
-.lk b{display:block;font-size:18px}
-.lk code{display:block;font-size:13px;color:var(--mute);margin:4px 0 10px;overflow-wrap:anywhere}
-.qr{background:#fff;border-radius:8px;padding:6px;display:inline-block;margin-top:10px}
-.qr svg{width:150px;height:150px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1;min-width:160px}
 .scan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.scan .btn{margin:0;min-height:84px;flex-direction:column;background:var(--forest);color:#fff;border:0;font:800 22px/1.1 "Barlow Condensed",sans-serif;text-align:center}
-.scan .btn small{font:500 14px Barlow,sans-serif;color:#cfe0d6}
+.scan .btn{margin:0;min-height:84px;flex-direction:column;background:var(--grad);color:#fff;border:0;font:800 22px/1.1 "Barlow Condensed",sans-serif;text-align:center;border-radius:20px}
+.scan .btn small{font:500 14px Barlow,sans-serif;color:#d6ebdf}
 .scan .btn.alt{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
 .scan .btn.alt small{color:var(--mute)}
 .tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.tpl button{min-height:38px;font-size:15px}
+.tpl button{min-height:38px;font-size:15px;border-radius:99px}
 .cmpl{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
 .cmpl label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
-dialog{border:0;border-radius:18px;padding:0;width:min(680px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.lk{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:14px}
+.lk b{display:block;font-size:18px}
+.lk code{display:block;font-size:13px;color:var(--mute);margin:4px 0 10px;overflow-wrap:anywhere}
+.qr{background:#fff;border-radius:10px;padding:6px;display:inline-block;margin-top:10px}
+.qr svg{width:150px;height:150px}
+dialog{border:0;border-radius:24px;padding:0;width:min(680px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.55)}
-dialog .band{padding-block:20px}
+dialog .in{padding:20px}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dhead h2{margin:0;flex:1}
 #scanMsg{min-height:1.5em;margin:10px 0 0}
 .modes{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
 .modes label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
+.imgrow{display:flex;gap:14px;align-items:center;margin-top:4px}
+.imgrow .btns{margin:0}
+.emos{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emos button{min-height:40px;width:44px;padding:0;font-size:22px;border-radius:10px}
+.emos button.on{border-color:var(--acc);background:var(--soft)}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important;color:#000;font:13pt Barlow,sans-serif}#print table{border-collapse:collapse}#print td,#print th{border:1px solid #999;padding:6px 10px;text-align:left;white-space:normal}body{padding:0;background:#fff}}
 </style>
 </head>
-<body class="g-mid">
-<header class="top band">
-  <div class="row1"><b id="rname">Backyard Ultra</b>
-    <div class="seg" id="seg"><a href="#produkte" data-g="pre">Prerace</a><a href="#zelt" data-g="mid">Midrace</a></div>
-  </div>
-  <nav id="sub"></nav>
-  <div class="clock">
-    <div><span class="lbl" id="clbl">Nächster Start in</span><span id="cd" class="big">--:--</span></div>
-    <div><span class="lbl">Runde</span><span id="lapno" class="midnum">–</span></div>
-    <div><span class="lbl" id="slbl">Status</span><span id="stat" class="midnum">Lädt …</span></div>
+<body class="g-home">
+<header class="app">
+  <div class="wrap">
+    <div class="topbar"><h1 id="ptitle">Home</h1><span id="sync" class="pill">Lädt …</span></div>
+    <nav id="sub" class="segs" hidden></nav>
+    <div id="banner" hidden></div>
   </div>
 </header>
-<div id="banner" hidden></div>
-<main>
+<main class="wrap">
+<section id="clock">
+  <div><span class="lbl" id="clbl">Nächster Start in</span><span id="cd" class="big">--:--</span></div>
+  <div><span class="lbl">Runde</span><span id="lapno" class="midnum">–</span></div>
+  <div><span class="lbl" id="slbl">Status</span><span id="stat" class="midnum">–</span></div>
+</section>
 
-<!-- PRERACE -->
-<section id="v-produkte" class="view band">
-  <h2>Produkte</h2>
-  <p class="mute">Alles, was du im Rennen isst oder trinkst. Scanne den Barcode oder fotografiere die Nährwerttabelle, die Werte werden ausgefüllt.</p>
-  <div class="scan">
-    <button class="btn" data-newprod="scan">Produkt scannen<small>Barcode oder Etikett</small></button>
-    <button class="btn alt" data-newprod="manual">Von Hand erfassen<small>Werte selbst eintippen</small></button>
+<!-- HOME -->
+<section id="v-home" class="view">
+  <div class="hero" id="hero"></div>
+  <h2>So startest du</h2>
+  <div class="steps" id="steps"></div>
+  <h2>Wer braucht was im Rennen?</h2>
+  <div class="card who">
+    <a href="#zelt"><span class="e">⛺</span><span><b>Tablet im Zelt</b><small>Ankunft, Essen, Check-in, was bereitliegen muss</small></span><span class="mute">›</span></a>
+    <a href="#strecke"><span class="e">🏃</span><span><b>Dein Handy</b><small>GPS live, Wünsche an die Crew, Nachrichten der Crew</small></span><span class="mute">›</span></a>
+    <a href="#crew"><span class="e">👥</span><span><b>Handy der Crew</b><small>Wann du ankommst, was du willst, Essen eintragen</small></span><span class="mute">›</span></a>
   </div>
-  <h3>Deine Produkte</h3>
-  <div id="flist"></div>
-  <div class="btns"><button id="seed">Beispiel-Liste übernehmen</button></div>
+  <h2>Deine Läufe</h2>
+  <div class="card"><div class="lb" id="lb"></div><div class="btns"><a class="btn" href="#rennen">Rennen verwalten</a></div></div>
+  <h2>Backyard-Wissen</h2>
+  <div id="guides"></div>
 </section>
 
-<section id="v-plan" class="view band">
-  <h2>Stopp-Plan</h2>
-  <p class="mute">Was die Crew bei welchem Stopp bereitlegt. Die Crew sieht im Rennen automatisch «Nächster Stopp: bereitlegen» und hakt ab.</p>
-  <div class="frm">
-    <div class="w"><label for="plText">Was bereitlegen?</label><input id="plText" maxlength="80" placeholder="z.B. Flasche mit Iso füllen"></div>
-    <div><label for="plFrom">ab Runde</label><input id="plFrom" type="number" min="1" value="1" inputmode="numeric"></div>
-    <div><label for="plEvery">alle … Runden</label><input id="plEvery" type="number" min="1" value="1" inputmode="numeric"></div>
-    <div><label for="plTo">bis Runde (leer = immer)</label><input id="plTo" type="number" min="1" inputmode="numeric"></div>
+<section id="v-rennen" class="view">
+  <p class="intro">Hier legst du dein Rennen oder einen Testlauf fürs Training an. Die Uhr läuft automatisch ab der Startzeit.</p>
+  <div class="card">
+    <label for="raceSel" style="margin-top:0">Aktives Rennen</label>
+    <select id="raceSel"></select>
+    <form id="raceF" class="frm">
+      <div class="w"><label for="rName">Name</label><input id="rName" required></div>
+      <div><label for="rStart">Start (Ortszeit)</label><input id="rStart" type="datetime-local" required></div>
+      <div><label for="rKm">Runde in km</label><input id="rKm" type="number" step="0.001" min="0.1"></div>
+    </form>
+    <div class="btns"><button id="rSave" class="pri">Speichern</button><button id="rNew">Als neues Rennen anlegen</button></div>
   </div>
-  <div class="btns"><button id="plAdd" class="pri">Hinzufügen</button></div>
-  <div class="tpl" id="plTpl"></div>
-  <h3>Dein Plan</h3>
-  <div id="plList"></div>
-  <h3>Vorschau</h3>
-  <div class="scroll"><table id="plPrev"></table></div>
+  <div class="card">
+    <h3>Testlauf im Training</h3>
+    <p class="mute">Startet jetzt eine Probe-Uhr. Lauf 1–2 Runden mit Handy, Tablet und Crew und probier alles aus.</p>
+    <button id="rTest" class="pri">Testlauf ab jetzt starten</button>
+  </div>
+  <div class="card">
+    <h3>Daten</h3>
+    <button id="reset" class="warn">Runden &amp; Nachrichten dieses Rennens löschen</button>
+  </div>
 </section>
 
-<section id="v-pack" class="view band">
-  <h2>Packliste</h2>
-  <div class="msgf" style="margin-top:14px"><input id="pkText" maxlength="80" placeholder="Neuer Gegenstand" aria-label="Neuer Gegenstand"><button id="pkAdd">Hinzufügen</button></div>
-  <p class="mute" id="pkCount"></p>
-  <div id="pkList"></div>
-  <div class="btns"><button id="pkSeed">Vorschlagsliste übernehmen</button><button id="pkReset">Alle Häkchen entfernen</button></div>
-</section>
-
-<section id="v-rennen" class="view band">
-  <h2>Rennen</h2>
-  <label for="raceSel">Aktives Rennen</label>
-  <select id="raceSel"></select>
-  <form id="raceF" class="frm">
-    <div class="w"><label for="rName">Name</label><input id="rName" required></div>
-    <div><label for="rStart">Start (Ortszeit)</label><input id="rStart" type="datetime-local" required></div>
-    <div><label for="rKm">Runde in km</label><input id="rKm" type="number" step="0.001" min="0.1"></div>
-  </form>
-  <div class="btns"><button id="rSave" class="pri">Änderungen speichern</button><button id="rNew">Als neues Rennen anlegen</button><button id="rTest">Testlauf ab jetzt</button></div>
-  <p class="mute ref">Der Backyard startet jede volle Stunde ab Startzeit neu (6.706 km pro Stunde). Testläufe kannst du im Training nutzen und in der Auswertung vergleichen.</p>
-  <h3>Daten</h3>
-  <div class="btns"><button id="reset" class="warn">Runden &amp; Nachrichten dieses Rennens löschen</button></div>
-</section>
-
-<section id="v-team" class="view band">
-  <h2>Team</h2>
-  <div id="team"></div>
-</section>
-
-<!-- MIDRACE -->
-<section id="v-zelt" class="view band">
+<!-- RACE -->
+<section id="v-zelt" class="view">
   <div class="grid2">
     <div>
-      <button id="inBtn" class="hero">Reingekommen</button>
-      <div class="lapsel"><button id="prevL" aria-label="Vorherige Runde">‹</button><h2 id="tLap">–</h2><button id="nextL" aria-label="Nächste Runde">›</button></div>
-      <h3>Essen &amp; Trinken antippen</h3>
-      <div class="ago"></div>
-      <div class="fgrid food"></div>
-      <div class="chips lap"></div>
-      <div class="sums lapsum"></div>
-      <h3>Check-in</h3>
-      <div id="qs"></div>
-      <span class="mute">Symptome</span>
-      <div class="syms" id="syms"></div>
-      <div id="symWarn"></div>
-      <label for="note">Notiz zu dieser Runde</label>
-      <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
+      <div class="card">
+        <button id="inBtn" class="heroBtn">Reingekommen</button>
+        <div class="lapsel"><button id="prevL" aria-label="Vorherige Runde">‹</button><h3 id="tLap">–</h3><button id="nextL" aria-label="Nächste Runde">›</button></div>
+      </div>
+      <div class="card prep"></div>
+      <div class="card">
+        <h3>Was wurde gegessen?</h3>
+        <div class="ago"></div>
+        <div class="fgrid food"></div>
+        <div class="chips lap"></div>
+        <div class="sums lapsum"></div>
+      </div>
+      <div class="card">
+        <h3>Check-in</h3>
+        <div id="qs"></div>
+        <span class="mute">Symptome</span>
+        <div class="syms" id="syms"></div>
+        <div id="symWarn"></div>
+        <label for="note">Notiz zu dieser Runde</label>
+        <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
+      </div>
     </div>
     <div>
-      <div class="box prep"></div>
-      <div class="box lage"></div>
-      <h3>Crew-Notizen</h3>
-      <form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form>
-      <div class="nlist"></div>
-      <h3>Letzte Runden</h3>
-      <div class="scroll"><table id="mini"></table></div>
+      <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
+      <details class="card"><summary>Nachricht an Läufer</summary><div><form class="msgf tform"><input maxlength="120" placeholder="z.B. Frische Socken beim nächsten Stopp" aria-label="Nachricht an Läufer"><button>Senden</button></form><div class="tlist"></div></div></details>
+      <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
+      <details class="card"><summary>Letzte Runden</summary><div><div class="scroll"><table id="mini"></table></div></div></details>
+      <div class="btns"><button id="endBtn" class="warn">Rennen beenden</button></div>
     </div>
   </div>
 </section>
 
-<section id="v-strecke" class="view band">
-  <button id="halfBtn" class="hero">Halbe Runde – bin auf Kurs</button>
-  <h3>Bitte bereitlegen</h3>
-  <div id="wgrid" class="fgrid"></div>
-  <form id="msgF" class="msgf"><input id="msgT" maxlength="140" placeholder="Eigene Nachricht an die Crew" aria-label="Nachricht"><button>Senden</button></form>
+<section id="v-strecke" class="view">
+  <div id="torun"></div>
+  <div class="card" id="gpsBox"></div>
+  <div class="card">
+    <button id="halfBtn" class="heroBtn">Halbe Runde – bin auf Kurs</button>
+    <p class="mute small" style="margin-bottom:0">Ohne GPS: Tippe bei der Hälfte, dann weiss die Crew, wann du ankommst.</p>
+  </div>
+  <div class="card">
+    <h3>Bitte bereitlegen</h3>
+    <div id="wgrid" class="fgrid"></div>
+    <form id="msgF" class="msgf"><input id="msgT" maxlength="140" placeholder="Eigene Nachricht an die Crew" aria-label="Nachricht"><button>Senden</button></form>
+  </div>
   <h3>Gesendet in dieser Runde</h3>
   <div id="sent"></div>
 </section>
 
-<section id="v-crew" class="view band">
-  <div class="eta"><span class="lbl mute" id="etaL">Erwartet um</span><span id="etaT" class="big">–</span><div id="etaWhy" class="mute"></div></div>
+<section id="v-crew" class="view">
+  <div class="card">
+    <span class="mute" id="etaL">Erwartet um</span>
+    <div id="etaT" class="etaBig">–</div>
+    <div id="etaWhy" class="mute"></div>
+    <div id="liveS"></div>
+    <div id="map" hidden></div>
+  </div>
   <div class="grid2">
     <div>
-      <div class="box prep"></div>
-      <h3 id="cfTitle">Essen eintragen</h3>
-      <div class="ago"></div>
-      <div class="fgrid food"></div>
-      <div class="chips lap"></div>
-      <div class="sums lapsum"></div>
+      <div class="card prep"></div>
+      <div class="card">
+        <h3>Nachricht an Läufer</h3>
+        <form class="msgf tform"><input maxlength="120" placeholder="z.B. Frische Socken beim nächsten Stopp" aria-label="Nachricht an Läufer"><button>Senden</button></form>
+        <div class="tlist"></div>
+      </div>
+      <div class="card">
+        <h3 id="cfTitle">Essen eintragen</h3>
+        <div class="ago"></div>
+        <div class="fgrid food"></div>
+        <div class="chips lap"></div>
+        <div class="sums lapsum"></div>
+      </div>
     </div>
     <div>
-      <div class="box lage"></div>
-      <h3>Crew-Notizen</h3>
-      <form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form>
-      <div class="nlist"></div>
-      <h3>Letzter Check-in</h3>
-      <div id="clast"></div>
+      <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
+      <div class="card"><h3>Letzter Check-in</h3><div id="clast"></div></div>
+      <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
+      <details class="card"><summary>Rundenzeiten</summary><div><div id="cbars" class="bars"></div></div></details>
     </div>
   </div>
-  <h3>Rundenzeiten</h3>
-  <div id="cbars" class="bars"></div>
 </section>
 
-<section id="v-auswertung" class="view band">
-  <h2>Gesamt</h2>
-  <div id="tot" class="sums"></div>
-  <div id="perh" class="sums"></div>
-  <p class="mute ref">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p>
-  <h3>Gefühl über die Runden</h3>
-  <svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg>
-  <h3>Rundenzeiten</h3>
-  <div id="bars" class="bars"></div>
-  <h3>Wünsche von der Strecke</h3>
-  <div id="wbars" class="bars"></div>
-  <h3>Symptome</h3>
-  <div id="sbars" class="bars"></div>
+<section id="v-auswertung" class="view">
+  <div class="card"><h3>Gesamt</h3><div id="tot" class="sums"></div><div id="perh" class="sums"></div>
+  <p class="mute small">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p></div>
+  <div class="card"><h3>Gefühl über die Runden</h3><svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg></div>
+  <div class="card"><h3>Rundenzeiten</h3><p class="mute small" style="margin-top:0">Tippe auf eine Runde für alle Details.</p><div id="bars" class="bars"></div></div>
+  <div class="card"><h3>Wünsche von der Strecke</h3><div id="wbars" class="bars"></div></div>
+  <div class="card"><h3>Symptome</h3><div id="sbars" class="bars"></div></div>
   <h3>Pro Runde</h3>
   <div class="scroll"><table id="tbl"></table></div>
-  <h3>Läufe vergleichen</h3>
-  <div class="cmpl" id="cmpList"></div>
-  <div class="scroll"><table id="cmpTbl"></table></div>
-  <h3>Exportieren</h3>
+  <div class="card"><h3>Läufe vergleichen</h3><div class="cmpl" id="cmpList"></div><div class="scroll"><table id="cmpTbl"></table></div></div>
+  <div class="card"><h3>Exportieren</h3>
   <p class="mute">Am Schluss alles herunterladen, z.B. für Excel oder um später zu vergleichen.</p>
-  <div class="btns"><button id="xLaps" class="pri">Runden (CSV)</button><button id="xLog" class="pri">Zeitachse: Essen, Wünsche, Notizen (CSV)</button><button id="xJson">Komplett-Backup (JSON)</button><button id="csv">Runden-CSV kopieren</button></div>
-  <textarea id="csvOut" rows="6" hidden aria-label="CSV"></textarea>
+  <div class="btns"><button id="xLaps" class="pri">Runden (CSV)</button><button id="xLog" class="pri">Zeitachse (CSV)</button><button id="xJson">Komplett-Backup (JSON)</button><button id="csv">Runden-CSV kopieren</button></div>
+  <textarea id="csvOut" rows="6" hidden aria-label="CSV"></textarea></div>
+</section>
+
+<!-- PRODUKTE -->
+<section id="v-produkte" class="view">
+  <p class="intro">Alles, was du im Rennen isst oder trinkst. Im Rennen tippt ihr nur noch auf das Bild.</p>
+  <div class="scan" style="margin-top:14px">
+    <button class="btn" data-newprod="scan">Produkt scannen<small>Barcode oder Nährwerttabelle</small></button>
+    <button class="btn alt" data-newprod="manual">Von Hand erfassen<small>Werte selbst eintippen</small></button>
+  </div>
+  <div class="card"><div id="flist"></div></div>
+  <div class="btns"><button id="seed">Beispiel-Liste übernehmen</button></div>
+</section>
+
+<!-- TEAM -->
+<section id="v-team" class="view">
+  <p class="intro">Verbinde Tablet, dein Handy und die Crew. Danach sehen alle live dasselbe.</p>
+  <div id="team"></div>
+</section>
+
+<section id="v-plan" class="view">
+  <p class="intro">Was die Crew bei welchem Stopp bereitlegt. Im Rennen sieht die Crew automatisch «Nächster Stopp» und hakt ab.</p>
+  <div class="card">
+    <div class="frm">
+      <div class="w"><label for="plText" style="margin-top:0">Was bereitlegen?</label><input id="plText" maxlength="80" placeholder="z.B. Flasche mit Iso füllen"></div>
+      <div><label for="plFrom">ab Runde</label><input id="plFrom" type="number" min="1" value="1" inputmode="numeric"></div>
+      <div><label for="plEvery">alle … Runden</label><input id="plEvery" type="number" min="1" value="1" inputmode="numeric"></div>
+      <div><label for="plTo">bis Runde (leer = immer)</label><input id="plTo" type="number" min="1" inputmode="numeric"></div>
+    </div>
+    <div class="btns"><button id="plAdd" class="pri">Hinzufügen</button></div>
+    <div class="tpl" id="plTpl"></div>
+  </div>
+  <div class="card"><h3>Dein Plan</h3><div id="plList"></div></div>
+  <div class="card"><h3>Vorschau</h3><div class="scroll"><table id="plPrev"></table></div>
+  <div class="btns"><button id="plPrint">Als PDF für die Crew</button></div></div>
+</section>
+
+<section id="v-pack" class="view">
+  <div class="card">
+    <div class="msgf" style="margin-top:0"><input id="pkText" maxlength="80" placeholder="Neuer Gegenstand" aria-label="Neuer Gegenstand"><button id="pkAdd">Hinzufügen</button></div>
+    <p class="mute" id="pkCount"></p>
+    <div id="pkList"></div>
+  </div>
+  <div class="btns"><button id="pkSeed">Vorschlagsliste übernehmen</button><button id="pkReset">Alle Häkchen entfernen</button></div>
 </section>
 </main>
 
+<nav id="tabbar" aria-label="Hauptmenü">
+  <a href="#home" data-g="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#zelt" data-g="race"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 7l1.5-1.5"/></svg>Rennen<em class="badge" id="tbBadge"></em></a>
+  <a href="#produkte" data-g="prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5c-1.6-1.2-5.3-1.6-6.8 1.4-1.4 2.8-.3 7.4 2.1 10.2 1.9 2.2 3.4 1.9 4.7 1.2 1.3.7 2.8 1 4.7-1.2 2.4-2.8 3.5-7.4 2.1-10.2-1.5-3-5.2-2.6-6.8-1.4z"/><path d="M12 7.5c0-2.2 1-3.8 3.2-4.5"/></svg>Produkte</a>
+  <a href="#team" data-g="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-5.6 6.5-5.6s6 2 6.5 5.6"/><path d="M16 4.7a3.4 3.4 0 0 1 0 6.6M18 14.7c2 .6 3.3 2.5 3.5 5.3"/></svg>Team</a>
+</nav>
+
 <dialog id="pd">
-  <form id="pdF" class="band" method="dialog">
+  <form id="pdF" class="in" method="dialog">
     <div class="dhead"><h2 id="pdTitle">Produkt</h2><button type="button" id="pdX">Schliessen</button></div>
     <div class="scan" style="margin-top:14px">
       <label class="btn">Barcode fotografieren<small>Werte aus Open Food Facts</small><input id="bcFile" type="file" accept="image/*" capture="environment" hidden></label>
@@ -324,9 +452,16 @@ dialog .band{padding-block:20px}
     <p id="scanMsg" class="mute"></p>
     <input type="hidden" id="pId">
     <label for="pName">Name</label><input id="pName" placeholder="z.B. Maurten Gel 100">
+    <label>Bild</label>
+    <div class="imgrow"><span id="pImg" class="ic big"></span>
+      <div class="btns"><label class="btn">Foto wählen<input id="imgFile" type="file" accept="image/*" hidden></label><button type="button" id="imgPaste">Bild einfügen</button><button type="button" id="imgClear">Entfernen</button></div>
+    </div>
+    <p class="mute small">Oder ein Symbol antippen. Ein kopiertes Bild kannst du auch mit Einfügen (Strg+V) einsetzen.</p>
+    <div class="emos" id="emos"></div>
     <div class="frm">
       <div><label for="pAmt">Portion</label><input id="pAmt" type="number" step="any" min="0" inputmode="decimal" placeholder="z.B. 40"></div>
       <div><label for="pUnit">Einheit</label><select id="pUnit"><option value="g">g</option><option value="ml">ml</option><option value="Stk">Stück</option></select></div>
+      <div><label for="pStock">Vorrat im Zelt</label><input id="pStock" type="number" min="0" inputmode="numeric" placeholder="Portionen"></div>
     </div>
     <label class="chk"><input type="checkbox" id="pDrink"> Getränk (Menge zählt als Wasser)</label>
     <div class="modes"><span class="mute">Werte gelten</span><label><input type="radio" name="pMode" value="p100" checked> pro 100 g/ml</label><label><input type="radio" name="pMode" value="portion"> pro Portion</label></div>
@@ -337,6 +472,14 @@ dialog .band{padding-block:20px}
   </form>
 </dialog>
 
+<dialog id="lp">
+  <div class="in">
+    <div class="dhead"><button type="button" id="lpPrev" aria-label="Vorherige Runde">‹</button><h2 id="lpT">Runde</h2><button type="button" id="lpNext" aria-label="Nächste Runde">›</button><button type="button" id="lpX">Schliessen</button></div>
+    <div id="lpB"></div>
+  </div>
+</dialog>
+
+<div id="print"></div>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -351,47 +494,60 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const H=3600e3;
 const Q=[['mood','Stimmung'],['bock','Bock'],['body','Körper'],['gut','Magen']];
 const QC=['#ff5a1f','#2f7de1','#1aa37a','#c23b8a'];
-/* all values from a nutrition label, per portion */
 const NUT=[['kcal','kcal',''],['fat','Fett','g'],['sat','ges. Fettsäuren','g'],['carbs','Kohlenhydrate','g'],['sugar','Zucker','g'],['fiber','Ballaststoffe','g'],['prot','Protein','g'],['na','Natrium','mg'],['water','Wasser','ml'],['caf','Koffein','mg']];
 const MAIN=['kcal','carbs','fat','prot','na','water','caf'];
 const NM=Object.fromEntries(NUT.map(x=>[x[0],x]));
-/* editor fields (label values: per 100 or per portion); salt is converted to sodium */
 const PV=[['kcal','kcal'],['fat','Fett g'],['sat','davon ges. Fettsäuren g'],['carbs','Kohlenhydrate g'],['sugar','davon Zucker g'],['fiber','Ballaststoffe g'],['prot','Eiweiss g'],['salt','Salz g'],['caf','Koffein mg']];
 const SYM=[['Übelkeit',0],['Magen-Darm',0],['Blasen',0],['Krämpfe',0],['Schmerzen',0],['Schläfrig',0],['Friert',0],['Urin dunkel',0],['Schwindlig',1],['Verwirrt',1],['Gestürzt',1],['Halluzinationen',1]];
 const RED=SYM.filter(s=>s[1]).map(s=>s[0]);
-const WISH=['Cola','Bouillon','Gel','Banane','Salz','Kaffee','Wasser','Iso','Socken wechseln','Blasen-Tape','Vaseline','Stirnlampe','Warme Jacke','Regenjacke','Toilette','Beine massieren','Bin langsamer','Alles gut'];
+const WISH=[['Cola','🥤'],['Bouillon','🍲'],['Gel','⚡'],['Banane','🍌'],['Salz','🧂'],['Kaffee','☕'],['Wasser','💧'],['Iso','🧃'],['Socken wechseln','🧦'],['Blasen-Tape','🩹'],['Vaseline','🧴'],['Stirnlampe','🔦'],['Warme Jacke','🧥'],['Regenjacke','☔'],['Toilette','🚻'],['Beine massieren','💆'],['Bin langsamer','🐢'],['Alles gut','👍']];
 const SEED=[['Gel',100,0,0,25,10,0,0,50,0,0],['Gel mit Koffein',100,0,0,25,10,0,0,50,0,75],['Banane',105,.4,.1,27,14,3,1,1,0,0],['Cola 3 dl',126,0,0,32,32,0,0,10,300,30],['Bouillon 2.5 dl',10,.3,.1,1,.5,0,1,800,250,0],['Salztablette',0,0,0,0,0,0,0,200,0,0],['Wasser 5 dl',0,0,0,0,0,0,0,0,500,0],['Iso 5 dl',130,0,0,32,20,0,0,400,500,0],['Salzkartoffeln 100 g',80,.1,0,18,.8,1.8,2,300,0,0],['Riegel',200,6,2,35,18,3,4,80,0,0],['Käsebrot',260,10,6,28,2,2,12,500,0,0],['Gummibärchen 50 g',170,.1,0,39,23,0,3,10,0,0],['Kaffee',5,0,0,0,0,0,.3,5,200,90]];
+const EMOS=['🍌','🍎','🍊','🍉','🍇','🥔','🍝','🍚','🍲','🥪','🧀','🍫','🍬','🍪','🍰','🥜','⚡','💧','🥤','🧃','☕','🍵','🥛','🧂','💊','🍕','🍔','🌯','🥞','🍽️'];
+const GUESS=[[/banan/,'🍌'],[/apfel|apple/,'🍎'],[/orange|mandarin/,'🍊'],[/melon/,'🍉'],[/traube|rosine/,'🍇'],[/kartoffel|potato/,'🥔'],[/nudel|pasta/,'🍝'],[/reis|rice/,'🍚'],[/bouillon|suppe|brühe|soup/,'🍲'],[/brot|sandwich|toast/,'🥪'],[/käse|cheese/,'🧀'],[/riegel|\bbar\b|schoko|choc/,'🍫'],[/gummi|bärchen|candy|bonbon/,'🍬'],[/keks|cookie|biscuit/,'🍪'],[/kuchen|cake/,'🍰'],[/nuss|nüsse|\bnut|erdnuss/,'🥜'],[/\bgel\b|shot|energy|red ?bull/,'⚡'],[/kaffee|coffee|espresso/,'☕'],[/\btee\b|\btea\b/,'🍵'],[/milch|joghurt|shake|protein/,'🥛'],[/salz|salt|elektrolyt/,'🧂'],[/tablette|kapsel/,'💊'],[/cola|limo|soda|sprite|fanta/,'🥤'],[/\biso|sirup|saft|juice|tailwind|drink/,'🧃'],[/wasser|water/,'💧'],[/pizza/,'🍕'],[/burger/,'🍔'],[/wrap/,'🌯'],[/pancake|pfannkuchen|crêpe/,'🥞']];
+const emoOf=f=>{if(f.emo)return f.emo;const n=String(f.name||'').toLowerCase();const g=GUESS.find(x=>x[0].test(n));return g?g[1]:(f.drink?'🥤':'🍽️')};
+const ico=(f,c)=>`<span class="ic${c?' '+c:''}">${f.img?`<img src="${esc(f.img)}" data-emo="${esc(emoOf(f))}" alt="">`:esc(emoOf(f))}</span>`;
 const PLAN_TPL=[['Flasche füllen',1,1],['Gel bereitlegen',1,1],['Salz / Bouillon',3,2],['Socken wechseln',6,6],['Stirnlampe + Ersatzakku',8,1],['Warme Schicht bereit',10,1],['Kaffee',12,2]];
 const PACK_SEED=['Stirnlampe','Ersatz-Stirnlampe','Ersatzakkus / Powerbank','Ladekabel Uhr + Handy','Laufschuhe 2. Paar','Socken (mehrere Paar)','Blasen-Tape / Pflaster','Vaseline / Anti-Scheuer','Regenjacke','Warme Schicht','Mütze + Handschuhe','Kappe + Sonnenbrille','Sonnencreme','Trinkflaschen','Verpflegung laut Produkte','Elektrolyte / Salztabletten','Eigene Medikamente','Campingstuhl','Decke / Schlafsack','Handtuch','Wechselkleider','Müllsack','Tablet + Halterung + Ladegerät','Startnummer'];
-const GROUPS={pre:[['produkte','Produkte'],['plan','Stopp-Plan'],['pack','Packliste'],['rennen','Rennen'],['team','Team']],mid:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']]};
+const GUIDES=[
+ ['Die Regel','Jede volle Stunde startet eine Runde von 6.706 km. Wer vor dem nächsten Start zurück ist, darf wieder los. Wer beim Startsignal nicht im Startbereich steht, ist raus. Gewonnen hat, wer als Letzter noch eine Runde allein beendet. Alle anderen haben ein DNF, auch der Zweitletzte («Assist»).'],
+ ['Das Tempo','6.706 km in 60 Minuten heisst: das langsamste Tempo, das noch reicht, ist 8:57 min/km. Viele laufen eine Runde in 45–55 Minuten (6:40–8:10 min/km) und haben dann 5–15 Minuten Pause. Gehen an Steigungen ist normal und spart Kraft.'],
+ ['Glocke und Pfiffe','Meist gibt es 3, 2 und 1 Minute vor dem Start ein Signal. Spätestens beim 1-Minuten-Signal solltest du aus dem Zelt gehen. Die Rennuhr in der App zeigt dir immer, wie lange es noch dauert.'],
+ ['Die Zeit im Zelt','Die Pause ist kurz. Plane mit der Crew vorher, was bei welchem Stopp bereitliegt (Stopp-Plan). Sag unterwegs per Handy, was du willst. So musst du im Zelt nichts suchen oder entscheiden.'],
+ ['Essen und Trinken','Früh anfangen und jede Runde etwas essen, nicht erst wenn du Hunger hast. Salz nicht vergessen, besonders bei Wärme. In der Nacht hilft warmes, echtes Essen. Koffein eher für später aufheben, wenn die Müdigkeit kommt.'],
+ ['Füsse, Nacht und Kopf','Heisse Stellen sofort tapen, nicht warten. Socken wechseln, bevor sie nass sind. Vor der Dämmerung Stirnlampe und warme Schicht bereitlegen. Denk nur an die nächste Runde, nicht ans Ende.']];
+const GROUPS={home:[['home','Home'],['rennen','Rennen']],race:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']],prod:[['produkte','Produkte']],team:[['team','Verbinden'],['plan','Stopp-Plan'],['pack','Packliste']]};
+const TITLE={home:'Home',rennen:'Rennen verwalten',race:'Rennen',prod:'Produkte',team:'Team'};
 const ZX='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const TS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const LJS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',LCSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 
-let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],plan=[],pack=[],prep={},subs=[],sel=null,formRace=null,ago=0,agoT=null;
+let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],plan=[],pack=[],prep={},trks={},live=null,subs=[],sel=null,formRace=null,ago=0,agoT=null,gps=null;
 const cmp={},cmpSubs={};let seen=null;const mine=new Set();
 
 const p2=n=>String(n).padStart(2,'0');
 const hm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
 const dur=ms=>{ms=Math.max(0,Math.round(ms/1000));const h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;return h?h+':'+p2(m)+':'+p2(s):p2(m)+':'+p2(s)};
-const mins=ms=>Math.floor(ms/60000)+':'+p2(Math.round(ms%60000/1000)%60);
+const mins=ms=>{const s=Math.round(Math.abs(ms)/1000);return(ms<0?'-':'')+Math.floor(s/60)+':'+p2(s%60)};
+const pace=s=>{s=Math.round(s);return Math.floor(s/60)+':'+p2(s%60)};
 const dtl=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const r1=x=>Math.round((+x||0)*10)/10;
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 const jsP={};
 const loadJS=src=>jsP[src]||(jsP[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete jsP[src];no(new Error('load'))};document.head.appendChild(s)}));
+const loadCSS=href=>jsP[href]||(jsP[href]=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.onload=ok;l.onerror=ok;document.head.appendChild(l)}));
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.emo)t.replaceWith(document.createTextNode(t.dataset.emo))},true);
 
 /* storage backends */
 const LB={w:{},k:p=>'byu:'+p,
   get(p){try{return JSON.parse(localStorage.getItem(LB.k(p)))}catch(e){return null}},
   list(c){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('byu:'+c+'/')&&!k.slice(c.length+5).includes('/'))o.push(JSON.parse(localStorage.getItem(k)))}}catch(e){}return o},
   emit(p){const c=p.slice(0,p.lastIndexOf('/'));(LB.w[c]||[]).forEach(f=>f(LB.list(c)));(LB.w[p]||[]).forEach(f=>f(LB.get(p)))},
-  set(p,o){try{localStorage.setItem(LB.k(p),JSON.stringify(o))}catch(e){}LB.emit(p);return Promise.resolve()},
+  set(p,o){try{localStorage.setItem(LB.k(p),JSON.stringify(o))}catch(e){toast('Speicher voll')}LB.emit(p);return Promise.resolve()},
   del(p){try{localStorage.removeItem(LB.k(p))}catch(e){}LB.emit(p);return Promise.resolve()},
   coll(c,cb){(LB.w[c]=LB.w[c]||[]).push(cb);cb(LB.list(c));return()=>{LB.w[c]=LB.w[c].filter(f=>f!==cb)}},
   doc(p,cb){(LB.w[p]=LB.w[p]||[]).push(cb);cb(LB.get(p));return()=>{LB.w[p]=LB.w[p].filter(f=>f!==cb)}}};
 
-/* Firebase team sync: data lives under teams/<code>/..., the code is the secret */
 const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CONFIG:null;
 const qsp=new URLSearchParams(location.search);
 let TEAM=(qsp.get('team')||'').trim();
@@ -419,7 +575,8 @@ const unsub=u=>{if(typeof u==='function')u()};
 /* race time */
 const lsOf=(r,n)=>r.start+(n-1)*H;
 const ls=n=>lsOf(race,n);
-const cur=()=>race?(Date.now()<race.start?0:Math.floor((Date.now()-race.start)/H)+1):0;
+const cur=()=>{if(!race)return 0;if(race.end)return race.endLap||0;return Date.now()<race.start?0:Math.floor((Date.now()-race.start)/H)+1};
+const running=()=>!!race&&!race.end&&Date.now()>=race.start;
 const lapArr=()=>Object.values(laps).sort((a,b)=>a.n-b.n);
 const ltOf=(r,l)=>l.fin?l.fin-lsOf(r,l.n):null;
 const lt=l=>ltOf(race,l);
@@ -432,15 +589,29 @@ const tiles=(o,keys,suffix)=>keys.map(k=>{const[,l,u]=NM[k];return`<div><b>${Mat
 const isRunner=m=>m.kind==='wish'||m.kind==='text';
 const openW=()=>msgs.filter(m=>isRunner(m)&&!m.done).sort((a,b)=>b.t-a.t);
 const crewNotes=()=>msgs.filter(m=>m.kind==='crew').sort((a,b)=>b.t-a.t);
+const toRun=()=>msgs.filter(m=>m.kind==='torun').sort((a,b)=>b.t-a.t);
 const wishesOf=n=>msgs.filter(m=>isRunner(m)&&m.lap===n).sort((a,b)=>a.t-b.t).map(m=>m.text);
 const notesOf=n=>msgs.filter(m=>m.kind==='crew'&&m.lap===n).sort((a,b)=>a.t-b.t).map(m=>hm(m.t)+' '+m.text);
 const allItems=()=>lapArr().flatMap(l=>(l.items||[]).map(i=>({...i,_t:i.t||l.fin||ls(l.n)})));
+const used=id=>allItems().filter(i=>i.f===id).reduce((s,i)=>s+(i.q||1),0);
+const leftOf=f=>race&&+f.stock>0?+f.stock-used(f.id):null;
 const applies=(r,n)=>{const f=Math.max(1,+r.from||1),e=Math.max(1,+r.every||1);return n>=f&&(n-f)%e===0&&(!(+r.to)||n<=+r.to)};
 const ruleTxt=r=>{const f=+r.from||1,e=+r.every||1;return(e===1?'jede Runde':'alle '+e+' Runden')+(f>1?' ab Runde '+f:'')+(+r.to?' bis Runde '+r.to:'')};
+const loopKm=()=>race&&+race.km||6.706;
 
+function liveStats(){
+  const c=cur(),lv=live;if(!running()||!lv||lv.lap!==c||Date.now()-lv.t>3*60e3)return null;
+  const L=laps['L'+c];if(L&&L.fin)return null;
+  const km=+lv.km||0,left=Math.max(0,loopKm()-km),el=(lv.t-ls(c))/1000;
+  if(km<.3)return{km,left};
+  const pa=el/km,etaT=lv.t+left*pa*1000;
+  return{km,left,pa,pn:lv.pn||null,etaT,diff:race.start+c*H-etaT};
+}
 function eta(){
-  const c=cur();if(c<1)return null;const s0=ls(c),L=laps['L'+c];
+  const c=cur();if(c<1||!running())return null;const s0=ls(c),L=laps['L'+c];
   if(L&&L.fin)return{inn:true,t:L.fin};
+  const lv=liveStats();
+  if(lv&&lv.etaT)return{t:lv.etaT,why:'aus GPS: '+lv.km.toFixed(2)+' km gelaufen'};
   const half=msgs.filter(m=>m.kind==='half'&&m.lap===c).sort((a,b)=>b.t-a.t)[0];
   if(half)return{t:half.t+(half.t-s0),why:'aus Halbzeit-Meldung um '+hm(half.t)};
   const d=durs().slice(-3);
@@ -450,14 +621,16 @@ function eta(){
 const target=()=>{if(sel)return sel;const a=lapArr();const c=cur();const m=a.length?a[a.length-1].n:0;return Math.max(1,m,c&&laps['L'+c]?c:0)};
 const lapDoc=n=>laps['L'+n]||{n,items:[],sc:{},sym:[],note:''};
 function saveLap(L){laps['L'+L.n]=L;put(`races/${rid}/laps/L${L.n}`,L);render()}
+function bumpLoops(){if(!race)return;const n=lapArr().filter(l=>l.fin).length;if(race.loops!==n){race={...race,loops:n};put('races/'+race.id,race)}}
 function addFood(f){
   if(!rid){toast('Zuerst ein Rennen anlegen');return}
   const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i}));
   items.push({f:f.id,name:f.name,q:1,t:Date.now()-ago*60e3,...Object.fromEntries(NUT.map(([k])=>[k,+f[k]||0]))});
-  saveLap({...L,items});toast(f.name+(ago?' (vor '+ago+' min)':'')+' eingetragen');
+  saveLap({...L,items});const l=leftOf(f);
+  toast(f.name+(ago?' (vor '+ago+' min)':'')+' eingetragen'+(l!=null?' · noch '+l:''));
 }
 
-/* sound + vibration when a new wish arrives */
+/* sound */
 let actx=null;
 document.addEventListener('click',()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(x){}},true);
 function beep(){
@@ -467,67 +640,106 @@ function beep(){
 }
 function checkNew(){
   if(!seen){seen=new Set(msgs.map(m=>m.id));return}
-  const fresh=msgs.filter(m=>!seen.has(m.id)&&isRunner(m)&&!mine.has(m.id)&&m.t>Date.now()-5*60e3);
+  const fresh=msgs.filter(m=>!seen.has(m.id)&&!mine.has(m.id)&&m.t>Date.now()-5*60e3);
   msgs.forEach(m=>seen.add(m.id));
-  if(fresh.length&&(view==='zelt'||view==='crew')){beep();toast('Neuer Wunsch: '+fresh.map(m=>m.text).join(', '))}
+  const tent=fresh.filter(isRunner),run=fresh.filter(m=>m.kind==='torun');
+  if(tent.length&&(view==='zelt'||view==='crew')){beep();toast('Von der Strecke: '+tent.map(m=>m.text).join(', '))}
+  if(run.length&&view==='strecke'){beep();toast('Crew: '+run.map(m=>m.text).join(', '))}
 }
 
-/* header */
+/* clock */
 function tick(){
-  if(!race){$('#cd').textContent='--:--';$('#lapno').textContent='–';$('#stat').textContent='Kein Rennen';return}
-  const now=Date.now(),c=cur();
-  if(c<1){$('#clbl').textContent='Start in';$('#cd').textContent=dur(race.start-now);$('#lapno').textContent='0';$('#slbl').textContent='Status';$('#stat').textContent='Vor dem Start'}
+  if(!race){$('#cd').textContent='--:--';$('#lapno').textContent='–';$('#slbl').textContent='Status';$('#stat').textContent='Kein Rennen'}
+  else if(race.end){$('#clbl').textContent='Rennen beendet';$('#cd').textContent=(race.loops||0)+' Runden';$('#lapno').textContent=race.endLap||0;$('#slbl').textContent='Distanz';$('#stat').textContent=((race.loops||0)*loopKm()).toFixed(1)+' km'}
   else{
-    $('#clbl').textContent='Nächster Start in';$('#cd').textContent=dur(race.start+c*H-now);$('#lapno').textContent=c;
-    const e=eta();
-    if(e.inn){$('#slbl').textContent='Im Zelt seit';$('#stat').innerHTML=esc(hm(e.t))+'<small>Runde in '+esc(mins(e.t-ls(c)))+'</small>'}
-    else{$('#slbl').textContent='Ankunft ca.';$('#stat').innerHTML='<span class="acc">'+esc(hm(e.t))+'</span><small>'+(e.t>now?'in '+esc(mins(e.t-now)):'überfällig seit '+esc(mins(now-e.t)))+'</small>'}
+    const now=Date.now(),c=cur();
+    if(c<1){$('#clbl').textContent='Start in';$('#cd').textContent=dur(race.start-now);$('#lapno').textContent='0';$('#slbl').textContent='Status';$('#stat').textContent='Vor dem Start'}
+    else{
+      $('#clbl').textContent='Nächster Start in';$('#cd').textContent=dur(race.start+c*H-now);$('#lapno').textContent=c;
+      const e=eta();
+      if(e.inn){$('#slbl').textContent='Im Zelt seit';$('#stat').innerHTML=esc(hm(e.t))+'<small>Runde in '+esc(mins(e.t-ls(c)))+'</small>'}
+      else{$('#slbl').textContent='Ankunft ca.';$('#stat').innerHTML='<span class="acc">'+esc(hm(e.t))+'</span><small>'+(e.t>now?'in '+esc(mins(e.t-now)):'überfällig seit '+esc(mins(now-e.t)))+'</small>'}
+    }
   }
   if(view==='crew')renderCrewEta();
+  if(view==='home'&&race&&!race.end&&race.start-Date.now()<2*864e5)renderHero();
 }
 
 /* routing */
-let view='zelt';const last={pre:'produkte',mid:'zelt'};
+let view='home';const last={home:'home',race:'zelt',prod:'produkte',team:'team'};
 const ALIAS={setup:'produkte'};
-const groupOf=v=>GROUPS.pre.some(x=>x[0]===v)?'pre':'mid';
+const groupOf=v=>Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===v));
 function route(){
   let h=location.hash.slice(1);h=ALIAS[h]||h;
-  const all=[...GROUPS.pre,...GROUPS.mid].map(x=>x[0]);
-  view=all.includes(h)?h:'zelt';const g=groupOf(view);last[g]=view;
+  const all=Object.values(GROUPS).flat().map(x=>x[0]);
+  view=all.includes(h)?h:'home';const g=groupOf(view);last[g]=view;
   document.body.className='g-'+g;
-  $$('#seg a').forEach(a=>{a.classList.toggle('on',a.dataset.g===g);a.setAttribute('href','#'+last[a.dataset.g])});
-  $('#sub').innerHTML=GROUPS[g].map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('');
+  $$('#tabbar a').forEach(a=>{const on=a.dataset.g===g;a.classList.toggle('on',on);a.setAttribute('href','#'+last[a.dataset.g]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#ptitle').textContent=view==='rennen'?TITLE.rennen:TITLE[g];
+  const s=$('#sub'),show=g==='race'||g==='team';s.hidden=!show;
+  s.innerHTML=show?GROUPS[g].map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join(''):'';
   all.forEach(v=>$('#v-'+v).classList.toggle('on',v===view));
+  window.scrollTo(0,0);
   render();
 }
 window.addEventListener('hashchange',route);
 
-/* shared midrace pieces */
+/* HOME */
+function steps(){
+  const tested=races.some(r=>(r.test||/^Testlauf/.test(r.name))&&(r.loops||0)>0);
+  const pk=pack.filter(p=>p.done).length,conn=!!TEAM&&!isLocal;
+  return[
+   {t:'Produkte erfassen',d:foods.length?foods.length+' Produkte mit Bild und Nährwerten':'Was du isst und trinkst: scannen oder eintippen',ok:foods.length>0,h:'produkte'},
+   {t:'Stopp-Plan machen',d:plan.length?plan.length+' Punkte geplant':'Was die Crew bei jedem Stopp bereitlegt',ok:plan.length>0,h:'plan'},
+   {t:'Geräte verbinden',d:conn?'Verbunden – alle sehen dasselbe':'Tablet, dein Handy und Crew per QR-Code verbinden',ok:conn,h:'team'},
+   {t:'Testlauf im Training',d:tested?'Erledigt':'1–2 Runden laufen und alles einmal ausprobieren',ok:tested,h:'rennen'},
+   {t:'Packen',d:pack.length?pk+' von '+pack.length+' eingepackt':'Packliste abhaken',ok:pack.length>0&&pk===pack.length,h:'pack'}];
+}
+function renderHero(){
+  const r=race,now=Date.now();let h;
+  const date=r?new Date(r.start).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+  if(!r)h=`<span class="kick">Willkommen</span><b class="hname">Backyard Ultra</b><p class="hsub">Lege zuerst dein Rennen an. Danach führt dich die App Schritt für Schritt durch die Vorbereitung.</p><a class="hbtn" href="#rennen">Rennen anlegen</a>`;
+  else if(r.end)h=`<span class="kick">Rennen beendet</span><b class="hname">${esc(r.name)}</b><span class="hsub">${esc(date)}</span><div class="hbig">${r.loops||0} Runden</div><span class="hsub">${((r.loops||0)*loopKm()).toFixed(1)} km</span><br><a class="hbtn" href="#auswertung">Zur Auswertung</a>`;
+  else if(now<r.start){const d=r.start-now,days=Math.ceil(d/864e5);h=`<span class="kick">Nächstes Rennen</span><b class="hname">${esc(r.name)}</b><span class="hsub">${esc(date)} · ${esc(hm(r.start))} Uhr</span><div class="hbig">${d>2*864e5?'noch '+days+' Tage':dur(d)}</div>`}
+  else h=`<span class="kick">Läuft gerade</span><b class="hname">${esc(r.name)}</b><div class="hbig">Runde ${cur()}</div><a class="hbtn" href="#zelt">Zum Rennen</a>`;
+  const st=steps(),dn=st.filter(s=>s.ok).length;
+  h+=`<div class="hprog"><span>Vorbereitung</span><b>${dn}/${st.length}</b></div><div class="pbar"><i style="width:${dn/st.length*100}%"></i></div>`;
+  $('#hero').innerHTML=h;
+}
+function renderHome(){
+  renderHero();
+  $('#steps').innerHTML=steps().map((s,i)=>`<div class="step${s.ok?' done':''}"><span class="num">${s.ok?'✓':i+1}</span><div><b>${esc(s.t)}</b><small>${esc(s.d)}</small></div><a class="go" href="#${s.h}">${s.ok?'Ansehen':'Los'}</a></div>`).join('');
+  const rs=[...races].sort((a,b)=>(b.loops||0)-(a.loops||0)||b.start-a.start);
+  $('#lb').innerHTML=rs.length?rs.map((x,i)=>`<button data-use="${esc(x.id)}" class="${x.id===rid?'on':''}"><span class="rk">${i+1}.</span><span><b>${esc(x.name)}</b><small>${esc(new Date(x.start).toLocaleDateString('de-CH'))}${x.id===rid?' · aktiv':' · antippen zum Wechseln'}${x.end?' · beendet':''}</small></span><span class="lp">${x.loops||0}<small> Runden</small></span></button>`).join(''):'<div class="empty">Noch keine Läufe. Starte im Training einen Testlauf.</div>';
+  if(!$('#guides').innerHTML)$('#guides').innerHTML=GUIDES.map(([t,x])=>`<details class="card guide"><summary>${esc(t)}</summary><div><p>${esc(x)}</p></div></details>`).join('');
+}
+
+/* shared race pieces */
 const msgHTML=(m,btn)=>`<div class="msg${m.kind==='crew'?' note':''}"><div><small>${esc(hm(m.t))} · Runde ${esc(m.lap)}</small><b>${esc(m.text)}</b></div>${btn&&!m.done?`<button data-done="${esc(m.id)}">Erledigt</button>`:''}</div>`;
-const needRace='<div class="empty">Noch kein Rennen. Lege unter <a href="#rennen">Prerace → Rennen</a> eines an, z.B. einen Testlauf.</div>';
+const needRace='<div class="empty">Noch kein Rennen. Lege unter <a href="#rennen">Home → Rennen verwalten</a> eines an, z.B. einen Testlauf.</div>';
 function prepHTML(){
   const s=Math.max(1,cur()),dn=(prep['S'+s]||{}).done||{},rs=plan.filter(r=>applies(r,s)),w=openW();
   const inn=laps['L'+s]&&laps['L'+s].fin;
   let h=`<h3>${inn?'Jetzt im Zelt':'Nächster Stopp'} · nach Runde ${s}</h3>`;
   h+=rs.map(r=>`<button class="pi${dn[r.id]?' ok':''}" data-prep="${esc(r.id)}">${dn[r.id]?'✓':'○'} ${esc(r.text)}</button>`).join('');
   h+=w.map(m=>msgHTML(m,true)).join('');
-  if(!rs.length&&!w.length)h+=`<div class="mute">${plan.length?'Für diesen Stopp ist nichts geplant und es gibt keine Wünsche.':'Noch kein Stopp-Plan. Lege ihn unter Prerace → Stopp-Plan an.'}</div>`;
+  if(!rs.length&&!w.length)h+=`<div class="mute">${plan.length?'Für diesen Stopp ist nichts geplant und es gibt keine Wünsche.':'Noch kein Stopp-Plan. Lege ihn unter Team → Stopp-Plan an.'}</div>`;
   return h;
 }
 function lageHTML(){
-  if(!race||cur()<1)return'<h3>Lage</h3><div class="mute">Kennzahlen erscheinen, sobald das Rennen läuft.</div>';
+  if(!running())return'<div class="mute">Kennzahlen erscheinen, sobald das Rennen läuft.</div>';
   const now=Date.now(),el=(now-race.start)/H,done=lapArr().filter(l=>l.fin),items=allItems();
   const win=h=>items.filter(i=>i._t>now-h*H);
   const sum=(a,k)=>a.reduce((s,i)=>s+(+i[k]||0)*(i.q||1),0);
   const w3=Math.max(.25,Math.min(3,el)),last3=win(3);
   const cafI=items.filter(i=>+i.caf>0),lastCaf=cafI.length?Math.max(...cafI.map(i=>i._t)):null;
-  const km=done.length*(+race.km||6.706);
-  let h='<h3>Lage</h3><div class="sums">'+
-    `<div><b>${km.toFixed(1)}</b><span>km gelaufen</span></div>`+
-    `<div><b>${Math.round(sum(last3,'carbs')/w3)}</b><span>g Carbs / Std (3 Std)</span></div>`+
+  let h='<div class="sums" style="margin-top:0">'+
+    `<div><b>${(done.length*loopKm()).toFixed(1)}</b><span>km gelaufen</span></div>`+
+    `<div><b>${Math.round(sum(last3,'kcal')/w3)}</b><span>kcal / Std</span></div>`+
+    `<div><b>${Math.round(sum(last3,'carbs')/w3)}</b><span>g KH / Std</span></div>`+
     `<div><b>${Math.round(sum(last3,'na')/w3)}</b><span>mg Natrium / Std</span></div>`+
     `<div><b>${Math.round(sum(last3,'water')/w3)}</b><span>ml Wasser / Std</span></div>`+
-    `<div><b>${Math.round(sum(items,'caf'))}</b><span>mg Koffein total${lastCaf?' · zuletzt '+hm(lastCaf):''}</span></div></div>`;
+    `<div><b>${Math.round(sum(items,'caf'))}</b><span>mg Koffein${lastCaf?' · zuletzt '+hm(lastCaf):''}</span></div></div><p class="mute small" style="margin:6px 0 0">Pro Stunde = Schnitt der letzten 3 Stunden.</p>`;
   const hints=[],red=[];
   if(el>1.5){
     const h2=Math.min(2,el),cph=sum(win(2),'carbs')/h2;if(cph<30)hints.push(`Wenig Kohlenhydrate: ca. ${Math.round(cph)} g pro Stunde in den letzten 2 Std.`);
@@ -536,6 +748,7 @@ function lageHTML(){
   }
   const c3=sum(last3,'caf');if(c3>300)hints.push(`Viel Koffein: ${Math.round(c3)} mg in den letzten 3 Std.`);
   const ds=done.map(lt);if(ds.length>=3&&ds[ds.length-1]>med(ds)*1.1)hints.push('Letzte Runde deutlich langsamer als dein Mittel ('+mins(ds[ds.length-1])+' statt '+mins(med(ds))+').');
+  foods.forEach(f=>{const l=leftOf(f);if(l!=null&&l<=2)hints.push(l<=0?`${f.name} ist aufgebraucht.`:`Bald leer: ${f.name} (noch ${l}).`)});
   const lc=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
   if(lc){Q.forEach(([k,l])=>{if(lc.sc&&lc.sc[k]&&lc.sc[k]<=3)hints.push(`${l} tief (${lc.sc[k]}) nach Runde ${lc.n}.`)});
     const rs=(lc.sym||[]).filter(s=>RED.includes(s));if(rs.length)red.push(`Warnzeichen nach Runde ${lc.n}: ${rs.join(', ')}. Bei Verwirrung, Stürzen oder Einschlafen im Gehen: Sanität / Rennarzt fragen, bevor es weitergeht.`);
@@ -544,12 +757,13 @@ function lageHTML(){
   if(!hints.length&&!red.length)h+='<div class="mute" style="margin-top:8px">Keine Auffälligkeiten.</div>';
   return h;
 }
+function tlistHTML(){const t=toRun().slice(0,4);return t.map(m=>`<div class="msg note"><div><small>${esc(hm(m.t))} · ${m.done?'gelesen ✓':'noch nicht gelesen'}</small><b>${esc(m.text)}</b></div></div>`).join('')}
 function renderShared(){
   const n=target(),L=lapDoc(n);
-  const food=foods.map(f=>`<button class="tile" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g C · ${Math.round(+f.na||0)} mg Na</small></button>`).join('')+'<button class="tile add" data-newprod="quick"><b>+ Neues Produkt</b><small>Notfall: schnell erfassen</small></button>';
+  const food=foods.map(f=>{const l=leftOf(f);return`<button class="tile" data-f="${esc(f.id)}">${ico(f)}<span><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g KH</small>${l!=null?`<em class="${l<=2?'low':''}">noch ${l}</em>`:''}</span></button>`}).join('')+'<button class="tile add" data-newprod="quick"><span class="ic">＋</span><span><b>Neues Produkt</b><small>schnell erfassen</small></span></button>';
   $$('.fgrid.food').forEach(e=>e.innerHTML=food);
   const items=(L.items||[]).map((i,x)=>({i,x})).sort((a,b)=>(a.i.t||0)-(b.i.t||0));
-  const chips=items.map(({i,x})=>`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${i.q>1?esc(i.q)+'× ':''}${esc(i.name)}${i.t?' · '+esc(hm(i.t)):''} −</button>`).join('');
+  const chips=items.map(({i,x})=>{const f=foods.find(y=>y.id===i.f)||{name:i.name};return`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${ico(f,'sm')} ${i.q>1?esc(i.q)+'× ':''}${esc(i.name)}${i.t?' · '+esc(hm(i.t)):''} ✕</button>`}).join('');
   $$('.chips.lap').forEach(e=>e.innerHTML=chips);
   $$('.lapsum').forEach(e=>e.innerHTML=tiles(tot(L.items),MAIN));
   const agoH='<span>Gegessen</span>'+[0,5,10,20,30].map(v=>`<button data-ago="${v}" class="${ago===v?'on':''}">${v?'vor '+v+' min':'jetzt'}</button>`).join('');
@@ -558,16 +772,17 @@ function renderShared(){
   const lh=lageHTML();$$('.lage').forEach(e=>e.innerHTML=lh);
   const cn=crewNotes().slice(0,8),nh=cn.length?cn.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch keine Notizen.</div>';
   $$('.nlist').forEach(e=>e.innerHTML=nh);
+  const th=tlistHTML();$$('.tlist').forEach(e=>e.innerHTML=th);
 }
-
 function renderZelt(){
   const b=$('#inBtn');
   if(!race){$('#v-zelt .fgrid.food').innerHTML=needRace;b.hidden=true;return}
   b.hidden=false;renderShared();
   const c=cur(),Lc=laps['L'+c];
-  if(c<1){b.textContent='Rennen startet um '+hm(race.start);b.className='hero done';b.disabled=true}
-  else if(Lc&&Lc.fin){b.disabled=false;b.className='hero done';b.textContent=(b.dataset.arm?'Nochmals tippen: Ankunft löschen':'Runde '+c+' fertig um '+hm(Lc.fin)+' · korrigieren')}
-  else{b.disabled=false;b.className='hero';b.textContent='Reingekommen · Runde '+c}
+  if(race.end){b.textContent='Rennen beendet';b.className='heroBtn done';b.disabled=true}
+  else if(c<1){b.textContent='Start um '+hm(race.start);b.className='heroBtn done';b.disabled=true}
+  else if(Lc&&Lc.fin){b.disabled=false;b.className='heroBtn done';b.textContent=(b.dataset.arm?'Nochmals tippen: Ankunft löschen':'Runde '+c+' fertig um '+hm(Lc.fin)+' · korrigieren')}
+  else{b.disabled=false;b.className='heroBtn';b.textContent='Reingekommen · Runde '+c}
   const n=target(),L=lapDoc(n);
   $('#tLap').textContent='Stopp nach Runde '+n+(L.fin?' · '+mins(lt(L)):'');
   const sc=L.sc||{},sy=L.sym||[];
@@ -578,35 +793,132 @@ function renderZelt(){
   const nt=$('#note');if(document.activeElement!==nt)nt.value=L.note||'';
   const lst=lapArr().slice(-5).reverse();
   $('#mini').innerHTML=lst.length?`<thead><tr><th>Runde</th><th>Zeit</th><th>Pause</th>${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`+
-    lst.map(l=>`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
+    lst.map(l=>`<tr><td><button class="lnk" data-lp="${l.n}">${l.n}</button></td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="mute">Noch keine Runden.</td></tr></tbody>';
+  const eb=$('#endBtn');if(!eb.dataset.arm)eb.textContent=race.end?'Rennen fortsetzen (Ende rückgängig)':'Rennen beenden (nicht mehr gestartet)';
 }
 function renderStrecke(){
-  $('#wgrid').innerHTML=WISH.map(w=>`<button class="tile" data-w="${esc(w)}"><b>${esc(w)}</b></button>`).join('');
-  const c=cur(),s=msgs.filter(m=>m.lap===c&&m.kind!=='crew').sort((a,b)=>b.t-a.t);
-  $('#sent').innerHTML=s.length?s.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch nichts gesendet.</div>';
+  const tr=toRun().filter(m=>!m.done);
+  $('#torun').innerHTML=tr.map(m=>`<div class="msg torun"><div><small>Von der Crew · ${esc(hm(m.t))}</small><b>${esc(m.text)}</b></div><button data-done="${esc(m.id)}">Gelesen</button></div>`).join('');
+  renderGps();
+  $('#wgrid').innerHTML=WISH.map(([w,e])=>`<button class="tile" data-w="${esc(w)}"><span class="ic">${e}</span><span><b>${esc(w)}</b></span></button>`).join('');
+  const c=cur(),s=msgs.filter(m=>m.lap===c&&(isRunner(m)||m.kind==='half')).sort((a,b)=>b.t-a.t);
+  $('#sent').innerHTML=s.length?s.map(m=>msgHTML(m,false).replace('</small>',isRunner(m)&&m.done?' · erledigt ✓</small>':'</small>')).join(''):'<div class="empty">Noch nichts gesendet.</div>';
+}
+function renderGps(){
+  const e=$('#gpsBox');
+  if(!gps){e.innerHTML=`<div class="gpsh"><div><b>📍 GPS live</b><small>Die Crew sieht, wo du bist und wann du ankommst. Die Runde wird automatisch beendet, wenn du zurück am Start bist.</small></div><button data-gps="1" class="pri">Starten</button></div><p class="mute small" style="margin-bottom:0">Wichtig: Bildschirm anlassen. Im Hintergrund stoppt das Handy das GPS für Webseiten.</p>`;return}
+  const km=gps.km,lv=liveStats();
+  e.innerHTML=`<div class="gpsh"><div><b>📍 GPS läuft</b><small>${esc(gps.err||(gps.acc?'Genauigkeit ±'+Math.round(gps.acc)+' m':'Suche Signal …'))}</small></div><button data-gps="1" class="warn">Stoppen</button></div>
+   <div class="sums"><div><b>${km.toFixed(2)}</b><span>km diese Runde</span></div><div><b>${Math.max(0,loopKm()-km).toFixed(2)}</b><span>km übrig</span></div><div><b>${gps.pn?pace(gps.pn):'–'}</b><span>Tempo jetzt /km</span></div>${lv&&lv.diff!=null?`<div><b class="${lv.diff>=0?'good':'bad'}">${mins(lv.diff)}</b><span>Reserve bis Start</span></div>`:''}</div>`;
 }
 function renderCrewEta(){
-  if(!race){$('#etaT').textContent='–';$('#etaWhy').innerHTML=needRace;return}
-  const c=cur(),e=eta(),now=Date.now();
-  if(c<1){$('#etaL').textContent='Start um';$('#etaT').textContent=hm(race.start);$('#etaWhy').textContent='in '+dur(race.start-now);return}
-  if(e.inn){$('#etaL').textContent='Im Zelt seit';$('#etaT').textContent=hm(e.t);$('#etaWhy').textContent='Nächster Start in '+dur(race.start+c*H-now);return}
+  if(!race){$('#etaT').textContent='–';$('#etaWhy').innerHTML=needRace;$('#liveS').innerHTML='';return}
+  const c=cur(),now=Date.now();
+  if(race.end){$('#etaL').textContent='Rennen beendet';$('#etaT').textContent=(race.loops||0)+' Runden';$('#etaWhy').textContent='';$('#liveS').innerHTML='';return}
+  if(c<1){$('#etaL').textContent='Start um';$('#etaT').textContent=hm(race.start);$('#etaWhy').textContent='in '+dur(race.start-now);$('#liveS').innerHTML='';return}
+  const e=eta();
+  if(e.inn){$('#etaL').textContent='Im Zelt seit';$('#etaT').textContent=hm(e.t);$('#etaWhy').textContent='Nächster Start in '+dur(race.start+c*H-now);$('#liveS').innerHTML='';return}
   $('#etaL').textContent='Erwartet um';$('#etaT').textContent=hm(e.t);
   $('#etaWhy').textContent=(e.t>now?'in '+mins(e.t-now):'überfällig seit '+mins(now-e.t))+' · '+e.why;
+  const lv=liveStats();
+  $('#liveS').innerHTML=lv?`<div class="sums"><div><b>${lv.km.toFixed(2)}</b><span>km gelaufen</span></div><div><b>${lv.left.toFixed(2)}</b><span>km übrig</span></div><div><b>${lv.pn?pace(lv.pn):'–'}</b><span>Tempo jetzt /km</span></div><div><b>${lv.pa?pace(lv.pa):'–'}</b><span>Tempo Runde /km</span></div>${lv.diff!=null?`<div><b class="${lv.diff>=0?'good':'bad'}">${mins(lv.diff)}</b><span>Reserve bis Start</span></div>`:''}</div><p class="mute small" style="margin:6px 0 0">GPS live · aktualisiert ${esc(hm(live.t))}</p>`:'';
+}
+let map=null,mapLine=null,mapBase=null,mapDot=null,mapFit='';
+async function drawMap(){
+  const el=$('#map'),lv=live,ok=view==='crew'&&running()&&lv&&lv.pts&&lv.pts.length>1&&Date.now()-lv.t<10*60e3;
+  el.hidden=!ok;if(!ok)return;
+  try{await loadCSS(LCSS);await loadJS(LJS)}catch(x){el.hidden=true;return}
+  const Lf=window.L;
+  if(!map){map=Lf.map(el,{zoomControl:false});Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    mapBase=Lf.polyline([],{color:'#888',weight:4,opacity:.5,dashArray:'6 6'}).addTo(map);mapLine=Lf.polyline([],{color:'#ff5a1f',weight:5}).addTo(map);
+    mapDot=Lf.circleMarker([0,0],{radius:8,color:'#fff',weight:3,fillColor:'#ff5a1f',fillOpacity:1}).addTo(map)}
+  const prev=Object.values(trks).filter(t=>t.pts&&t.pts.length>5).sort((a,b)=>b.n-a.n)[0];
+  mapBase.setLatLngs(prev?prev.pts:[]);mapLine.setLatLngs(lv.pts);mapDot.setLatLng([lv.lat,lv.lng]);
+  map.invalidateSize();
+  const key=(prev?prev.n:0)+'/'+lv.lap;if(mapFit!==key){mapFit=key;map.fitBounds((prev?mapBase:mapLine).getBounds().extend([lv.lat,lv.lng]),{padding:[24,24]})}
 }
 function barsHTML(){
   const a=lapArr().filter(l=>l.fin);if(!a.length)return'<div class="empty">Noch keine Runde abgeschlossen.</div>';
   const md=med(a.map(lt));
-  return a.map(l=>{const d=lt(l);return`<div class="bar"><span>R ${l.n}</span><i class="${d>md*1.08?'slow':''}" style="width:${Math.min(100,d/H*100).toFixed(1)}%"></i><span>${mins(d)}</span></div>`}).join('');
+  return a.map(l=>{const d=lt(l);return`<div class="bar"><button class="lnk" data-lp="${l.n}">R ${l.n}</button><i class="${d>md*1.08?'slow':''}" style="width:${Math.min(100,d/H*100).toFixed(1)}%"></i><span>${mins(d)}</span></div>`}).join('');
 }
 function renderCrew(){
   renderCrewEta();
   if(race){renderShared();$('#cfTitle').textContent='Essen eintragen · Stopp nach Runde '+target()}
   else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='')}
   const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
-  $('#clast').innerHTML=lastL?`<div class="sums">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
+  $('#clast').innerHTML=lastL?`<div class="sums" style="margin-top:0">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
   $('#cbars').innerHTML=barsHTML();
+  drawMap();
 }
+
+/* GPS (runner phone) */
+const hav=(a,b)=>{const R=6371e3,r=Math.PI/180,dla=(b[1]-a[1])*r,dlo=(b[2]-a[2])*r,x=Math.sin(dla/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const thin=(a,n)=>{if(a.length<=n)return a;const s=a.length/n,o=[];for(let i=0;i<n;i++)o.push(a[Math.floor(i*s)]);o.push(a[a.length-1]);return o};
+function gpsToggle(){
+  if(gps){if(gps.id!=null)navigator.geolocation.clearWatch(gps.id);flushTrk();gps=null;render();toast('GPS gestoppt');return}
+  if(!navigator.geolocation){toast('GPS ist auf diesem Gerät nicht verfügbar');return}
+  if(!running()){toast('Das Rennen läuft noch nicht');return}
+  gps={lap:0,pts:[],km:0,prof:[],sent:0,err:'',acc:null,pn:null,id:null};
+  gps.id=navigator.geolocation.watchPosition(p=>onPos(p.coords.latitude,p.coords.longitude,p.coords.accuracy),e=>{if(gps){gps.err=e.code===1?'Standort nicht erlaubt: in den Einstellungen für den Browser erlauben.':'Kein GPS-Signal';renderGps()}},{enableHighAccuracy:true,maximumAge:3000,timeout:30000});
+  keepAwake();render();
+}
+function onPos(lat,lng,acc,now){
+  if(!gps||!race)return;const c=cur(),t=now||Date.now();gps.err='';gps.acc=acc;
+  if(!running()||c<1){renderGps();return}
+  if(gps.lap!==c){flushTrk();Object.assign(gps,{lap:c,pts:[],km:0,prof:[],pn:null,auto:false,flushed:false})}
+  const pt=[t,lat,lng],L=laps['L'+c];
+  if(!(L&&L.fin)&&acc<=40){
+    const lp=gps.pts[gps.pts.length-1];
+    if(!lp){gps.pts.push(pt);gps.prof.push([Math.round((t-ls(c))/1000),0]);gps.startOk=t-ls(c)<3*60e3}
+    else{const d=hav(lp,pt);if(d>=8&&d<600){gps.pts.push(pt);gps.km+=d/1000;gps.prof.push([Math.round((t-ls(c))/1000),+gps.km.toFixed(3)]);
+      if(gps.pts.length>600)gps.pts=thin(gps.pts,400);if(gps.prof.length>600)gps.prof=thin(gps.prof,400);
+      const back=gps.prof.filter(p=>p[1]<=gps.km-.4).pop();if(back){const s=Math.round((t-ls(c))/1000)-back[0];gps.pn=s/(gps.km-back[1])}}}
+    if(gps.startOk&&!gps.auto&&gps.km>=loopKm()*.75&&gps.pts.length>10&&hav(gps.pts[0],pt)<35&&t-ls(c)>15*60e3){
+      gps.auto=true;sel=null;saveLap({...lapDoc(c),fin:t});bumpLoops();flushTrk();beep();toast('Runde '+c+' automatisch beendet')}
+  }else if(L&&L.fin&&!gps.flushed)flushTrk();
+  if(t-gps.sent>15000){gps.sent=t;put(`races/${rid}/live/now`,{t,lap:c,km:+gps.km.toFixed(3),pn:gps.pn?Math.round(gps.pn):null,lat:+lat.toFixed(5),lng:+lng.toFixed(5),acc:Math.round(acc),pts:thin(gps.pts,150).map(p=>[+p[1].toFixed(5),+p[2].toFixed(5)])})}
+  if(view==='strecke')renderGps();
+}
+function flushTrk(){if(!gps||!gps.lap||gps.prof.length<6||!rid)return;gps.flushed=true;put(`races/${rid}/trk/L${gps.lap}`,{n:gps.lap,km:+gps.km.toFixed(3),prof:thin(gps.prof,200),pts:thin(gps.pts,200).map(p=>[+p[1].toFixed(5),+p[2].toFixed(5)])})}
+
+/* loop pages */
+function bins(tr,k){const p=tr&&tr.prof;if(!p||p.length<3)return null;const tk=p[p.length-1][1];if(!tk)return null;
+  const at=km=>{let j=0;while(j<p.length-2&&p[j+1][1]<km)j++;const a=p[j],b=p[j+1];return b[1]===a[1]?a[0]:a[0]+(b[0]-a[0])*(km-a[1])/(b[1]-a[1])};
+  const o=[];for(let i=0;i<k;i++){const a=tk*i/k,b=tk*(i+1)/k;o.push((at(b)-at(a))/(b-a))}return o}
+const walked=tr=>{const p=tr.prof||[];let w=0,t=0;for(let i=1;i<p.length;i++){const dk=p[i][1]-p[i-1][1],ds=p[i][0]-p[i-1][0];if(dk>0){t+=dk;if(ds/dk>600)w+=dk}}return t?w/t:null};
+let lpN=1;
+function openLoop(n){lpN=n;renderLoop();if(!$('#lp').open)$('#lp').showModal()}
+function renderLoop(){
+  if(!race)return;
+  const n=lpN,l=laps['L'+n]||{n,items:[]},done=lapArr().filter(x=>x.fin),md=med(done.map(lt)),tr=trks['L'+n];
+  $('#lpT').textContent='Runde '+n;
+  const d=l.fin?lt(l):null,wk=tr?walked(tr):null;
+  let h=`<div class="sums"><div><b>${d?mins(d):'–'}</b><span>Laufzeit</span></div><div><b>${l.fin?mins(pauseOf(race,l)):'–'}</b><span>Pause im Zelt</span></div><div><b class="${d&&md?(d<=md?'good':'bad'):''}">${d&&md?(d>=md?'+':'')+mins(d-md):'–'}</b><span>gegen deinen Schnitt</span></div>${wk!=null?`<div><b>${Math.round(wk*100)}%</b><span>gegangen</span></div>`:''}${tr?`<div><b>${(+tr.km).toFixed(2)}</b><span>km GPS</span></div>`:''}</div>`;
+  const b=bins(tr,10);
+  if(b){const K=10,all=Object.values(trks).map(t=>bins(t,K)).filter(Boolean),av=b.map((_,i)=>avg(all.map(x=>x[i]))),W=600,Hh=170,pl=44,pb=22,lo=240,hi=900,Y=v=>8+(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(Hh-8-pb),X=i=>pl+(i+.5)/K*(W-pl-8);
+    let g=[300,480,600,780].map(v=>`<line x1="${pl}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${pace(v)}</text>`).join('');
+    g+=`<polyline fill="none" stroke="currentColor" opacity=".45" stroke-dasharray="5 5" stroke-width="2" points="${av.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/><polyline fill="none" stroke="#ff5a1f" stroke-width="3" points="${b.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+    [0,25,50,75,100].forEach(p=>g+=`<text x="${pl+p/100*(W-pl-8)}" y="${Hh-4}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${p}%</text>`);
+    h+=`<h3>Tempo durch die Runde</h3><p class="mute small" style="margin-top:0">Orange: diese Runde · gestrichelt: dein Schnitt. Oben = schneller.</p><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Tempo durch die Runde">${g}</svg>`}
+  if(done.length>1){const W=600,Hh=130,mx=Math.max(...done.map(x=>Math.abs(lt(x)-md)),60e3),bw=(W-20)/done.length;
+    let g=`<line x1="10" x2="${W-10}" y1="${Hh/2}" y2="${Hh/2}" stroke="currentColor" opacity=".3"/>`;
+    done.forEach((x,i)=>{const df=lt(x)-md,hgt=Math.abs(df)/mx*(Hh/2-8),y=df>0?Hh/2:Hh/2-hgt;g+=`<rect x="${10+i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${Math.max(1,hgt)}" rx="3" fill="${df>0?'#ff5a1f':'#1aa37a'}" opacity="${x.n===n?1:.4}"/>`});
+    h+=`<h3>Gegen deinen Schnitt</h3><p class="mute small" style="margin-top:0">Jeder Balken eine Runde. Grün schneller, orange langsamer als dein Mittel (${mins(md)}).</p><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Rundenzeiten gegen den Schnitt">${g}</svg>`}
+  const it=(l.items||[]);
+  h+=`<h3>Gegessen</h3>${it.length?`<div class="chips">${it.map(i=>{const f=foods.find(y=>y.id===i.f)||{name:i.name};return`<span class="chip btn">${ico(f,'sm')} ${i.q>1?i.q+'× ':''}${esc(i.name)}${i.t?' · '+hm(i.t):''}</span>`}).join('')}</div><div class="sums">${tiles(tot(it),MAIN)}</div>`:'<div class="empty">Nichts eingetragen.</div>'}`;
+  const sc=l.sc||{};h+=`<h3>Check-in</h3><div class="sums" style="margin-top:0">${Q.map(([k,lab])=>`<div><b>${sc[k]||'–'}</b><span>${lab}</span></div>`).join('')}</div>`;
+  const extra=[['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
+  h+=extra.map(([k,v])=>`<p><b>${k}:</b> ${esc(v)}</p>`).join('');
+  $('#lpB').innerHTML=h;
+  const ns=lapArr().map(x=>x.n);$('#lpPrev').disabled=!ns.some(x=>x<n);$('#lpNext').disabled=!ns.some(x=>x>n);
+}
+$('#lpX').addEventListener('click',()=>$('#lp').close());
+$('#lpPrev').addEventListener('click',()=>{const p=lapArr().map(x=>x.n).filter(x=>x<lpN).pop();if(p)openLoop(p)});
+$('#lpNext').addEventListener('click',()=>{const p=lapArr().map(x=>x.n).find(x=>x>lpN);if(p)openLoop(p)});
+
+/* charts / stats */
 function draw(){
   const svg=$('#chart'),w=svg.clientWidth||600,h=240,pl=28,pr=74,pt=12,pb=28;
   const a=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length);
@@ -625,7 +937,7 @@ function draw(){
   svg.innerHTML=g;
 }
 const ro=new ResizeObserver(()=>{if(view==='auswertung')draw()});ro.observe($('#chart'));
-const countBars=(list)=>{const cnt={};list.forEach(t=>cnt[t]=(cnt[t]||0)+1);const e=Object.entries(cnt).sort((x,y)=>y[1]-x[1]),mx=e.length?e[0][1]:1;
+const countBars=list=>{const cnt={};list.forEach(t=>cnt[t]=(cnt[t]||0)+1);const e=Object.entries(cnt).sort((x,y)=>y[1]-x[1]),mx=e.length?e[0][1]:1;
   return e.length?e.map(([t,c])=>`<div class="bar w"><span>${esc(t)}</span><i style="width:${(c/mx*100).toFixed(1)}%"></i><span>${c}×</span></div>`).join(''):''};
 function statsOf(r,arr){
   const d=arr.filter(l=>l.fin),n=d.length||1,t=tot(arr.flatMap(l=>l.items||[]));
@@ -637,7 +949,7 @@ function renderCmp(){
   const rows=[];if(race)rows.push(statsOf(race,lapArr()));
   Object.keys(cmpSubs).forEach(id=>{const r=races.find(x=>x.id===id);if(r&&id!==rid)rows.push(statsOf(r,cmp[id]||[]))});
   const f=(v,fn)=>v==null||!isFinite(v)?'–':fn(v);
-  $('#cmpTbl').innerHTML=`<thead><tr><th>Lauf</th><th>Datum</th><th>Runden</th><th>km</th><th>Ø Runde</th><th>Ø Pause</th><th>kcal/R</th><th>Carbs/R</th><th>Natrium/R</th><th>Wasser/R</th><th>Ø Stimmung</th><th>Ø Bock</th></tr></thead><tbody>`+
+  $('#cmpTbl').innerHTML=`<thead><tr><th>Lauf</th><th>Datum</th><th>Runden</th><th>km</th><th>Ø Runde</th><th>Ø Pause</th><th>kcal/R</th><th>KH/R</th><th>Natrium/R</th><th>Wasser/R</th><th>Ø Stimmung</th><th>Ø Bock</th></tr></thead><tbody>`+
     rows.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.date)}</td><td>${s.laps}</td><td>${s.km.toFixed(1)}</td><td>${f(s.lap,mins)}</td><td>${f(s.pause,mins)}</td><td>${Math.round(s.kcal)}</td><td>${Math.round(s.carbs)}</td><td>${Math.round(s.na)}</td><td>${Math.round(s.water)}</td><td>${f(s.mood,v=>v.toFixed(1))}</td><td>${f(s.bock,v=>v.toFixed(1))}</td></tr>`).join('')+'</tbody>';
 }
 function renderStats(){
@@ -649,11 +961,13 @@ function renderStats(){
   $('#sbars').innerHTML=countBars(a.flatMap(l=>l.sym||[]))||'<div class="empty">Keine Symptome eingetragen.</div>';
   draw();
   $('#tbl').innerHTML=`<thead><tr><th>Runde</th><th>Zeit</th><th>Pause</th>${NUT.map(([,l])=>`<th>${l}</th>`).join('')}${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>Symptome</th><th>Wünsche</th><th>Notiz</th></tr></thead><tbody>`+
-    (a.length?a.map(l=>{const t=tot(l.items);return`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${NUT.map(([k])=>`<td>${Math.round(t[k])}</td>`).join('')}${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td style="text-align:left">${esc((l.sym||[]).join(', '))}</td><td style="text-align:left">${esc(wishesOf(l.n).join(', '))}</td><td style="text-align:left">${esc(l.note||'')}</td></tr>`}).join(''):`<tr><td colspan="${6+NUT.length+Q.length}" class="mute">Noch keine Runden.</td></tr>`)+'</tbody>';
+    (a.length?a.map(l=>{const t=tot(l.items);return`<tr><td><button class="lnk" data-lp="${l.n}">${l.n}</button></td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${NUT.map(([k])=>`<td>${Math.round(t[k])}</td>`).join('')}${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td style="text-align:left">${esc((l.sym||[]).join(', '))}</td><td style="text-align:left">${esc(wishesOf(l.n).join(', '))}</td><td style="text-align:left">${esc(l.note||'')}</td></tr>`}).join(''):`<tr><td colspan="${6+NUT.length+Q.length}" class="mute">Noch keine Runden.</td></tr>`)+'</tbody>';
   renderCmp();
 }
+
+/* PRODUKTE, PLAN, PACK, RENNEN, TEAM */
 function renderProdukte(){
-  $('#flist').innerHTML=foods.length?foods.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><small>${f.amount?esc(f.amount)+' '+esc(f.unit||'g')+' · ':''}${MAIN.map(k=>{const[,l,u]=NM[k];return`${Math.round(+f[k]||0)} ${u||''} ${l}`}).join(' · ')}</small></div><button data-fe="${esc(f.id)}">Bearbeiten</button><button data-fd="${esc(f.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Produkte. Scanne dein erstes Produkt oder übernimm die Beispiel-Liste.</div>';
+  $('#flist').innerHTML=foods.length?foods.map(f=>`<div class="frow">${ico(f)}<div><b>${esc(f.name)}</b><small>${f.amount?esc(f.amount)+' '+esc(f.unit||'g')+' · ':''}${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g KH · ${Math.round(+f.fat||0)} g Fett · ${Math.round(+f.na||0)} mg Na${+f.water?' · '+Math.round(f.water)+' ml':''}${+f.stock?' · Vorrat '+esc(f.stock):''}</small></div><button data-fe="${esc(f.id)}" aria-label="${esc(f.name)} bearbeiten">✎</button><button data-fd="${esc(f.id)}" class="warn" aria-label="${esc(f.name)} löschen">✕</button></div>`).join(''):'<div class="empty">Noch keine Produkte. Scanne dein erstes Produkt oder übernimm die Beispiel-Liste.</div>';
   $('#seed').hidden=foods.length>0;
 }
 function renderPlan(){
@@ -664,10 +978,9 @@ function renderPlan(){
   $('#plPrev').innerHTML='<thead><tr><th>Stopp</th><th style="text-align:left">Bereitlegen</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
 }
 function renderPack(){
-  const ps=[...pack].sort((a,b)=>(a.done-b.done)||(a.o||0)-(b.o||0));
-  const d=pack.filter(p=>p.done).length;
+  const ps=[...pack].sort((a,b)=>(a.done-b.done)||(a.o||0)-(b.o||0)),d=pack.filter(p=>p.done).length;
   $('#pkCount').textContent=pack.length?`${d} von ${pack.length} eingepackt`:'';
-  $('#pkList').innerHTML=ps.length?ps.map(p=>`<div class="frow${p.done?' done':''}"><input type="checkbox" data-pk="${esc(p.id)}"${p.done?' checked':''} aria-label="${esc(p.text)} eingepackt"><div><b>${esc(p.text)}</b></div><button data-pkd="${esc(p.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch leer. Übernimm die Vorschlagsliste oder füge eigene Dinge hinzu.</div>';
+  $('#pkList').innerHTML=ps.length?ps.map(p=>`<div class="frow${p.done?' done':''}"><input type="checkbox" data-pk="${esc(p.id)}"${p.done?' checked':''} aria-label="${esc(p.text)} eingepackt"><div><b>${esc(p.text)}</b></div><button data-pkd="${esc(p.id)}" class="warn" aria-label="${esc(p.text)} löschen">✕</button></div>`).join(''):'<div class="empty">Noch leer. Übernimm die Vorschlagsliste oder füge eigene Dinge hinzu.</div>';
   $('#pkSeed').hidden=pack.length>0;
 }
 function renderRennen(){
@@ -682,18 +995,18 @@ function renderTeam(){
   const t=$('#team');
   if(!CFG){t.innerHTML='<div class="empty">Sync ist noch nicht eingerichtet. Bis dahin wird alles nur auf diesem Gerät gespeichert.</div>';return}
   if(!TEAM||isLocal){
-    t.innerHTML=`<p class="mute">${TEAM?'Sync konnte nicht starten (kein Netz beim ersten Laden?). Seite mit Internet neu laden.':'Erstelle ein Team auf dem Tablet und scanne die QR-Codes dann mit den anderen Geräten.'}</p>
-      <div class="btns"><button id="tNew" class="pri">Team erstellen</button></div>
-      <label for="tCode">Oder Team-Code eingeben</label><div class="row"><input id="tCode" autocomplete="off"><button id="tJoin">Verbinden</button></div>`;
+    t.innerHTML=`<div class="card"><h3>Team erstellen</h3><p class="mute">${TEAM?'Sync konnte nicht starten (kein Netz beim ersten Laden?). Seite mit Internet neu laden.':'Am besten auf dem Tablet. Danach erscheinen drei QR-Codes, die du mit den anderen Geräten scannst.'}</p>
+      <button id="tNew" class="pri">Team erstellen</button>
+      <label for="tCode">Oder Team-Code eingeben</label><div class="row"><input id="tCode" autocomplete="off"><button id="tJoin">Verbinden</button></div></div>`;
     $('#tNew').addEventListener('click',()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);go([...a].map(b=>b.toString(16).padStart(2,'0')).join(''))});
     $('#tJoin').addEventListener('click',()=>{const c=$('#tCode').value.trim();if(c.length<20){toast('Code zu kurz');return}go(c)});
     return;
   }
   const base=location.origin+location.pathname+'?team='+encodeURIComponent(TEAM);
-  const L=[['Zelt','Tablet im Zelt','#zelt'],['Strecke','Dein Handy','#strecke'],['Crew','Für die Crew','#crew']];
+  const Ls=[['⛺ Zelt','Tablet im Zelt','#zelt'],['🏃 Strecke','Dein Handy','#strecke'],['👥 Crew','Handys der Crew','#crew']];
   const qr=u=>{try{const q=qrcode(0,'M');q.addData(u);q.make();return'<div class="qr">'+q.createSvgTag({cellSize:4,margin:2,scalable:true})+'</div>'}catch(x){return''}};
-  t.innerHTML=`<p class="mute">Verbunden. Alle, die einen dieser Links öffnen, sehen dieselben Daten. Gib sie nur deiner Crew.</p>
-    <div class="links">${L.map(([n,d,h])=>`<div class="lk"><b>${n}</b><span class="mute">${d}</span><code>${esc(base+h)}</code><button data-copy="${esc(base+h)}">Link kopieren</button><br>${qr(base+h)}</div>`).join('')}</div>
+  t.innerHTML=`<div class="card"><h3>✓ Verbunden</h3><p class="mute" style="margin-bottom:0">Scanne den passenden QR-Code mit jedem Gerät und speichere die Seite dort auf dem Home-Bildschirm. Gib die Links nur deiner Crew.</p></div>
+    <div class="links">${Ls.map(([n,d,h])=>`<div class="lk"><b>${n}</b><span class="mute">${d}</span><code>${esc(base+h)}</code><button data-copy="${esc(base+h)}">Link kopieren</button><br>${qr(base+h)}</div>`).join('')}</div>
     <div class="btns"><button id="tMove">Daten von diesem Gerät ins Team kopieren</button><button id="tLeave" class="warn">Team auf diesem Gerät trennen</button></div>`;
   t.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Link kopiert'),()=>toast('Kopieren nicht möglich'))));
   $('#tMove').addEventListener('click',()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('byu:')){B.set(k.slice(4),JSON.parse(localStorage.getItem(k)));n++}}}catch(x){}toast(n?n+' Einträge kopiert':'Keine lokalen Daten gefunden')});
@@ -701,51 +1014,74 @@ function renderTeam(){
 }
 function go(code){try{localStorage.setItem('byu-team',code)}catch(x){}location.href=location.pathname+'?team='+encodeURIComponent(code)+'#team'}
 
+function chrome(){
+  const n=openW().length;$('#tbBadge').textContent=n?n:'';
+  const s=$('#sync');
+  if(isLocal){s.textContent='Nur dieses Gerät';s.className='pill'}
+  else if(!navigator.onLine){s.textContent='Offline';s.className='pill'}
+  else{s.textContent='● Live';s.className='pill live'}
+}
 function render(){
-  $('#rname').textContent=race?race.name:'Backyard Ultra';
-  ({zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,plan:renderPlan,pack:renderPack,rennen:renderRennen,team:renderTeam}[view]||renderZelt)();
+  if(!B)return;
+  chrome();
+  ({home:renderHome,rennen:renderRennen,zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,team:renderTeam,plan:renderPlan,pack:renderPack}[view]||renderHome)();
+  if($('#lp').open)renderLoop();
   tick();
 }
 
-/* events: delegated */
+/* events */
+const arm=(t,txt)=>{if(t.dataset.arm)return true;t.dataset.arm='1';t.textContent=txt;setTimeout(()=>{delete t.dataset.arm;render()},4000);return false};
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-f],[data-r],[data-ago],[data-done],[data-newprod],[data-fe],[data-fd],[data-q],[data-sym],[data-prep],[data-tpl],[data-pld],[data-pkd]');if(!t)return;
+  const t=e.target.closest('[data-f],[data-r],[data-ago],[data-done],[data-newprod],[data-fe],[data-fd],[data-q],[data-sym],[data-prep],[data-tpl],[data-pld],[data-pkd],[data-lp],[data-gps],[data-use],[data-pick]');if(!t)return;
   const d=t.dataset;
   if(d.f){const f=foods.find(x=>x.id===d.f);if(f)addFood(f)}
   else if(d.r!==undefined){const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i})),i=items[+d.r];if(!i)return;if(i.q>1)i.q--;else items.splice(+d.r,1);saveLap({...L,items})}
   else if(d.ago!==undefined){ago=+d.ago;clearTimeout(agoT);if(ago)agoT=setTimeout(()=>{ago=0;render()},120000);render()}
-  else if(d.done){const i=msgs.findIndex(x=>x.id===d.done);if(i<0)return;const m={...msgs[i],done:true,doneAt:Date.now()};msgs=msgs.map((x,j)=>j===i?m:x);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Erledigt: '+m.text)}
+  else if(d.done){const i=msgs.findIndex(x=>x.id===d.done);if(i<0)return;const m={...msgs[i],done:true,doneAt:Date.now()};msgs=msgs.map((x,j)=>j===i?m:x);put(`races/${rid}/msgs/${m.id}`,m);render();toast((m.kind==='torun'?'Gelesen: ':'Erledigt: ')+m.text)}
   else if(d.newprod){openProd(null,d.newprod)}
   else if(d.fe){const f=foods.find(x=>x.id===d.fe);if(f)openProd(f,'edit')}
-  else if(d.fd){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('foods/'+d.fd)}
+  else if(d.fd){if(arm(t,'Sicher?'))B.del('foods/'+d.fd)}
   else if(d.q){if(!rid)return;const L=lapDoc(target()),sc={...(L.sc||{})},v=+d.v;if(sc[d.q]===v)delete sc[d.q];else sc[d.q]=v;saveLap({...L,sc})}
   else if(d.sym){if(!rid)return;const L=lapDoc(target()),s=new Set(L.sym||[]);s.has(d.sym)?s.delete(d.sym):s.add(d.sym);saveLap({...L,sym:[...s]})}
   else if(d.prep){if(!rid)return;const s=Math.max(1,cur()),p=prep['S'+s]||{n:s,done:{}},dn={...(p.done||{})};dn[d.prep]=!dn[d.prep];const o={n:s,done:dn};prep['S'+s]=o;put(`races/${rid}/prep/S${s}`,o);render()}
   else if(d.tpl!==undefined){const x=PLAN_TPL[+d.tpl];$('#plText').value=x[0];$('#plFrom').value=x[1];$('#plEvery').value=x[2];$('#plTo').value='';$('#plText').focus()}
-  else if(d.pld){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('plan/'+d.pld)}
-  else if(d.pkd){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('pack/'+d.pkd)}
+  else if(d.pld){if(arm(t,'Sicher?'))B.del('plan/'+d.pld)}
+  else if(d.pkd){if(arm(t,'Sicher?'))B.del('pack/'+d.pkd)}
+  else if(d.lp){openLoop(+d.lp)}
+  else if(d.gps){gpsToggle()}
+  else if(d.use){if(d.use!==rid){useRace(d.use);toast('Aktives Rennen gewechselt')}}
+  else if(d.pick){pdEmo=d.pick;pdImg='';showImg()}
 });
 document.addEventListener('change',e=>{
   const pk=e.target.closest('[data-pk]');if(pk){const p=pack.find(x=>x.id===pk.dataset.pk);if(p)put('pack/'+p.id,{...p,done:pk.checked});return}
   const cb=e.target.closest('[data-cmp]');if(cb){const id=cb.dataset.cmp;if(cb.checked){cmpSubs[id]=true;const u=B.coll(`races/${id}/laps`,a=>{cmp[id]=a.filter(l=>l&&l.n).sort((x,y)=>x.n-y.n);if(view==='auswertung')renderCmp()});if(cmpSubs[id])cmpSubs[id]=u;else unsub(u)}else{unsub(cmpSubs[id]);delete cmpSubs[id];delete cmp[id];renderCmp()}}
 });
 document.addEventListener('submit',e=>{
-  const f=e.target.closest('.nform');if(!f)return;e.preventDefault();
+  const f=e.target.closest('.nform,.tform');if(!f)return;e.preventDefault();
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   if(!race){toast('Kein Rennen aktiv');return}
-  const m={id:uid('m'),t:Date.now(),text:v,kind:'crew',lap:Math.max(1,cur()),done:true};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);inp.value='';render();toast('Notiz gespeichert');
+  const torun=f.classList.contains('tform');
+  const m={id:uid('m'),t:Date.now(),text:v,kind:torun?'torun':'crew',lap:Math.max(1,cur()),done:!torun};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);inp.value='';render();toast(torun?'An Läufer gesendet':'Notiz gespeichert');
 });
 $('#inBtn').addEventListener('click',e=>{
-  const b=e.currentTarget,c=cur();if(c<1)return;const L=lapDoc(c);
+  const b=e.currentTarget,c=cur();if(c<1||!running())return;const L=lapDoc(c);
   if(L.fin){if(!b.dataset.arm){b.dataset.arm='1';setTimeout(()=>{delete b.dataset.arm;render()},4000);render();return}
-    delete b.dataset.arm;const o={...L};delete o.fin;saveLap(o);toast('Ankunft gelöscht');return}
-  sel=null;saveLap({...L,fin:Date.now()});toast('Runde '+c+' in '+mins(Date.now()-ls(c)));
+    delete b.dataset.arm;const o={...L};delete o.fin;saveLap(o);bumpLoops();toast('Ankunft gelöscht');return}
+  sel=null;saveLap({...L,fin:Date.now()});bumpLoops();toast('Runde '+c+' in '+mins(Date.now()-ls(c)));
+});
+$('#endBtn').addEventListener('click',e=>{
+  const b=e.currentTarget;if(!race)return;
+  if(race.end){const r={...race};delete r.end;delete r.endLap;put('races/'+r.id,r);race=r;toast('Rennen läuft weiter');render();return}
+  if(!arm(b,'Sicher? Nochmals tippen zum Beenden'))return;delete b.dataset.arm;
+  const dn=lapArr().filter(l=>l.fin),endLap=dn.length?dn[dn.length-1].n:0;
+  if(gps)gpsToggle();
+  race={...race,end:Date.now(),endLap,loops:dn.length};put('races/'+race.id,race);toast('Rennen beendet: '+dn.length+' Runden');render();
 });
 $('#prevL').addEventListener('click',()=>{sel=Math.max(1,target()-1);render()});
 $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(),1)?null:t;render()});
 let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
-function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}const c=cur();if(c<1){toast('Rennen läuft noch nicht');return}
+function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}if(!running()){toast('Rennen läuft gerade nicht');return}const c=cur();
   const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
 $('#wgrid').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)send(t.dataset.w,'wish')});
@@ -754,29 +1090,53 @@ $('#msgF').addEventListener('submit',e=>{e.preventDefault();const v=$('#msgT').v
 $('#plAdd').addEventListener('click',()=>{const text=$('#plText').value.trim();if(!text){toast('Was soll bereitgelegt werden?');$('#plText').focus();return}
   const r={id:uid('p'),text,from:Math.max(1,+$('#plFrom').value||1),every:Math.max(1,+$('#plEvery').value||1),to:+$('#plTo').value||0};put('plan/'+r.id,r);
   $('#plText').value='';$('#plFrom').value=1;$('#plEvery').value=1;$('#plTo').value='';toast('Zum Plan hinzugefügt')});
+$('#plPrint').addEventListener('click',()=>{
+  const ps=[...plan].sort((a,b)=>(+a.from||1)-(+b.from||1));if(!ps.length){toast('Plan ist noch leer');return}
+  let rows='';for(let n=1;n<=36;n++){const it=ps.filter(r=>applies(r,n)).map(r=>r.text);if(it.length)rows+=`<tr><td>Stopp ${n}</td><td>${esc(it.join(', '))}</td><td>☐</td></tr>`}
+  $('#print').innerHTML=`<h1>Stopp-Plan${race?' · '+esc(race.name):''}</h1><p>Was die Crew nach jeder Runde bereitlegt.</p><h3>Regeln</h3><ul>${ps.map(r=>`<li>${esc(r.text)}: ${esc(ruleTxt(r))}</li>`).join('')}</ul><table><thead><tr><th>Stopp</th><th>Bereitlegen</th><th>✓</th></tr></thead><tbody>${rows}</tbody></table>`;
+  window.print();
+});
 function addPack(text,o){const p={id:uid('k'),text,done:false,o:o??Date.now()};put('pack/'+p.id,p)}
 $('#pkAdd').addEventListener('click',()=>{const v=$('#pkText').value.trim();if(!v)return;addPack(v);$('#pkText').value=''});
 $('#pkText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pkAdd').click()}});
 $('#pkSeed').addEventListener('click',()=>{PACK_SEED.forEach((t,i)=>addPack(t,i));toast('Vorschlagsliste übernommen')});
 $('#pkReset').addEventListener('click',()=>{pack.filter(p=>p.done).forEach(p=>put('pack/'+p.id,{...p,done:false}));toast('Häkchen entfernt')});
 
-const raceFromForm=id=>({id,name:$('#rName').value.trim()||'Rennen',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
+const raceFromForm=id=>({...(races.find(r=>r.id===id)||{}),id,name:$('#rName').value.trim()||'Rennen',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
 const useRace=id=>put('app/current',{raceId:id});
 $('#raceSel').addEventListener('change',e=>{if(e.target.value)useRace(e.target.value)});
 $('#rSave').addEventListener('click',()=>{if(!race)return;const r=raceFromForm(race.id);if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);toast('Gespeichert')});
-$('#rNew').addEventListener('click',()=>{const r=raceFromForm(uid('r'));if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Rennen angelegt')});
-$('#rTest').addEventListener('click',()=>{const d=new Date();d.setSeconds(0,0);const r={id:uid('r'),name:'Testlauf '+d.toLocaleDateString('de-CH'),start:d.getTime(),km:6.706};put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Testlauf gestartet');location.hash='zelt'});
-$('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};['kcal','fat','sat','carbs','sugar','fiber','prot','na','water','caf'].forEach((k,i)=>f[k]=s[i+1]);put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Richtwerte, bitte prüfen')});
+$('#rNew').addEventListener('click',()=>{const r=raceFromForm(uid('r'));delete r.end;delete r.endLap;delete r.test;r.loops=0;if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Rennen angelegt')});
+$('#rTest').addEventListener('click',()=>{const d=new Date();d.setSeconds(0,0);const r={id:uid('r'),name:'Testlauf '+d.toLocaleDateString('de-CH'),start:d.getTime(),km:6.706,test:true,loops:0};put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Testlauf gestartet');location.hash='zelt'});
+$('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};['kcal','fat','sat','carbs','sugar','fiber','prot','na','water','caf'].forEach((k,i)=>f[k]=s[i+1]);f.drink=f.water>0;put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Richtwerte, bitte prüfen')});
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rid)return;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich alles von „'+(race?race.name:'')+'“ löschen?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen'},5000);return}
   delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen';
-  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`)),...Object.keys(prep).map(k=>B.del(`races/${rid}/prep/${k}`))]).then(()=>toast('Gelöscht'))});
+  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`)),...Object.keys(prep).map(k=>B.del(`races/${rid}/prep/${k}`)),...Object.keys(trks).map(k=>B.del(`races/${rid}/trk/${k}`)),B.del(`races/${rid}/live/now`)]).then(()=>{const r={...race,loops:0};delete r.end;delete r.endLap;put('races/'+r.id,r);toast('Gelöscht')})});
 
-/* product editor: barcode (Open Food Facts) + label photo (OCR) */
+/* product editor */
 $('#pvGrid').innerHTML=PV.map(([k,l])=>`<div><label for="pv_${k}">${l}</label><input id="pv_${k}" type="number" step="any" min="0" inputmode="decimal"></div>`).join('');
-let pdMode='manual';
+$('#emos').innerHTML=EMOS.map(e=>`<button type="button" data-pick="${e}" aria-label="Symbol ${e}">${e}</button>`).join('');
+let pdMode='manual',pdImg='',pdEmo='';
 const scanMsg=t=>$('#scanMsg').textContent=t;
 const modeVal=()=>document.querySelector('input[name=pMode]:checked').value;
 const setMode=m=>{document.querySelector(`input[name=pMode][value="${m}"]`).checked=true};
+function showImg(){const f={name:$('#pName').value,img:pdImg,emo:pdEmo,drink:$('#pDrink').checked},el=$('#pImg');
+  el.innerHTML=f.img?`<img src="${esc(f.img)}" data-emo="${esc(emoOf(f))}" alt="">`:esc(emoOf(f));
+  $$('#emos button').forEach(b=>b.classList.toggle('on',!pdImg&&b.dataset.pick===emoOf(f)))}
+async function setImgBlob(blob){
+  try{const bmp=await createImageBitmap(blob),S=160,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
+    g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);pdImg=c.toDataURL('image/jpeg',.78);pdEmo='';showImg();toast('Bild übernommen')}
+  catch(x){toast('Bild konnte nicht gelesen werden')}
+}
+$('#imgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setImgBlob(f)});
+$('#imgClear').addEventListener('click',()=>{pdImg='';pdEmo='';showImg()});
+$('#imgPaste').addEventListener('click',async()=>{
+  try{const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(t=>t.startsWith('image/'));if(ty){await setImgBlob(await it.getType(ty));return}
+      if(it.types.includes('text/plain')){const tx=(await(await it.getType('text/plain')).text()).trim();if(/^https?:\/\/\S+$/i.test(tx)){pdImg=tx;pdEmo='';showImg();toast('Bild-Link übernommen');return}}}
+    toast('Kein Bild in der Zwischenablage')}
+  catch(x){toast('Einfügen nicht erlaubt. Bild kopieren und hier mit Strg+V einfügen.')}
+});
+$('#pd').addEventListener('paste',e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImgBlob(it.getAsFile())}});
 function prodCalc(){
   const amt=+$('#pAmt').value||0,k=modeVal()==='p100'?amt/100:1,v=x=>(+$('#pv_'+x).value||0)*k;
   const drinkMl=$('#pDrink').checked&&$('#pUnit').value==='ml';
@@ -791,23 +1151,24 @@ function prodSum(){
 }
 function openProd(f,mode){
   pdMode=mode;scanMsg('');$('#pId').value=f?f.id:'';$('#pName').value=f?f.name:'';$('#pCode').value=f&&f.code||'';
-  $('#pAmt').value=f&&f.amount||'';$('#pUnit').value=f&&f.unit||'g';$('#pDrink').checked=!!(f&&f.drink);
+  $('#pAmt').value=f&&f.amount||'';$('#pUnit').value=f&&f.unit||'g';$('#pDrink').checked=!!(f&&f.drink);$('#pStock').value=f&&+f.stock?f.stock:'';
+  pdImg=f&&f.img||'';pdEmo=f&&f.emo||'';
   if(f&&f.base){setMode(f.mode||'p100');PV.forEach(([k])=>$('#pv_'+k).value=f.base[k]??'')}
   else if(f){setMode('portion');PV.forEach(([k])=>$('#pv_'+k).value=k==='salt'?(f.na?Math.round(f.na/4)/100:''):(f[k]||''))}
   else{setMode('p100');PV.forEach(([k])=>$('#pv_'+k).value='')}
   $('#pWater').value=f&&!f.drink?(f.water||''):'';
-  $('#pdTitle').textContent=f?'Produkt bearbeiten':mode==='quick'?'Notfall-Produkt':'Neues Produkt';
+  $('#pdTitle').textContent=f?'Produkt bearbeiten':mode==='quick'?'Schnell erfassen':'Neues Produkt';
   $('#pSave').textContent=mode==='quick'?'Speichern & eintragen':'Speichern';
-  prodSum();$('#pd').showModal();
+  showImg();prodSum();$('#pd').showModal();
 }
 $('#pdX').addEventListener('click',()=>$('#pd').close());
-$('#pdF').addEventListener('input',prodSum);
-$('#pdF').addEventListener('change',prodSum);
+$('#pdF').addEventListener('input',e=>{prodSum();if(e.target.id==='pName')showImg()});
+$('#pdF').addEventListener('change',e=>{prodSum();if(e.target.id==='pDrink')showImg()});
 $('#pSave').addEventListener('click',()=>{
   const name=$('#pName').value.trim();if(!name){toast('Name fehlt');$('#pName').focus();return}
   const p=prodCalc(),base={};PV.forEach(([k])=>base[k]=$('#pv_'+k).value===''?null:r1($('#pv_'+k).value*100)/100);
-  const f={id:$('#pId').value||uid('f'),name,...p,amount:+$('#pAmt').value||0,unit:$('#pUnit').value,drink:$('#pDrink').checked,mode:modeVal(),base,code:$('#pCode').value.trim()};
-  put('foods/'+f.id,f);foods=[...foods.filter(x=>x.id!==f.id),f];
+  const f={id:$('#pId').value||uid('f'),name,...p,amount:+$('#pAmt').value||0,unit:$('#pUnit').value,drink:$('#pDrink').checked,mode:modeVal(),base,code:$('#pCode').value.trim(),img:pdImg,emo:pdEmo,stock:+$('#pStock').value||0};
+  put('foods/'+f.id,f);foods=[...foods.filter(x=>x.id!==f.id),f].sort((x,y)=>x.name.localeCompare(y.name,'de'));
   $('#pd').close();toast('Produkt gespeichert');
   if(pdMode==='quick')addFood(f);else render();
 });
@@ -822,7 +1183,7 @@ const setPV=(k,v)=>{$('#pv_'+k).value=v==null||v===''||!isFinite(+v)?'':Math.rou
 async function lookup(code){
   code=String(code).replace(/\D/g,'');if(!code){scanMsg('Bitte eine Barcode-Nummer eingeben.');return}
   $('#pCode').value=code;scanMsg('Suche '+code+' in Open Food Facts …');
-  let j;try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity,quantity,categories_tags`);j=await r.json()}catch(x){scanMsg('Keine Verbindung. Werte von Hand eingeben oder später nochmals versuchen.');return}
+  let j;try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity,quantity,categories_tags,image_front_small_url`);j=await r.json()}catch(x){scanMsg('Keine Verbindung. Werte von Hand eingeben oder später nochmals versuchen.');return}
   if(!j||j.status!==1||!j.product){scanMsg('Produkt nicht gefunden. Fotografiere die Nährwerttabelle oder gib die Werte ein.');return}
   const p=j.product,n=p.nutriments||{};
   const brand=(p.brands||'').split(',')[0].trim(),pn=p.product_name_de||p.product_name||'';
@@ -835,7 +1196,8 @@ async function lookup(code){
   $('#pUnit').value=ml?'ml':'g';$('#pDrink').checked=ml;
   const qn=parseFloat(String(p.quantity||'').replace(',','.'));
   $('#pAmt').value=p.serving_quantity||(isFinite(qn)&&qn<1000?qn:100);
-  prodSum();scanMsg('Gefunden. Werte pro 100 '+(ml?'ml':'g')+'. Prüfe die Portion und speichere.');
+  if(p.image_front_small_url&&!pdImg){pdImg=p.image_front_small_url;pdEmo=''}
+  showImg();prodSum();scanMsg('Gefunden. Werte pro 100 '+(ml?'ml':'g')+'. Prüfe die Portion und speichere.');
 }
 $('#bcFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;scanMsg('Barcode wird gelesen …');
   try{const code=await readBarcode(f);await lookup(code)}catch(x){scanMsg('Kein Barcode erkannt. Nochmals näher fotografieren oder die Nummer eintippen.')}});
@@ -856,7 +1218,6 @@ function parseLabel(txt){
   o.salt=find(['salz','salt'],['natrium','sodium']);
   if(o.salt==null){const na=find(['natrium','sodium']);if(na!=null)o.salt=na*2.5}
   o.caf=find(['koffein','coffein','caffeine']);
-  /* OCR often drops the decimal comma (4,2 -> 42): pick the reading that fits the kcal best */
   const mac=['fat','carbs','prot','fiber'],kf={fat:9,carbs:4,prot:4,fiber:2};o.fixed=[];
   mac.forEach(k=>{if(o[k]!=null&&o[k]>100){o[k]/=10;o.fixed.push(k)}});
   if(o.kcal){let best=null;
@@ -878,8 +1239,8 @@ $('#ocrFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
     const got=PV.filter(([k])=>v[k]!=null);
     PV.forEach(([k])=>setPV(k,v[k]));
     prodSum();
-    const miss=PV.filter(([k])=>v[k]==null&&k!=='caf').map(x=>x[1].replace(/ (g|mg)$/,''));
     const lab=k=>PV.find(x=>x[0]===k)[1].replace(/ (g|mg)$/,'');
+    const miss=PV.filter(([k])=>v[k]==null&&k!=='caf').map(x=>lab(x[0]));
     scanMsg(got.length?'Erkannt: '+got.map(x=>lab(x[0])).join(', ')+'. '+(miss.length?'Nicht gefunden: '+miss.join(', ')+'. ':'')+(v.fixed.length?'Komma ergänzt bei: '+[...new Set(v.fixed)].map(lab).join(', ')+'. ':'')+'Bitte kurz prüfen, Name und Portion ergänzen.':'Nichts erkannt. Etikett gerade und scharf fotografieren oder Werte eintippen.');
   }catch(x){scanMsg('Texterkennung braucht Internet. Bitte Werte eintippen.')}
 });
@@ -889,35 +1250,37 @@ const fileBase=()=>((race?race.name:'backyard').replace(/[^\wäöüÄÖÜ-]+/g,'
 function download(name,text,type){const b=new Blob(['﻿'+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const cq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function lapsCSV(){
-  const head=['runde','start','ankunft','rundenzeit_min','pause_min',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','essen','wuensche','crew_notizen','notiz'];
-  const rows=lapArr().map(l=>{const t=tot(l.items);return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
+  const head=['runde','start','ankunft','rundenzeit_min','pause_min','gps_km','gegangen_prozent',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','essen','wuensche','crew_notizen','notiz'];
+  const rows=lapArr().map(l=>{const t=tot(l.items),tr=trks['L'+l.n],wk=tr?walked(tr):null;return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',tr?tr.km:'',wk!=null?Math.round(wk*100):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
   return[head.join(','),...rows].join('\n');
 }
 function logCSV(){
-  const ev=[];
+  const ev=[],K={crew:'Crew-Notiz',half:'Halbzeit',torun:'An Läufer'};
   lapArr().forEach(l=>{if(l.fin)ev.push([l.fin,l.n,'Ankunft','Runde '+l.n+' in '+mins(lt(l)),{}]);(l.items||[]).forEach(i=>ev.push([i.t||l.fin||ls(l.n),l.n,'Essen',(i.q>1?i.q+'x ':'')+i.name,i]))});
-  msgs.forEach(m=>ev.push([m.t,m.lap,m.kind==='crew'?'Crew-Notiz':m.kind==='half'?'Halbzeit':'Wunsch',m.text,{}]));
+  msgs.forEach(m=>ev.push([m.t,m.lap,K[m.kind]||'Wunsch',m.text,{}]));
   ev.sort((a,b)=>a[0]-b[0]);
   const head=['datum','zeit','runde','typ','text',...NUT.map(([k])=>k)];
   return[head.join(','),...ev.map(([t,n,ty,tx,i])=>[new Date(t).toLocaleDateString('de-CH'),hm(t),n,ty,tx,...NUT.map(([k])=>i[k]!=null?Math.round((+i[k]||0)*(i.q||1)):'')].map(cq).join(','))].join('\n');
 }
 $('#xLaps').addEventListener('click',()=>download(fileBase()+'_runden.csv',lapsCSV(),'text/csv'));
 $('#xLog').addEventListener('click',()=>download(fileBase()+'_zeitachse.csv',logCSV(),'text/csv'));
-$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,foods,plan,pack},null,1),'application/json'));
+$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,trks,foods,plan,pack},null,1),'application/json'));
 $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.value=txt;navigator.clipboard.writeText(txt).then(()=>toast('CSV kopiert'),()=>{o.hidden=false;o.select();toast('Bitte manuell kopieren')})});
 
 /* boot */
 function watchRace(id){
-  subs.forEach(unsub);subs=[];laps={};msgs=[];prep={};sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;
+  if(gps&&id!==rid)gpsToggle();
+  subs.forEach(unsub);subs=[];laps={};msgs=[];prep={};trks={};live=null;sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;mapFit='';
   if(!id){render();return}
   subs.push(B.coll(`races/${id}/laps`,a=>{laps={};a.forEach(l=>{if(l&&l.n)laps['L'+l.n]=l});render()}));
   subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);checkNew();render()}));
   subs.push(B.coll(`races/${id}/prep`,a=>{prep={};a.forEach(p=>{if(p&&p.n)prep['S'+p.n]=p});render()}));
+  subs.push(B.coll(`races/${id}/trk`,a=>{trks={};a.forEach(t=>{if(t&&t.n)trks['L'+t.n]=t});if(view==='auswertung'||$('#lp').open)render()}));
+  subs.push(B.doc(`races/${id}/live/now`,d=>{live=d;if(view==='crew'||view==='strecke')render()}));
 }
 function start(b,local){
   if(B)return;B=b;isLocal=local;
-  if(local){const bn=$('#banner');bn.hidden=false;bn.textContent='Nur auf diesem Gerät gespeichert. Für die Crew-Verbindung: Prerace → Team.'}
-  else{const net=()=>{const bn=$('#banner');bn.hidden=navigator.onLine;bn.textContent='Kein Netz: Eingaben sind gespeichert und werden synchronisiert, sobald wieder Netz da ist.'};
+  if(!local){const net=()=>{const bn=$('#banner');bn.hidden=navigator.onLine;bn.textContent='Kein Netz: Eingaben sind gespeichert und werden synchronisiert, sobald wieder Netz da ist.';chrome()};
     window.addEventListener('online',net);window.addEventListener('offline',net);net()}
   B.coll('foods',a=>{foods=a.filter(Boolean).sort((x,y)=>x.name.localeCompare(y.name,'de'));render()});
   B.coll('plan',a=>{plan=a.filter(Boolean);render()});
@@ -928,12 +1291,12 @@ function start(b,local){
 {const fb=fbBackend();start(fb||LB,!fb)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-/* keep open: warn before closing while a race runs, keep screen awake */
-window.addEventListener('beforeunload',e=>{if(race&&cur()>0){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(running()||gps){e.preventDefault();e.returnValue=''}});
 let wake=null;
 async function keepAwake(){try{if(navigator.wakeLock&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(x){}}
 document.addEventListener('click',keepAwake);
 document.addEventListener('visibilitychange',keepAwake);
+if(location.hostname==='127.0.0.1')window.__byu={gpsOn:()=>{gps={lap:0,pts:[],km:0,prof:[],sent:0,err:'',acc:null,pn:null,id:null};render()},onPos,shift:ms=>{race={...race,start:race.start-ms};put('races/'+race.id,race)}};
 route();
 setInterval(tick,1000);
 }
