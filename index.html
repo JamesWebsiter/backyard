@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0d1411);--pan:light-dark(#fff,#16201b);--ink:light-dark(#111714,#edf2ee);--mute:light-dark(#56625a,#94a39a);--line:light-dark(#d6dbd4,#2a3830);--acc:#ff5a1f;--forest:#12392b;--soft:light-dark(#ffe7dc,#3a2117)}
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0d1411);--pan:light-dark(#fff,#16201b);--ink:light-dark(#111714,#edf2ee);--mute:light-dark(#56625a,#94a39a);--line:light-dark(#d6dbd4,#2a3830);--acc:#ff5a1f;--forest:#12392b;--soft:light-dark(#ffe7dc,#3a2117);--ok:light-dark(#dff0e6,#173426)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -35,7 +35,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 body.g-pre .clock{display:none}
 .lbl{display:block;color:#a9c7b6;font-size:14px}
 .big{font:800 clamp(64px,13vw,150px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px}
-.mid{font:800 clamp(30px,5vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.midnum{font:800 clamp(30px,5vw,52px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #stat small{display:block;font:500 15px Barlow,sans-serif;color:#cfe0d6;margin-top:4px}
 .acc{color:var(--acc)}
 main{max-width:1240px;margin:auto}
@@ -73,6 +73,10 @@ button:active{transform:translateY(1px)}
 .ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 .ten button{padding:0;font-weight:600;font-variant-numeric:tabular-nums}
 .ten button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.syms{display:flex;flex-wrap:wrap;gap:6px}
+.syms button{min-height:40px;padding:4px 12px}
+.syms button.on{background:var(--soft);border-color:var(--acc);font-weight:600}
+.syms button.red.on{background:var(--acc);color:#fff}
 label{display:block;font-weight:600;margin:12px 0 4px}
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:10px;padding:9px 12px}
 input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(--acc)}
@@ -88,6 +92,12 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(
 .msgf{display:flex;gap:8px;margin:10px 0}
 .msgf button{background:var(--forest);color:#fff;border:0}
 .eta{background:var(--pan);border-radius:16px;padding:20px;border:1px solid var(--line)}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.box h3{margin-top:0}
+.pi{width:100%;justify-content:flex-start;text-align:left;margin-bottom:6px;font-size:18px}
+.pi.ok{background:var(--ok);color:var(--mute);text-decoration:line-through}
+.hint{border-left:5px solid var(--acc);background:var(--soft);border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:500}
+.hint.red{background:var(--acc);color:#fff}
 .bars{display:grid;gap:6px}
 .bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
 .bar i{display:block;height:20px;background:var(--forest);border-radius:4px}
@@ -109,6 +119,8 @@ th{font-weight:600;color:var(--mute);font-size:14px}
 .frow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .frow div{flex:1}
 .frow small{display:block;color:var(--mute);font-size:13px}
+.frow.done b{text-decoration:line-through;color:var(--mute)}
+.frow input[type=checkbox]{width:24px;height:24px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -126,12 +138,15 @@ th{font-weight:600;color:var(--mute);font-size:14px}
 .scan .btn small{font:500 14px Barlow,sans-serif;color:#cfe0d6}
 .scan .btn.alt{background:var(--pan);color:var(--ink);border:1px solid var(--line)}
 .scan .btn.alt small{color:var(--mute)}
-dialog{border:0;border-radius:18px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tpl button{min-height:38px;font-size:15px}
+.cmpl{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
+.cmpl label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
+dialog{border:0;border-radius:18px;padding:0;width:min(680px,94vw);max-height:92vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.55)}
 dialog .band{padding-block:20px}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #scanMsg{min-height:1.5em;margin:10px 0 0}
-#pSum{margin-top:14px}
 .modes{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
 .modes label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
 </style>
@@ -144,8 +159,8 @@ dialog .band{padding-block:20px}
   <nav id="sub"></nav>
   <div class="clock">
     <div><span class="lbl" id="clbl">Nächster Start in</span><span id="cd" class="big">--:--</span></div>
-    <div><span class="lbl">Runde</span><span id="lapno" class="mid">–</span></div>
-    <div><span class="lbl" id="slbl">Status</span><span id="stat" class="mid">Lädt …</span></div>
+    <div><span class="lbl">Runde</span><span id="lapno" class="midnum">–</span></div>
+    <div><span class="lbl" id="slbl">Status</span><span id="stat" class="midnum">Lädt …</span></div>
   </div>
 </header>
 <div id="banner" hidden></div>
@@ -164,6 +179,31 @@ dialog .band{padding-block:20px}
   <div class="btns"><button id="seed">Beispiel-Liste übernehmen</button></div>
 </section>
 
+<section id="v-plan" class="view band">
+  <h2>Stopp-Plan</h2>
+  <p class="mute">Was die Crew bei welchem Stopp bereitlegt. Die Crew sieht im Rennen automatisch «Nächster Stopp: bereitlegen» und hakt ab.</p>
+  <div class="frm">
+    <div class="w"><label for="plText">Was bereitlegen?</label><input id="plText" maxlength="80" placeholder="z.B. Flasche mit Iso füllen"></div>
+    <div><label for="plFrom">ab Runde</label><input id="plFrom" type="number" min="1" value="1" inputmode="numeric"></div>
+    <div><label for="plEvery">alle … Runden</label><input id="plEvery" type="number" min="1" value="1" inputmode="numeric"></div>
+    <div><label for="plTo">bis Runde (leer = immer)</label><input id="plTo" type="number" min="1" inputmode="numeric"></div>
+  </div>
+  <div class="btns"><button id="plAdd" class="pri">Hinzufügen</button></div>
+  <div class="tpl" id="plTpl"></div>
+  <h3>Dein Plan</h3>
+  <div id="plList"></div>
+  <h3>Vorschau</h3>
+  <div class="scroll"><table id="plPrev"></table></div>
+</section>
+
+<section id="v-pack" class="view band">
+  <h2>Packliste</h2>
+  <div class="msgf" style="margin-top:14px"><input id="pkText" maxlength="80" placeholder="Neuer Gegenstand" aria-label="Neuer Gegenstand"><button id="pkAdd">Hinzufügen</button></div>
+  <p class="mute" id="pkCount"></p>
+  <div id="pkList"></div>
+  <div class="btns"><button id="pkSeed">Vorschlagsliste übernehmen</button><button id="pkReset">Alle Häkchen entfernen</button></div>
+</section>
+
 <section id="v-rennen" class="view band">
   <h2>Rennen</h2>
   <label for="raceSel">Aktives Rennen</label>
@@ -174,7 +214,7 @@ dialog .band{padding-block:20px}
     <div><label for="rKm">Runde in km</label><input id="rKm" type="number" step="0.001" min="0.1"></div>
   </form>
   <div class="btns"><button id="rSave" class="pri">Änderungen speichern</button><button id="rNew">Als neues Rennen anlegen</button><button id="rTest">Testlauf ab jetzt</button></div>
-  <p class="mute ref">Der Backyard startet jede volle Stunde ab Startzeit neu. Testläufe kannst du im Training nutzen und später vergleichen.</p>
+  <p class="mute ref">Der Backyard startet jede volle Stunde ab Startzeit neu (6.706 km pro Stunde). Testläufe kannst du im Training nutzen und in der Auswertung vergleichen.</p>
   <h3>Daten</h3>
   <div class="btns"><button id="reset" class="warn">Runden &amp; Nachrichten dieses Rennens löschen</button></div>
 </section>
@@ -195,14 +235,17 @@ dialog .band{padding-block:20px}
       <div class="fgrid food"></div>
       <div class="chips lap"></div>
       <div class="sums lapsum"></div>
-    </div>
-    <div>
-      <h3>Wünsche von der Strecke</h3>
-      <div class="inbox"></div>
       <h3>Check-in</h3>
       <div id="qs"></div>
+      <span class="mute">Symptome</span>
+      <div class="syms" id="syms"></div>
+      <div id="symWarn"></div>
       <label for="note">Notiz zu dieser Runde</label>
       <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
+    </div>
+    <div>
+      <div class="box prep"></div>
+      <div class="box lage"></div>
       <h3>Crew-Notizen</h3>
       <form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form>
       <div class="nlist"></div>
@@ -225,6 +268,7 @@ dialog .band{padding-block:20px}
   <div class="eta"><span class="lbl mute" id="etaL">Erwartet um</span><span id="etaT" class="big">–</span><div id="etaWhy" class="mute"></div></div>
   <div class="grid2">
     <div>
+      <div class="box prep"></div>
       <h3 id="cfTitle">Essen eintragen</h3>
       <div class="ago"></div>
       <div class="fgrid food"></div>
@@ -232,8 +276,7 @@ dialog .band{padding-block:20px}
       <div class="sums lapsum"></div>
     </div>
     <div>
-      <h3>Offene Wünsche</h3>
-      <div class="inbox"></div>
+      <div class="box lage"></div>
       <h3>Crew-Notizen</h3>
       <form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form>
       <div class="nlist"></div>
@@ -249,15 +292,20 @@ dialog .band{padding-block:20px}
   <h2>Gesamt</h2>
   <div id="tot" class="sums"></div>
   <div id="perh" class="sums"></div>
-  <p class="mute ref">Zum Vergleich: Viele Ultraläufer peilen ca. 60–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p>
+  <p class="mute ref">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p>
   <h3>Gefühl über die Runden</h3>
   <svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg>
   <h3>Rundenzeiten</h3>
   <div id="bars" class="bars"></div>
   <h3>Wünsche von der Strecke</h3>
   <div id="wbars" class="bars"></div>
+  <h3>Symptome</h3>
+  <div id="sbars" class="bars"></div>
   <h3>Pro Runde</h3>
   <div class="scroll"><table id="tbl"></table></div>
+  <h3>Läufe vergleichen</h3>
+  <div class="cmpl" id="cmpList"></div>
+  <div class="scroll"><table id="cmpTbl"></table></div>
   <h3>Exportieren</h3>
   <p class="mute">Am Schluss alles herunterladen, z.B. für Excel oder um später zu vergleichen.</p>
   <div class="btns"><button id="xLaps" class="pri">Runden (CSV)</button><button id="xLog" class="pri">Zeitachse: Essen, Wünsche, Notizen (CSV)</button><button id="xJson">Komplett-Backup (JSON)</button><button id="csv">Runden-CSV kopieren</button></div>
@@ -267,7 +315,7 @@ dialog .band{padding-block:20px}
 
 <dialog id="pd">
   <form id="pdF" class="band" method="dialog">
-    <div class="dhead"><h2 id="pdTitle">Produkt</h2><button type="button" id="pdX" aria-label="Schliessen">Schliessen</button></div>
+    <div class="dhead"><h2 id="pdTitle">Produkt</h2><button type="button" id="pdX">Schliessen</button></div>
     <div class="scan" style="margin-top:14px">
       <label class="btn">Barcode fotografieren<small>Werte aus Open Food Facts</small><input id="bcFile" type="file" accept="image/*" capture="environment" hidden></label>
       <label class="btn alt">Nährwerttabelle fotografieren<small>Zahlen werden ausgelesen</small><input id="ocrFile" type="file" accept="image/*" capture="environment" hidden></label>
@@ -282,14 +330,8 @@ dialog .band{padding-block:20px}
     </div>
     <label class="chk"><input type="checkbox" id="pDrink"> Getränk (Menge zählt als Wasser)</label>
     <div class="modes"><span class="mute">Werte gelten</span><label><input type="radio" name="pMode" value="p100" checked> pro 100 g/ml</label><label><input type="radio" name="pMode" value="portion"> pro Portion</label></div>
-    <div class="frm">
-      <div><label for="pv_kcal">kcal</label><input id="pv_kcal" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label for="pv_carbs">Kohlenh. g</label><input id="pv_carbs" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label for="pv_prot">Protein g</label><input id="pv_prot" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label for="pv_salt">Salz g</label><input id="pv_salt" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label for="pv_caf">Koffein mg</label><input id="pv_caf" type="number" step="any" min="0" inputmode="decimal"></div>
-      <div><label for="pWater">Wasser ml/Portion</label><input id="pWater" type="number" step="any" min="0" inputmode="decimal"></div>
-    </div>
+    <div class="frm" id="pvGrid"></div>
+    <div><label for="pWater">Wasser ml pro Portion</label><input id="pWater" type="number" step="any" min="0" inputmode="decimal"></div>
     <div id="pSum" class="sums"></div>
     <div class="btns"><button type="button" id="pSave" class="pri">Speichern</button></div>
   </form>
@@ -309,14 +351,24 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const H=3600e3;
 const Q=[['mood','Stimmung'],['bock','Bock'],['body','Körper'],['gut','Magen']];
 const QC=['#ff5a1f','#2f7de1','#1aa37a','#c23b8a'];
-const NUT=[['kcal','kcal',''],['carbs','Carbs','g'],['na','Natrium','mg'],['prot','Protein','g'],['water','Wasser','ml'],['caf','Koffein','mg']];
+/* all values from a nutrition label, per portion */
+const NUT=[['kcal','kcal',''],['fat','Fett','g'],['sat','ges. Fettsäuren','g'],['carbs','Kohlenhydrate','g'],['sugar','Zucker','g'],['fiber','Ballaststoffe','g'],['prot','Protein','g'],['na','Natrium','mg'],['water','Wasser','ml'],['caf','Koffein','mg']];
+const MAIN=['kcal','carbs','fat','prot','na','water','caf'];
+const NM=Object.fromEntries(NUT.map(x=>[x[0],x]));
+/* editor fields (label values: per 100 or per portion); salt is converted to sodium */
+const PV=[['kcal','kcal'],['fat','Fett g'],['sat','davon ges. Fettsäuren g'],['carbs','Kohlenhydrate g'],['sugar','davon Zucker g'],['fiber','Ballaststoffe g'],['prot','Eiweiss g'],['salt','Salz g'],['caf','Koffein mg']];
+const SYM=[['Übelkeit',0],['Magen-Darm',0],['Blasen',0],['Krämpfe',0],['Schmerzen',0],['Schläfrig',0],['Friert',0],['Urin dunkel',0],['Schwindlig',1],['Verwirrt',1],['Gestürzt',1],['Halluzinationen',1]];
+const RED=SYM.filter(s=>s[1]).map(s=>s[0]);
 const WISH=['Cola','Bouillon','Gel','Banane','Salz','Kaffee','Wasser','Iso','Socken wechseln','Blasen-Tape','Vaseline','Stirnlampe','Warme Jacke','Regenjacke','Toilette','Beine massieren','Bin langsamer','Alles gut'];
-const SEED=[['Gel',100,25,50,0,0,0],['Gel mit Koffein',100,25,50,0,0,75],['Banane',105,27,1,1,0,0],['Cola 3 dl',126,32,10,0,300,30],['Bouillon 2.5 dl',10,1,800,1,250,0],['Salztablette',0,0,200,0,0,0],['Wasser 5 dl',0,0,0,0,500,0],['Iso 5 dl',130,32,400,0,500,0],['Salzkartoffeln 100 g',80,18,300,2,0,0],['Riegel',200,35,80,4,0,0],['Käsebrot',260,28,500,12,0,0],['Gummibärchen 50 g',170,39,10,3,0,0],['Kaffee',5,0,5,0,200,90]];
-const GROUPS={pre:[['produkte','Produkte'],['rennen','Rennen'],['team','Team']],mid:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']]};
+const SEED=[['Gel',100,0,0,25,10,0,0,50,0,0],['Gel mit Koffein',100,0,0,25,10,0,0,50,0,75],['Banane',105,.4,.1,27,14,3,1,1,0,0],['Cola 3 dl',126,0,0,32,32,0,0,10,300,30],['Bouillon 2.5 dl',10,.3,.1,1,.5,0,1,800,250,0],['Salztablette',0,0,0,0,0,0,0,200,0,0],['Wasser 5 dl',0,0,0,0,0,0,0,0,500,0],['Iso 5 dl',130,0,0,32,20,0,0,400,500,0],['Salzkartoffeln 100 g',80,.1,0,18,.8,1.8,2,300,0,0],['Riegel',200,6,2,35,18,3,4,80,0,0],['Käsebrot',260,10,6,28,2,2,12,500,0,0],['Gummibärchen 50 g',170,.1,0,39,23,0,3,10,0,0],['Kaffee',5,0,0,0,0,0,.3,5,200,90]];
+const PLAN_TPL=[['Flasche füllen',1,1],['Gel bereitlegen',1,1],['Salz / Bouillon',3,2],['Socken wechseln',6,6],['Stirnlampe + Ersatzakku',8,1],['Warme Schicht bereit',10,1],['Kaffee',12,2]];
+const PACK_SEED=['Stirnlampe','Ersatz-Stirnlampe','Ersatzakkus / Powerbank','Ladekabel Uhr + Handy','Laufschuhe 2. Paar','Socken (mehrere Paar)','Blasen-Tape / Pflaster','Vaseline / Anti-Scheuer','Regenjacke','Warme Schicht','Mütze + Handschuhe','Kappe + Sonnenbrille','Sonnencreme','Trinkflaschen','Verpflegung laut Produkte','Elektrolyte / Salztabletten','Eigene Medikamente','Campingstuhl','Decke / Schlafsack','Handtuch','Wechselkleider','Müllsack','Tablet + Halterung + Ladegerät','Startnummer'];
+const GROUPS={pre:[['produkte','Produkte'],['plan','Stopp-Plan'],['pack','Packliste'],['rennen','Rennen'],['team','Team']],mid:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']]};
 const ZX='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const TS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
-let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],subs=[],sel=null,formRace=null,ago=0,agoT=null;
+let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],plan=[],pack=[],prep={},subs=[],sel=null,formRace=null,ago=0,agoT=null;
+const cmp={},cmpSubs={};let seen=null;const mine=new Set();
 
 const p2=n=>String(n).padStart(2,'0');
 const hm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -365,19 +417,26 @@ async function pump(p){const e=queue[p];if(e.busy||!e.next)return;e.busy=true;co
 const unsub=u=>{if(typeof u==='function')u()};
 
 /* race time */
-const ls=n=>race.start+(n-1)*H;
+const lsOf=(r,n)=>r.start+(n-1)*H;
+const ls=n=>lsOf(race,n);
 const cur=()=>race?(Date.now()<race.start?0:Math.floor((Date.now()-race.start)/H)+1):0;
 const lapArr=()=>Object.values(laps).sort((a,b)=>a.n-b.n);
-const lt=l=>l.fin?l.fin-ls(l.n):null;
+const ltOf=(r,l)=>l.fin?l.fin-lsOf(r,l.n):null;
+const lt=l=>ltOf(race,l);
+const pauseOf=(r,l)=>l.fin?r.start+l.n*H-l.fin:null;
 const durs=()=>lapArr().map(lt).filter(d=>d>0&&d<H*1.5);
-const med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const tot=items=>{const o={};NUT.forEach(([k])=>o[k]=0);(items||[]).forEach(i=>NUT.forEach(([k])=>o[k]+=(+i[k]||0)*(i.q||1)));return o};
-const sumsHTML=o=>NUT.map(([k,l,u])=>`<div><b>${Math.round(o[k])}</b><span>${u?u+' ':''}${l}</span></div>`).join('');
+const tiles=(o,keys,suffix)=>keys.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(o[k])}</b><span>${u?u+' ':''}${l}${suffix||''}</span></div>`}).join('');
 const isRunner=m=>m.kind==='wish'||m.kind==='text';
 const openW=()=>msgs.filter(m=>isRunner(m)&&!m.done).sort((a,b)=>b.t-a.t);
 const crewNotes=()=>msgs.filter(m=>m.kind==='crew').sort((a,b)=>b.t-a.t);
 const wishesOf=n=>msgs.filter(m=>isRunner(m)&&m.lap===n).sort((a,b)=>a.t-b.t).map(m=>m.text);
 const notesOf=n=>msgs.filter(m=>m.kind==='crew'&&m.lap===n).sort((a,b)=>a.t-b.t).map(m=>hm(m.t)+' '+m.text);
+const allItems=()=>lapArr().flatMap(l=>(l.items||[]).map(i=>({...i,_t:i.t||l.fin||ls(l.n)})));
+const applies=(r,n)=>{const f=Math.max(1,+r.from||1),e=Math.max(1,+r.every||1);return n>=f&&(n-f)%e===0&&(!(+r.to)||n<=+r.to)};
+const ruleTxt=r=>{const f=+r.from||1,e=+r.every||1;return(e===1?'jede Runde':'alle '+e+' Runden')+(f>1?' ab Runde '+f:'')+(+r.to?' bis Runde '+r.to:'')};
 
 function eta(){
   const c=cur();if(c<1)return null;const s0=ls(c),L=laps['L'+c];
@@ -389,13 +448,28 @@ function eta(){
   return{t:s0+50*60e3,why:'Schätzung 50 min, noch keine Runde gelaufen'};
 }
 const target=()=>{if(sel)return sel;const a=lapArr();const c=cur();const m=a.length?a[a.length-1].n:0;return Math.max(1,m,c&&laps['L'+c]?c:0)};
-const lapDoc=n=>laps['L'+n]||{n,items:[],sc:{},note:''};
+const lapDoc=n=>laps['L'+n]||{n,items:[],sc:{},sym:[],note:''};
 function saveLap(L){laps['L'+L.n]=L;put(`races/${rid}/laps/L${L.n}`,L);render()}
 function addFood(f){
   if(!rid){toast('Zuerst ein Rennen anlegen');return}
   const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i}));
   items.push({f:f.id,name:f.name,q:1,t:Date.now()-ago*60e3,...Object.fromEntries(NUT.map(([k])=>[k,+f[k]||0]))});
   saveLap({...L,items});toast(f.name+(ago?' (vor '+ago+' min)':'')+' eingetragen');
+}
+
+/* sound + vibration when a new wish arrives */
+let actx=null;
+document.addEventListener('click',()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(x){}},true);
+function beep(){
+  try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(x){}
+  if(!actx)return;
+  try{[0,.28].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.18)})}catch(x){}
+}
+function checkNew(){
+  if(!seen){seen=new Set(msgs.map(m=>m.id));return}
+  const fresh=msgs.filter(m=>!seen.has(m.id)&&isRunner(m)&&!mine.has(m.id)&&m.t>Date.now()-5*60e3);
+  msgs.forEach(m=>seen.add(m.id));
+  if(fresh.length&&(view==='zelt'||view==='crew')){beep();toast('Neuer Wunsch: '+fresh.map(m=>m.text).join(', '))}
 }
 
 /* header */
@@ -428,21 +502,60 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 
-/* shared pieces */
+/* shared midrace pieces */
 const msgHTML=(m,btn)=>`<div class="msg${m.kind==='crew'?' note':''}"><div><small>${esc(hm(m.t))} · Runde ${esc(m.lap)}</small><b>${esc(m.text)}</b></div>${btn&&!m.done?`<button data-done="${esc(m.id)}">Erledigt</button>`:''}</div>`;
 const needRace='<div class="empty">Noch kein Rennen. Lege unter <a href="#rennen">Prerace → Rennen</a> eines an, z.B. einen Testlauf.</div>';
+function prepHTML(){
+  const s=Math.max(1,cur()),dn=(prep['S'+s]||{}).done||{},rs=plan.filter(r=>applies(r,s)),w=openW();
+  const inn=laps['L'+s]&&laps['L'+s].fin;
+  let h=`<h3>${inn?'Jetzt im Zelt':'Nächster Stopp'} · nach Runde ${s}</h3>`;
+  h+=rs.map(r=>`<button class="pi${dn[r.id]?' ok':''}" data-prep="${esc(r.id)}">${dn[r.id]?'✓':'○'} ${esc(r.text)}</button>`).join('');
+  h+=w.map(m=>msgHTML(m,true)).join('');
+  if(!rs.length&&!w.length)h+=`<div class="mute">${plan.length?'Für diesen Stopp ist nichts geplant und es gibt keine Wünsche.':'Noch kein Stopp-Plan. Lege ihn unter Prerace → Stopp-Plan an.'}</div>`;
+  return h;
+}
+function lageHTML(){
+  if(!race||cur()<1)return'<h3>Lage</h3><div class="mute">Kennzahlen erscheinen, sobald das Rennen läuft.</div>';
+  const now=Date.now(),el=(now-race.start)/H,done=lapArr().filter(l=>l.fin),items=allItems();
+  const win=h=>items.filter(i=>i._t>now-h*H);
+  const sum=(a,k)=>a.reduce((s,i)=>s+(+i[k]||0)*(i.q||1),0);
+  const w3=Math.max(.25,Math.min(3,el)),last3=win(3);
+  const cafI=items.filter(i=>+i.caf>0),lastCaf=cafI.length?Math.max(...cafI.map(i=>i._t)):null;
+  const km=done.length*(+race.km||6.706);
+  let h='<h3>Lage</h3><div class="sums">'+
+    `<div><b>${km.toFixed(1)}</b><span>km gelaufen</span></div>`+
+    `<div><b>${Math.round(sum(last3,'carbs')/w3)}</b><span>g Carbs / Std (3 Std)</span></div>`+
+    `<div><b>${Math.round(sum(last3,'na')/w3)}</b><span>mg Natrium / Std</span></div>`+
+    `<div><b>${Math.round(sum(last3,'water')/w3)}</b><span>ml Wasser / Std</span></div>`+
+    `<div><b>${Math.round(sum(items,'caf'))}</b><span>mg Koffein total${lastCaf?' · zuletzt '+hm(lastCaf):''}</span></div></div>`;
+  const hints=[],red=[];
+  if(el>1.5){
+    const h2=Math.min(2,el),cph=sum(win(2),'carbs')/h2;if(cph<30)hints.push(`Wenig Kohlenhydrate: ca. ${Math.round(cph)} g pro Stunde in den letzten 2 Std.`);
+    const dr=items.filter(i=>+i.water>0).map(i=>i._t),ld=dr.length?Math.max(...dr):race.start;if(now-ld>90*60e3)hints.push('Seit über 90 min kein Getränk eingetragen.');
+    const nph=sum(last3,'na')/w3;if(nph<200)hints.push(`Wenig Salz: ca. ${Math.round(nph)} mg Natrium pro Stunde in den letzten 3 Std.`);
+  }
+  const c3=sum(last3,'caf');if(c3>300)hints.push(`Viel Koffein: ${Math.round(c3)} mg in den letzten 3 Std.`);
+  const ds=done.map(lt);if(ds.length>=3&&ds[ds.length-1]>med(ds)*1.1)hints.push('Letzte Runde deutlich langsamer als dein Mittel ('+mins(ds[ds.length-1])+' statt '+mins(med(ds))+').');
+  const lc=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
+  if(lc){Q.forEach(([k,l])=>{if(lc.sc&&lc.sc[k]&&lc.sc[k]<=3)hints.push(`${l} tief (${lc.sc[k]}) nach Runde ${lc.n}.`)});
+    const rs=(lc.sym||[]).filter(s=>RED.includes(s));if(rs.length)red.push(`Warnzeichen nach Runde ${lc.n}: ${rs.join(', ')}. Bei Verwirrung, Stürzen oder Einschlafen im Gehen: Sanität / Rennarzt fragen, bevor es weitergeht.`);
+    const os=(lc.sym||[]).filter(s=>!RED.includes(s));if(os.length)hints.push(`Symptome nach Runde ${lc.n}: ${os.join(', ')}.`)}
+  h+=red.map(t=>`<div class="hint red">${esc(t)}</div>`).join('')+hints.map(t=>`<div class="hint">${esc(t)}</div>`).join('');
+  if(!hints.length&&!red.length)h+='<div class="mute" style="margin-top:8px">Keine Auffälligkeiten.</div>';
+  return h;
+}
 function renderShared(){
   const n=target(),L=lapDoc(n);
-  const food=(foods.length?foods.map(f=>`<button class="tile" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g C · ${Math.round(+f.na||0)} mg Na</small></button>`).join(''):'')+'<button class="tile add" data-newprod="quick"><b>+ Neues Produkt</b><small>Notfall: schnell erfassen</small></button>';
+  const food=foods.map(f=>`<button class="tile" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g C · ${Math.round(+f.na||0)} mg Na</small></button>`).join('')+'<button class="tile add" data-newprod="quick"><b>+ Neues Produkt</b><small>Notfall: schnell erfassen</small></button>';
   $$('.fgrid.food').forEach(e=>e.innerHTML=food);
   const items=(L.items||[]).map((i,x)=>({i,x})).sort((a,b)=>(a.i.t||0)-(b.i.t||0));
   const chips=items.map(({i,x})=>`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${i.q>1?esc(i.q)+'× ':''}${esc(i.name)}${i.t?' · '+esc(hm(i.t)):''} −</button>`).join('');
   $$('.chips.lap').forEach(e=>e.innerHTML=chips);
-  $$('.lapsum').forEach(e=>e.innerHTML=sumsHTML(tot(L.items)));
+  $$('.lapsum').forEach(e=>e.innerHTML=tiles(tot(L.items),MAIN));
   const agoH='<span>Gegessen</span>'+[0,5,10,20,30].map(v=>`<button data-ago="${v}" class="${ago===v?'on':''}">${v?'vor '+v+' min':'jetzt'}</button>`).join('');
   $$('.ago').forEach(e=>e.innerHTML=agoH);
-  const w=openW(),wh=w.length?w.map(m=>msgHTML(m,true)).join(''):'<div class="empty">Keine offenen Wünsche.</div>';
-  $$('.inbox').forEach(e=>e.innerHTML=wh);
+  const ph=prepHTML();$$('.prep').forEach(e=>e.innerHTML=ph);
+  const lh=lageHTML();$$('.lage').forEach(e=>e.innerHTML=lh);
   const cn=crewNotes().slice(0,8),nh=cn.length?cn.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch keine Notizen.</div>';
   $$('.nlist').forEach(e=>e.innerHTML=nh);
 }
@@ -457,12 +570,15 @@ function renderZelt(){
   else{b.disabled=false;b.className='hero';b.textContent='Reingekommen · Runde '+c}
   const n=target(),L=lapDoc(n);
   $('#tLap').textContent='Stopp nach Runde '+n+(L.fin?' · '+mins(lt(L)):'');
-  const sc=L.sc||{};
+  const sc=L.sc||{},sy=L.sym||[];
   $('#qs').innerHTML=Q.map(([k,l])=>`<div class="q"><span>${l}${sc[k]?' · '+sc[k]:''}</span><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-q="${k}" data-v="${v}" class="${sc[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
+  $('#syms').innerHTML=SYM.map(([s,r])=>`<button data-sym="${esc(s)}" class="${r?'red ':''}${sy.includes(s)?'on':''}">${esc(s)}</button>`).join('');
+  const rs=sy.filter(s=>RED.includes(s));
+  $('#symWarn').innerHTML=rs.length?`<div class="hint red">${esc(rs.join(', '))}: Das sind Warnzeichen. Sanität / Rennarzt fragen, bevor es weitergeht.</div>`:'';
   const nt=$('#note');if(document.activeElement!==nt)nt.value=L.note||'';
   const lst=lapArr().slice(-5).reverse();
-  $('#mini').innerHTML=lst.length?`<thead><tr><th>Runde</th><th>Zeit</th>${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`+
-    lst.map(l=>`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
+  $('#mini').innerHTML=lst.length?`<thead><tr><th>Runde</th><th>Zeit</th><th>Pause</th>${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`+
+    lst.map(l=>`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="mute">Noch keine Runden.</td></tr></tbody>';
 }
 function renderStrecke(){
@@ -486,9 +602,9 @@ function barsHTML(){
 function renderCrew(){
   renderCrewEta();
   if(race){renderShared();$('#cfTitle').textContent='Essen eintragen · Stopp nach Runde '+target()}
-  else $('#v-crew .fgrid.food').innerHTML='';
-  const lastL=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length).pop();
-  $('#clast').innerHTML=lastL?`<div class="sums">${Q.map(([k,l])=>`<div><b>${lastL.sc[k]??'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.note?' · '+esc(lastL.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
+  else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='')}
+  const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
+  $('#clast').innerHTML=lastL?`<div class="sums">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
   $('#cbars').innerHTML=barsHTML();
 }
 function draw(){
@@ -509,21 +625,50 @@ function draw(){
   svg.innerHTML=g;
 }
 const ro=new ResizeObserver(()=>{if(view==='auswertung')draw()});ro.observe($('#chart'));
+const countBars=(list)=>{const cnt={};list.forEach(t=>cnt[t]=(cnt[t]||0)+1);const e=Object.entries(cnt).sort((x,y)=>y[1]-x[1]),mx=e.length?e[0][1]:1;
+  return e.length?e.map(([t,c])=>`<div class="bar w"><span>${esc(t)}</span><i style="width:${(c/mx*100).toFixed(1)}%"></i><span>${c}×</span></div>`).join(''):''};
+function statsOf(r,arr){
+  const d=arr.filter(l=>l.fin),n=d.length||1,t=tot(arr.flatMap(l=>l.items||[]));
+  const sc=k=>avg(arr.filter(l=>l.sc&&l.sc[k]).map(l=>l.sc[k]));
+  return{name:r.name,date:new Date(r.start).toLocaleDateString('de-CH'),laps:d.length,km:d.length*(+r.km||6.706),lap:med(d.map(l=>ltOf(r,l))),pause:avg(d.map(l=>pauseOf(r,l))),kcal:t.kcal/n,carbs:t.carbs/n,na:t.na/n,water:t.water/n,mood:sc('mood'),bock:sc('bock')};
+}
+function renderCmp(){
+  $('#cmpList').innerHTML=races.length>1?[...races].sort((a,b)=>b.start-a.start).map(r=>`<label><input type="checkbox" data-cmp="${esc(r.id)}"${r.id===rid||cmpSubs[r.id]?' checked':''}${r.id===rid?' disabled':''}> ${esc(r.name)} · ${esc(new Date(r.start).toLocaleDateString('de-CH'))} ${esc(hm(r.start))}</label>`).join(''):'<span class="mute">Sobald du mehrere Läufe hast (z.B. Testläufe im Training), kannst du sie hier vergleichen.</span>';
+  const rows=[];if(race)rows.push(statsOf(race,lapArr()));
+  Object.keys(cmpSubs).forEach(id=>{const r=races.find(x=>x.id===id);if(r&&id!==rid)rows.push(statsOf(r,cmp[id]||[]))});
+  const f=(v,fn)=>v==null||!isFinite(v)?'–':fn(v);
+  $('#cmpTbl').innerHTML=`<thead><tr><th>Lauf</th><th>Datum</th><th>Runden</th><th>km</th><th>Ø Runde</th><th>Ø Pause</th><th>kcal/R</th><th>Carbs/R</th><th>Natrium/R</th><th>Wasser/R</th><th>Ø Stimmung</th><th>Ø Bock</th></tr></thead><tbody>`+
+    rows.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.date)}</td><td>${s.laps}</td><td>${s.km.toFixed(1)}</td><td>${f(s.lap,mins)}</td><td>${f(s.pause,mins)}</td><td>${Math.round(s.kcal)}</td><td>${Math.round(s.carbs)}</td><td>${Math.round(s.na)}</td><td>${Math.round(s.water)}</td><td>${f(s.mood,v=>v.toFixed(1))}</td><td>${f(s.bock,v=>v.toFixed(1))}</td></tr>`).join('')+'</tbody>';
+}
 function renderStats(){
   const a=lapArr(),all=tot(a.flatMap(l=>l.items||[])),done=a.filter(l=>l.fin).length;
-  $('#tot').innerHTML=sumsHTML(all);
-  $('#perh').innerHTML=NUT.map(([k,l,u])=>`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`).join('');
+  $('#tot').innerHTML=tiles(all,NUT.map(x=>x[0]));
+  $('#perh').innerHTML=MAIN.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`}).join('');
   $('#bars').innerHTML=barsHTML();
-  const cnt={};msgs.filter(isRunner).forEach(m=>cnt[m.text]=(cnt[m.text]||0)+1);
-  const wl=Object.entries(cnt).sort((x,y)=>y[1]-x[1]),mx=wl.length?wl[0][1]:1;
-  $('#wbars').innerHTML=wl.length?wl.map(([t,c])=>`<div class="bar w"><span>${esc(t)}</span><i style="width:${(c/mx*100).toFixed(1)}%"></i><span>${c}×</span></div>`).join(''):'<div class="empty">Noch keine Wünsche gesendet.</div>';
+  $('#wbars').innerHTML=countBars(msgs.filter(isRunner).map(m=>m.text))||'<div class="empty">Noch keine Wünsche gesendet.</div>';
+  $('#sbars').innerHTML=countBars(a.flatMap(l=>l.sym||[]))||'<div class="empty">Keine Symptome eingetragen.</div>';
   draw();
-  $('#tbl').innerHTML=`<thead><tr><th>Runde</th><th>Zeit</th>${NUT.map(([,l])=>`<th>${l}</th>`).join('')}${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>Wünsche</th><th>Notiz</th></tr></thead><tbody>`+
-    (a.length?a.map(l=>{const t=tot(l.items);return`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td>${NUT.map(([k])=>`<td>${Math.round(t[k])}</td>`).join('')}${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td style="text-align:left">${esc(wishesOf(l.n).join(', '))}</td><td style="text-align:left">${esc(l.note||'')}</td></tr>`}).join(''):`<tr><td colspan="${4+NUT.length+Q.length}" class="mute">Noch keine Runden.</td></tr>`)+'</tbody>';
+  $('#tbl').innerHTML=`<thead><tr><th>Runde</th><th>Zeit</th><th>Pause</th>${NUT.map(([,l])=>`<th>${l}</th>`).join('')}${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>Symptome</th><th>Wünsche</th><th>Notiz</th></tr></thead><tbody>`+
+    (a.length?a.map(l=>{const t=tot(l.items);return`<tr><td>${l.n}</td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${NUT.map(([k])=>`<td>${Math.round(t[k])}</td>`).join('')}${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td style="text-align:left">${esc((l.sym||[]).join(', '))}</td><td style="text-align:left">${esc(wishesOf(l.n).join(', '))}</td><td style="text-align:left">${esc(l.note||'')}</td></tr>`}).join(''):`<tr><td colspan="${6+NUT.length+Q.length}" class="mute">Noch keine Runden.</td></tr>`)+'</tbody>';
+  renderCmp();
 }
 function renderProdukte(){
-  $('#flist').innerHTML=foods.length?foods.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><small>${f.amount?esc(f.amount)+' '+esc(f.unit||'g')+' · ':''}${NUT.map(([k,l,u])=>`${Math.round(+f[k]||0)} ${u||''} ${l}`).join(' · ')}</small></div><button data-fe="${esc(f.id)}">Bearbeiten</button><button data-fd="${esc(f.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Produkte. Scanne dein erstes Produkt oder übernimm die Beispiel-Liste.</div>';
+  $('#flist').innerHTML=foods.length?foods.map(f=>`<div class="frow"><div><b>${esc(f.name)}</b><small>${f.amount?esc(f.amount)+' '+esc(f.unit||'g')+' · ':''}${MAIN.map(k=>{const[,l,u]=NM[k];return`${Math.round(+f[k]||0)} ${u||''} ${l}`}).join(' · ')}</small></div><button data-fe="${esc(f.id)}">Bearbeiten</button><button data-fd="${esc(f.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch keine Produkte. Scanne dein erstes Produkt oder übernimm die Beispiel-Liste.</div>';
   $('#seed').hidden=foods.length>0;
+}
+function renderPlan(){
+  $('#plTpl').innerHTML='<span class="mute" style="align-self:center">Vorlagen:</span>'+PLAN_TPL.map((t,i)=>`<button data-tpl="${i}">${esc(t[0])}</button>`).join('');
+  const ps=[...plan].sort((a,b)=>(+a.from||1)-(+b.from||1));
+  $('#plList').innerHTML=ps.length?ps.map(r=>`<div class="frow"><div><b>${esc(r.text)}</b><small>${esc(ruleTxt(r))}</small></div><button data-pld="${esc(r.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch nichts geplant. Tippe eine Vorlage an oder erfasse oben einen Punkt.</div>';
+  const rows=[];for(let n=1;n<=12;n++){const it=ps.filter(r=>applies(r,n)).map(r=>r.text);rows.push(`<tr><td>Stopp ${n}</td><td style="text-align:left;white-space:normal">${esc(it.join(', ')||'–')}</td></tr>`)}
+  $('#plPrev').innerHTML='<thead><tr><th>Stopp</th><th style="text-align:left">Bereitlegen</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
+}
+function renderPack(){
+  const ps=[...pack].sort((a,b)=>(a.done-b.done)||(a.o||0)-(b.o||0));
+  const d=pack.filter(p=>p.done).length;
+  $('#pkCount').textContent=pack.length?`${d} von ${pack.length} eingepackt`:'';
+  $('#pkList').innerHTML=ps.length?ps.map(p=>`<div class="frow${p.done?' done':''}"><input type="checkbox" data-pk="${esc(p.id)}"${p.done?' checked':''} aria-label="${esc(p.text)} eingepackt"><div><b>${esc(p.text)}</b></div><button data-pkd="${esc(p.id)}" class="warn">Löschen</button></div>`).join(''):'<div class="empty">Noch leer. Übernimm die Vorschlagsliste oder füge eigene Dinge hinzu.</div>';
+  $('#pkSeed').hidden=pack.length>0;
 }
 function renderRennen(){
   $('#raceSel').innerHTML=races.length?[...races].sort((a,b)=>b.start-a.start).map(r=>`<option value="${esc(r.id)}"${r.id===rid?' selected':''}>${esc(r.name)} · ${esc(new Date(r.start).toLocaleDateString('de-CH'))}</option>`).join(''):'<option value="">Noch kein Rennen</option>';
@@ -558,13 +703,13 @@ function go(code){try{localStorage.setItem('byu-team',code)}catch(x){}location.h
 
 function render(){
   $('#rname').textContent=race?race.name:'Backyard Ultra';
-  ({zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,rennen:renderRennen,team:renderTeam}[view]||renderZelt)();
+  ({zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,plan:renderPlan,pack:renderPack,rennen:renderRennen,team:renderTeam}[view]||renderZelt)();
   tick();
 }
 
 /* events: delegated */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-f],[data-r],[data-ago],[data-done],[data-newprod],[data-fe],[data-fd],[data-q]');if(!t)return;
+  const t=e.target.closest('[data-f],[data-r],[data-ago],[data-done],[data-newprod],[data-fe],[data-fd],[data-q],[data-sym],[data-prep],[data-tpl],[data-pld],[data-pkd]');if(!t)return;
   const d=t.dataset;
   if(d.f){const f=foods.find(x=>x.id===d.f);if(f)addFood(f)}
   else if(d.r!==undefined){const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i})),i=items[+d.r];if(!i)return;if(i.q>1)i.q--;else items.splice(+d.r,1);saveLap({...L,items})}
@@ -574,12 +719,21 @@ document.addEventListener('click',e=>{
   else if(d.fe){const f=foods.find(x=>x.id===d.fe);if(f)openProd(f,'edit')}
   else if(d.fd){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('foods/'+d.fd)}
   else if(d.q){if(!rid)return;const L=lapDoc(target()),sc={...(L.sc||{})},v=+d.v;if(sc[d.q]===v)delete sc[d.q];else sc[d.q]=v;saveLap({...L,sc})}
+  else if(d.sym){if(!rid)return;const L=lapDoc(target()),s=new Set(L.sym||[]);s.has(d.sym)?s.delete(d.sym):s.add(d.sym);saveLap({...L,sym:[...s]})}
+  else if(d.prep){if(!rid)return;const s=Math.max(1,cur()),p=prep['S'+s]||{n:s,done:{}},dn={...(p.done||{})};dn[d.prep]=!dn[d.prep];const o={n:s,done:dn};prep['S'+s]=o;put(`races/${rid}/prep/S${s}`,o);render()}
+  else if(d.tpl!==undefined){const x=PLAN_TPL[+d.tpl];$('#plText').value=x[0];$('#plFrom').value=x[1];$('#plEvery').value=x[2];$('#plTo').value='';$('#plText').focus()}
+  else if(d.pld){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('plan/'+d.pld)}
+  else if(d.pkd){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sicher?';return}B.del('pack/'+d.pkd)}
+});
+document.addEventListener('change',e=>{
+  const pk=e.target.closest('[data-pk]');if(pk){const p=pack.find(x=>x.id===pk.dataset.pk);if(p)put('pack/'+p.id,{...p,done:pk.checked});return}
+  const cb=e.target.closest('[data-cmp]');if(cb){const id=cb.dataset.cmp;if(cb.checked){cmpSubs[id]=true;const u=B.coll(`races/${id}/laps`,a=>{cmp[id]=a.filter(l=>l&&l.n).sort((x,y)=>x.n-y.n);if(view==='auswertung')renderCmp()});if(cmpSubs[id])cmpSubs[id]=u;else unsub(u)}else{unsub(cmpSubs[id]);delete cmpSubs[id];delete cmp[id];renderCmp()}}
 });
 document.addEventListener('submit',e=>{
   const f=e.target.closest('.nform');if(!f)return;e.preventDefault();
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   if(!race){toast('Kein Rennen aktiv');return}
-  const m={id:uid('m'),t:Date.now(),text:v,kind:'crew',lap:Math.max(1,cur()),done:true};msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);inp.value='';render();toast('Notiz gespeichert');
+  const m={id:uid('m'),t:Date.now(),text:v,kind:'crew',lap:Math.max(1,cur()),done:true};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);inp.value='';render();toast('Notiz gespeichert');
 });
 $('#inBtn').addEventListener('click',e=>{
   const b=e.currentTarget,c=cur();if(c<1)return;const L=lapDoc(c);
@@ -592,10 +746,19 @@ $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(
 let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
 function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}const c=cur();if(c<1){toast('Rennen läuft noch nicht');return}
-  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
+  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
 $('#wgrid').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)send(t.dataset.w,'wish')});
 $('#msgF').addEventListener('submit',e=>{e.preventDefault();const v=$('#msgT').value.trim();if(!v)return;send(v,'text');$('#msgT').value=''});
+
+$('#plAdd').addEventListener('click',()=>{const text=$('#plText').value.trim();if(!text){toast('Was soll bereitgelegt werden?');$('#plText').focus();return}
+  const r={id:uid('p'),text,from:Math.max(1,+$('#plFrom').value||1),every:Math.max(1,+$('#plEvery').value||1),to:+$('#plTo').value||0};put('plan/'+r.id,r);
+  $('#plText').value='';$('#plFrom').value=1;$('#plEvery').value=1;$('#plTo').value='';toast('Zum Plan hinzugefügt')});
+function addPack(text,o){const p={id:uid('k'),text,done:false,o:o??Date.now()};put('pack/'+p.id,p)}
+$('#pkAdd').addEventListener('click',()=>{const v=$('#pkText').value.trim();if(!v)return;addPack(v);$('#pkText').value=''});
+$('#pkText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pkAdd').click()}});
+$('#pkSeed').addEventListener('click',()=>{PACK_SEED.forEach((t,i)=>addPack(t,i));toast('Vorschlagsliste übernommen')});
+$('#pkReset').addEventListener('click',()=>{pack.filter(p=>p.done).forEach(p=>put('pack/'+p.id,{...p,done:false}));toast('Häkchen entfernt')});
 
 const raceFromForm=id=>({id,name:$('#rName').value.trim()||'Rennen',start:new Date($('#rStart').value).getTime(),km:+$('#rKm').value||6.706});
 const useRace=id=>put('app/current',{raceId:id});
@@ -603,13 +766,13 @@ $('#raceSel').addEventListener('change',e=>{if(e.target.value)useRace(e.target.v
 $('#rSave').addEventListener('click',()=>{if(!race)return;const r=raceFromForm(race.id);if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);toast('Gespeichert')});
 $('#rNew').addEventListener('click',()=>{const r=raceFromForm(uid('r'));if(isNaN(r.start)){toast('Startzeit fehlt');return}put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Rennen angelegt')});
 $('#rTest').addEventListener('click',()=>{const d=new Date();d.setSeconds(0,0);const r={id:uid('r'),name:'Testlauf '+d.toLocaleDateString('de-CH'),start:d.getTime(),km:6.706};put('races/'+r.id,r);useRace(r.id);formRace=null;toast('Testlauf gestartet');location.hash='zelt'});
-$('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};NUT.forEach(([k],i)=>f[k]=s[i+1]);put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Richtwerte, bitte prüfen')});
+$('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};['kcal','fat','sat','carbs','sugar','fiber','prot','na','water','caf'].forEach((k,i)=>f[k]=s[i+1]);put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Richtwerte, bitte prüfen')});
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rid)return;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich alles von „'+(race?race.name:'')+'“ löschen?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen'},5000);return}
   delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen';
-  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`))]).then(()=>toast('Gelöscht'))});
+  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`)),...Object.keys(prep).map(k=>B.del(`races/${rid}/prep/${k}`))]).then(()=>toast('Gelöscht'))});
 
 /* product editor: barcode (Open Food Facts) + label photo (OCR) */
-const PV=['kcal','carbs','prot','salt','caf'];
+$('#pvGrid').innerHTML=PV.map(([k,l])=>`<div><label for="pv_${k}">${l}</label><input id="pv_${k}" type="number" step="any" min="0" inputmode="decimal"></div>`).join('');
 let pdMode='manual';
 const scanMsg=t=>$('#scanMsg').textContent=t;
 const modeVal=()=>document.querySelector('input[name=pMode]:checked').value;
@@ -617,19 +780,21 @@ const setMode=m=>{document.querySelector(`input[name=pMode][value="${m}"]`).chec
 function prodCalc(){
   const amt=+$('#pAmt').value||0,k=modeVal()==='p100'?amt/100:1,v=x=>(+$('#pv_'+x).value||0)*k;
   const drinkMl=$('#pDrink').checked&&$('#pUnit').value==='ml';
-  return{kcal:r1(v('kcal')),carbs:r1(v('carbs')),prot:r1(v('prot')),na:Math.round(v('salt')*400),caf:r1(v('caf')),water:drinkMl?amt:r1($('#pWater').value)};
+  const o={};PV.forEach(([x])=>{if(x!=='salt')o[x]=r1(v(x))});
+  o.na=Math.round(v('salt')*400);o.water=drinkMl?amt:r1($('#pWater').value);
+  return o;
 }
 function prodSum(){
   const drinkMl=$('#pDrink').checked&&$('#pUnit').value==='ml';$('#pWater').disabled=drinkMl;if(drinkMl)$('#pWater').value=$('#pAmt').value;
   if(modeVal()==='p100'&&!(+$('#pAmt').value)){$('#pSum').innerHTML='<div><span>Portion eingeben, dann wird pro Portion gerechnet.</span></div>';return}
-  const p=prodCalc();$('#pSum').innerHTML=NUT.map(([k,l,u])=>`<div><b>${Math.round(p[k])}</b><span>${u?u+' ':''}${l} / Portion</span></div>`).join('');
+  $('#pSum').innerHTML=tiles(prodCalc(),NUT.map(x=>x[0]),' / Portion');
 }
 function openProd(f,mode){
   pdMode=mode;scanMsg('');$('#pId').value=f?f.id:'';$('#pName').value=f?f.name:'';$('#pCode').value=f&&f.code||'';
   $('#pAmt').value=f&&f.amount||'';$('#pUnit').value=f&&f.unit||'g';$('#pDrink').checked=!!(f&&f.drink);
-  if(f&&f.base){setMode(f.mode||'p100');PV.forEach(k=>$('#pv_'+k).value=f.base[k]??'')}
-  else if(f){setMode('portion');$('#pv_kcal').value=f.kcal||'';$('#pv_carbs').value=f.carbs||'';$('#pv_prot').value=f.prot||'';$('#pv_salt').value=f.na?r1(f.na/400*100)/100:'';$('#pv_caf').value=f.caf||''}
-  else{setMode('p100');PV.forEach(k=>$('#pv_'+k).value='')}
+  if(f&&f.base){setMode(f.mode||'p100');PV.forEach(([k])=>$('#pv_'+k).value=f.base[k]??'')}
+  else if(f){setMode('portion');PV.forEach(([k])=>$('#pv_'+k).value=k==='salt'?(f.na?Math.round(f.na/4)/100:''):(f[k]||''))}
+  else{setMode('p100');PV.forEach(([k])=>$('#pv_'+k).value='')}
   $('#pWater').value=f&&!f.drink?(f.water||''):'';
   $('#pdTitle').textContent=f?'Produkt bearbeiten':mode==='quick'?'Notfall-Produkt':'Neues Produkt';
   $('#pSave').textContent=mode==='quick'?'Speichern & eintragen':'Speichern';
@@ -640,7 +805,7 @@ $('#pdF').addEventListener('input',prodSum);
 $('#pdF').addEventListener('change',prodSum);
 $('#pSave').addEventListener('click',()=>{
   const name=$('#pName').value.trim();if(!name){toast('Name fehlt');$('#pName').focus();return}
-  const p=prodCalc(),base={};PV.forEach(k=>base[k]=r1($('#pv_'+k).value));
+  const p=prodCalc(),base={};PV.forEach(([k])=>base[k]=$('#pv_'+k).value===''?null:r1($('#pv_'+k).value*100)/100);
   const f={id:$('#pId').value||uid('f'),name,...p,amount:+$('#pAmt').value||0,unit:$('#pUnit').value,drink:$('#pDrink').checked,mode:modeVal(),base,code:$('#pCode').value.trim()};
   put('foods/'+f.id,f);foods=[...foods.filter(x=>x.id!==f.id),f];
   $('#pd').close();toast('Produkt gespeichert');
@@ -653,6 +818,7 @@ async function readBarcode(file){
   try{const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);const res=await new ZXing.BrowserMultiFormatReader(hints).decodeFromImageUrl(url);return res.getText()}
   finally{URL.revokeObjectURL(url)}
 }
+const setPV=(k,v)=>{$('#pv_'+k).value=v==null||v===''||!isFinite(+v)?'':Math.round(+v*100)/100};
 async function lookup(code){
   code=String(code).replace(/\D/g,'');if(!code){scanMsg('Bitte eine Barcode-Nummer eingeben.');return}
   $('#pCode').value=code;scanMsg('Suche '+code+' in Open Food Facts …');
@@ -662,10 +828,9 @@ async function lookup(code){
   const brand=(p.brands||'').split(',')[0].trim(),pn=p.product_name_de||p.product_name||'';
   $('#pName').value=(brand&&brand.length<=16&&!pn.toLowerCase().includes(brand.toLowerCase())?brand+' ':'')+pn||brand||('Produkt '+code);
   setMode('p100');
-  const kcal=n['energy-kcal_100g']??(n.energy_100g!=null?n.energy_100g/4.184:'');
-  const salt=n.salt_100g??(n.sodium_100g!=null?n.sodium_100g*2.5:'');
-  $('#pv_kcal').value=kcal===''?'':r1(kcal);$('#pv_carbs').value=n.carbohydrates_100g??'';$('#pv_prot').value=n.proteins_100g??'';
-  $('#pv_salt').value=salt===''?'':r1(salt*100)/100;$('#pv_caf').value=n.caffeine_100g!=null?r1(n.caffeine_100g*1000):'';
+  setPV('kcal',n['energy-kcal_100g']??(n.energy_100g!=null?n.energy_100g/4.184:null));
+  setPV('fat',n.fat_100g);setPV('sat',n['saturated-fat_100g']);setPV('carbs',n.carbohydrates_100g);setPV('sugar',n.sugars_100g);setPV('fiber',n.fiber_100g);setPV('prot',n.proteins_100g);
+  setPV('salt',n.salt_100g??(n.sodium_100g!=null?n.sodium_100g*2.5:null));setPV('caf',n.caffeine_100g!=null?n.caffeine_100g*1000:null);
   const ml=/\d\s*(ml|cl|l)\b/i.test(p.quantity||'')||(p.categories_tags||[]).includes('en:beverages');
   $('#pUnit').value=ml?'ml':'g';$('#pDrink').checked=ml;
   const qn=parseFloat(String(p.quantity||'').replace(',','.'));
@@ -682,11 +847,26 @@ function parseLabel(txt){
   const km=t.match(/(\d+(?:\.\d+)?)\s*kcal/i);
   if(km)o.kcal=+km[1];else{const l=L.find(l=>/energ|brennwert/.test(l));if(l){const n=nums(l);if(n.length)o.kcal=n.length>1?n[1]:n[0]}}
   const find=(keys,skip)=>{for(const l of L){if(keys.some(k=>l.includes(k))&&!(skip||[]).some(k=>l.includes(k))){const n=nums(l);if(n.length)return n[0]}}return null};
+  o.fat=find(['fett','fat','lipides','matières grasses'],['säur','saur','gesätt','gesatt','satur','davon']);
+  o.sat=find(['gesätt','gesatt','fettsäur','fettsaur','saturat','satur']);
   o.carbs=find(['kohlenhydrat','carbohydrate','glucides']);
+  o.sugar=find(['zucker','sugar','sucres']);
+  o.fiber=find(['ballast','fibre','fiber']);
   o.prot=find(['eiwei','elwei','weiß','weiss','protein','protéines']);
   o.salt=find(['salz','salt'],['natrium','sodium']);
   if(o.salt==null){const na=find(['natrium','sodium']);if(na!=null)o.salt=na*2.5}
   o.caf=find(['koffein','coffein','caffeine']);
+  /* OCR often drops the decimal comma (4,2 -> 42): pick the reading that fits the kcal best */
+  const mac=['fat','carbs','prot','fiber'],kf={fat:9,carbs:4,prot:4,fiber:2};o.fixed=[];
+  mac.forEach(k=>{if(o[k]!=null&&o[k]>100){o[k]/=10;o.fixed.push(k)}});
+  if(o.kcal){let best=null;
+    for(let m=0;m<16;m++){let e=0,ch=[],ok=true;
+      mac.forEach((k,i)=>{let v=o[k];if(v==null)return;if(m>>i&1){if(v<10||!Number.isInteger(v)){ok=false;return}v/=10;ch.push(k)}e+=v*kf[k]});
+      if(!ok)continue;const err=Math.abs(e-o.kcal);if(!best||err<best.err-2)best={err,ch}}
+    if(best)best.ch.forEach(k=>{o[k]/=10;o.fixed.push(k)})}
+  if(o.sat!=null&&o.fat!=null&&o.sat>o.fat&&o.sat>=10){o.sat/=10;o.fixed.push('sat')}
+  if(o.sugar!=null&&o.carbs!=null&&o.sugar>o.carbs&&o.sugar>=10){o.sugar/=10;o.fixed.push('sugar')}
+  if(o.salt!=null&&o.salt>10){o.salt/=100;o.fixed.push('salt')}
   return o;
 }
 $('#ocrFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -695,10 +875,12 @@ $('#ocrFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
     await loadJS(TS);
     const {data}=await Tesseract.recognize(f,'deu+eng',{logger:m=>{if(m.status==='recognizing text')scanMsg('Lese Etikett … '+Math.round(m.progress*100)+'%')}});
     const v=parseLabel(data.text||'');setMode('p100');
-    const got=[['kcal','kcal'],['carbs','Kohlenhydrate'],['prot','Protein'],['salt','Salz'],['caf','Koffein']].filter(([k])=>v[k]!=null);
-    got.forEach(([k])=>$('#pv_'+k).value=k==='salt'?r1(v[k]*100)/100:r1(v[k]));
+    const got=PV.filter(([k])=>v[k]!=null);
+    PV.forEach(([k])=>setPV(k,v[k]));
     prodSum();
-    scanMsg(got.length?'Erkannt: '+got.map(x=>x[1]).join(', ')+' (pro 100 g/ml). Bitte kurz prüfen, Name und Portion ergänzen.':'Nichts erkannt. Etikett gerade und scharf fotografieren oder Werte eintippen.');
+    const miss=PV.filter(([k])=>v[k]==null&&k!=='caf').map(x=>x[1].replace(/ (g|mg)$/,''));
+    const lab=k=>PV.find(x=>x[0]===k)[1].replace(/ (g|mg)$/,'');
+    scanMsg(got.length?'Erkannt: '+got.map(x=>lab(x[0])).join(', ')+'. '+(miss.length?'Nicht gefunden: '+miss.join(', ')+'. ':'')+(v.fixed.length?'Komma ergänzt bei: '+[...new Set(v.fixed)].map(lab).join(', ')+'. ':'')+'Bitte kurz prüfen, Name und Portion ergänzen.':'Nichts erkannt. Etikett gerade und scharf fotografieren oder Werte eintippen.');
   }catch(x){scanMsg('Texterkennung braucht Internet. Bitte Werte eintippen.')}
 });
 
@@ -707,8 +889,8 @@ const fileBase=()=>((race?race.name:'backyard').replace(/[^\wäöüÄÖÜ-]+/g,'
 function download(name,text,type){const b=new Blob(['﻿'+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const cq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function lapsCSV(){
-  const head=['runde','start','ankunft','rundenzeit_min',...NUT.map(([k])=>k),...Q.map(([k])=>k),'essen','wuensche','crew_notizen','notiz'];
-  const rows=lapArr().map(l=>{const t=tot(l.items);return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
+  const head=['runde','start','ankunft','rundenzeit_min','pause_min',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','essen','wuensche','crew_notizen','notiz'];
+  const rows=lapArr().map(l=>{const t=tot(l.items);return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
   return[head.join(','),...rows].join('\n');
 }
 function logCSV(){
@@ -721,15 +903,16 @@ function logCSV(){
 }
 $('#xLaps').addEventListener('click',()=>download(fileBase()+'_runden.csv',lapsCSV(),'text/csv'));
 $('#xLog').addEventListener('click',()=>download(fileBase()+'_zeitachse.csv',logCSV(),'text/csv'));
-$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,foods},null,1),'application/json'));
+$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,foods,plan,pack},null,1),'application/json'));
 $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.value=txt;navigator.clipboard.writeText(txt).then(()=>toast('CSV kopiert'),()=>{o.hidden=false;o.select();toast('Bitte manuell kopieren')})});
 
 /* boot */
 function watchRace(id){
-  subs.forEach(unsub);subs=[];laps={};msgs=[];sel=null;rid=id;race=races.find(r=>r.id===id)||null;
+  subs.forEach(unsub);subs=[];laps={};msgs=[];prep={};sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;
   if(!id){render();return}
   subs.push(B.coll(`races/${id}/laps`,a=>{laps={};a.forEach(l=>{if(l&&l.n)laps['L'+l.n]=l});render()}));
-  subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);render()}));
+  subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);checkNew();render()}));
+  subs.push(B.coll(`races/${id}/prep`,a=>{prep={};a.forEach(p=>{if(p&&p.n)prep['S'+p.n]=p});render()}));
 }
 function start(b,local){
   if(B)return;B=b;isLocal=local;
@@ -737,6 +920,8 @@ function start(b,local){
   else{const net=()=>{const bn=$('#banner');bn.hidden=navigator.onLine;bn.textContent='Kein Netz: Eingaben sind gespeichert und werden synchronisiert, sobald wieder Netz da ist.'};
     window.addEventListener('online',net);window.addEventListener('offline',net);net()}
   B.coll('foods',a=>{foods=a.filter(Boolean).sort((x,y)=>x.name.localeCompare(y.name,'de'));render()});
+  B.coll('plan',a=>{plan=a.filter(Boolean);render()});
+  B.coll('pack',a=>{pack=a.filter(Boolean);render()});
   B.coll('races',a=>{races=a.filter(Boolean);race=races.find(r=>r.id===rid)||null;render()});
   B.doc('app/current',d=>{const id=d&&d.raceId||null;if(id!==rid)watchRace(id);else render()});
 }
