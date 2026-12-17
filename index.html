@@ -551,6 +551,7 @@ dialog .in{padding:20px}
     <label class="chk"><input type="checkbox" id="setNotif"> 📣 Benachrichtigung bei neuem Wunsch oder Wecker</label>
     <p class="mute small" id="notifInfo" style="margin:4px 0 0"></p>
   </div>
+  <div class="card" id="pushCard"></div>
   <div class="card"><h3>😴 Nickerchen-Wecker</h3>
     <p class="mute" style="margin-top:0">Der Wecker klingelt so viele Minuten vor dem nächsten Start:</p>
     <div class="stepper"><button type="button" data-nl="-1" aria-label="weniger">−</button><b id="napLead">4</b><button type="button" data-nl="1" aria-label="mehr">+</button><span class="mute">Minuten</span></div>
@@ -1237,7 +1238,7 @@ document.addEventListener('submit',e=>{
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   if(!race){toast('Kein Rennen aktiv');return}
   const torun=f.classList.contains('tform');
-  const m={id:uid('m'),t:Date.now(),text:v,kind:torun?'torun':'crew',lap:Math.max(1,cur()),done:!torun};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);inp.value='';render();toast(torun?'An Läufer gesendet':'Notiz gespeichert');
+  const m={id:uid('m'),t:Date.now(),text:v,kind:torun?'torun':'crew',lap:Math.max(1,cur()),done:!torun};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(torun)push('run','💬 Crew: '+v);inp.value='';render();toast(torun?'An Läufer gesendet':'Notiz gespeichert');
 });
 $('#inBtn').addEventListener('click',e=>{
   const b=e.currentTarget,c=cur();if(c<1||!running())return;const L=lapDoc(c);
@@ -1567,7 +1568,7 @@ $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(
 let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
 function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}if(!running()){toast('Rennen läuft gerade nicht');return}const c=cur();
-  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text);return m}
+  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(kind==='wish'||kind==='text')push('crew',(kind==='wish'?'🙋 Wunsch':'💬 Läufer')+' (Runde '+c+'): '+text);render();toast('Gesendet: '+text);return m}
 $('#liveF').addEventListener('submit',e=>{e.preventDefault();const v=$('#liveIn').value.trim();if(!race){toast('Kein Rennen aktiv');return}if(!okUrl(v)){toast('Bitte den Link mit https:// einfügen');return}
   race={...race,live:v};put('races/'+race.id,race);$('#liveIn').value='';formRace=null;toast('Live-Link gespeichert – die Crew sieht ihn jetzt');render()});
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
@@ -1760,9 +1761,9 @@ $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.val
 let naps=[],letters=[],BB=null,BCODE='',BRIEF_ON=false;
 const REF0={kh:[30,90],na:[300,600],wa:[400,800]};
 const REFK=[['kh','Kohlenhydrate','g'],['na','Natrium','mg'],['wa','Wasser','ml']];
-const normSet=d=>({napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})}});
+const normSet=d=>{const s=k=>d&&typeof d[k]==="string"?d[k]:"";return{napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})},push:!!(d&&d.push),tgTok:s("tgTok"),tgBot:s("tgBot"),tgCrew:s("tgCrew"),tgRun:s("tgRun"),tgNames:d&&d.tgNames&&typeof d.tgNames==="object"?d.tgNames:{}}};
 let SET=normSet(null),CREW={members:[],note:''};
-const DEV=(()=>{const z={role:'',bell:false,notif:false};try{return{...z,...JSON.parse(localStorage.getItem('byu-dev')||'{}')}}catch(x){return z}})();
+const DEV=(()=>{const z={role:'',bell:false,notif:false,push:false};try{return{...z,...JSON.parse(localStorage.getItem('byu-dev')||'{}')}}catch(x){return z}})();
 const saveDev=()=>{try{localStorage.setItem('byu-dev',JSON.stringify(DEV))}catch(x){}};
 const ROLES=[['runner','🏃 Läufer'],['crew','👥 Crew'],['zelt','⛺ Zelt-Tablet']];
 const BRIEF=(qsp.get('brief')||'').trim();
@@ -1809,6 +1810,7 @@ function renderEinst(){
   $('#bellInfo').textContent=rb?'Auf dem Handy des Läufers ist die Glocke aus. Sie soll dich nicht wecken.':'Für Crew-Handys. Klingt nur, solange die App offen und der Bildschirm an ist. Die App hält den Bildschirm dafür wach.';
   const ns='Notification' in window,perm=ns?Notification.permission:'';$('#setNotif').checked=DEV.notif&&perm==='granted';$('#setNotif').disabled=!ns;
   $('#notifInfo').textContent=!ns?'Dieser Browser kann keine Benachrichtigungen. Auf dem iPhone: die Seite zuerst «Zum Home-Bildschirm» hinzufügen und von dort öffnen.':perm==='denied'?'Benachrichtigungen sind blockiert. In den Browser-Einstellungen für diese Seite erlauben.':'Kommt, wenn die App im Hintergrund noch offen ist. Ist das Handy länger gesperrt, pausiert der Browser die App, dann kommt nichts.';
+  if(!$('#pushCard').contains(document.activeElement))$('#pushCard').innerHTML=pushHTML();
   $('#napLead').textContent=SET.napLead;
   if(!$('#refF').contains(document.activeElement))$('#refF').innerHTML=REFK.map(([k,l,u])=>`<div><label for="ref_${k}_0">${l} von (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_0" value="${SET.ref[k][0]}"></div><div><label for="ref_${k}_1">bis (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_1" value="${SET.ref[k][1]}"></div>`).join('');
   $('#crewList').innerHTML=(CREW.members||[]).map(x=>`<div class="frow"><div><b>${esc(x.name)}</b><small>${esc(x.job||'')}${x.job?' · ':''}${x.on===false?'schläft':'im Dienst'}</small></div><button data-duty="${esc(x.id)}">${x.on===false?'Im Dienst':'Schläft'}</button><button class="warn" data-crewdel="${esc(x.id)}" aria-label="${esc(x.name)} entfernen">✕</button></div>`).join('')||'<div class="empty">Noch niemand eingetragen.</div>';
@@ -1817,7 +1819,7 @@ $('#setBell').addEventListener('change',e=>{DEV.bell=e.target.checked;saveDev();
 $('#setNotif').addEventListener('change',async e=>{if(e.target.checked&&'Notification' in window){const p=await Notification.requestPermission();DEV.notif=p==='granted';if(!DEV.notif)toast('Nicht erlaubt')}else DEV.notif=false;saveDev();render()});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-role],[data-nl],[data-duty],[data-crewdel],#refSave,#refReset,#crewAdd,[data-letter],[data-cpl],[data-shl],#ownSave');if(!t)return;const d=t.dataset;
-  if(d.role){DEV.role=DEV.role===d.role?'':d.role;if(DEV.role==='runner')DEV.bell=false;saveDev();render()}
+  if(d.role){DEV.role=DEV.role===d.role?'':d.role;if(DEV.role==='runner')DEV.bell=DEV.push=false;saveDev();render()}
   else if(d.nl){SET={...SET,napLead:Math.min(15,Math.max(1,SET.napLead+(+d.nl)))};put('app/settings',SET);render()}
   else if(d.duty){CREW={...CREW,members:CREW.members.map(x=>x.id===d.duty?{...x,on:x.on===false}:x)};put('app/crew',CREW);render()}
   else if(d.crewdel){CREW={...CREW,members:CREW.members.filter(x=>x.id!==d.crewdel)};put('app/crew',CREW);render()}
@@ -1830,6 +1832,63 @@ document.addEventListener('click',e=>{
   else if(t.id==='ownSave'){const v=$('#ownL').value.trim(),own=letters.find(l=>l.own);if(!v){if(own)letterDel('self');toast('Gelöscht');return}
     letterPut({id:'self',own:true,from:'Du selbst',text:v,t:Date.now(),opened:own&&own.opened||0});$('#ownL').blur();toast('Dein Brief ist gespeichert')}
 });
+
+/* Push aufs gesperrte Handy über Telegram (ntfy.sh sperrt Anfragen von Webseiten) */
+const TGRX=/^\d{5,}:[\w-]{30,}$/,PQ='byu-pushq',PK='byu-pushk';
+const lsj=(k,z)=>{try{return JSON.parse(localStorage.getItem(k))||z}catch(x){return z}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
+const pushOk=()=>!isLocal&&!!TEAM&&SET.push&&TGRX.test(SET.tgTok);
+let tgChats=null,pushBusy=false;
+async function tgApi(m,p,tok){const r=await fetch(`https://api.telegram.org/bot${tok||SET.tgTok}/${m}`,{method:'POST',body:new URLSearchParams(p||{})});return r.json()}
+async function tgSend(who,text){const k=who==='run'?'tgRun':'tgCrew';if(!SET[k])return'Kein Chat gewählt';
+  const j=await tgApi('sendMessage',{chat_id:SET[k],text}),mg=j.parameters&&j.parameters.migrate_to_chat_id;
+  if(!j.ok&&mg){SET={...SET,[k]:String(mg)};put('app/settings',SET);return tgSend(who,text)}
+  return j.ok?'ok':(j.description||'Fehler')}
+function push(who,text){if(!pushOk())return;const q=lsj(PQ,[]);q.push({id:uid('p'),who,text,t:Date.now()});lss(PQ,q);pushFlush()}
+async function pushFlush(){if(pushBusy||!pushOk())return;pushBusy=true;
+  try{for(;;){const q=lsj(PQ,[]).filter(x=>Date.now()-x.t<15*60e3);lss(PQ,q);if(!q.length)break;
+    try{await tgSend(q[0].who,q[0].text)}catch(x){break}/* kein Netz: später nochmal */
+    lss(PQ,lsj(PQ,[]).filter(x=>x.id!==q[0].id))}}finally{pushBusy=false}}
+/* Sender-Gerät (Zelt-Tablet): Glocke 3 und 1 Min vor jedem Start, Nickerchen-Wecker. Nur an die Crew, nie an den Läufer. */
+function pushTick(){if(!DEV.push||DEV.role==='runner'||!pushOk()||!race||race.end)return;const now=Date.now(),sent=lsj(PK,[]),n0=sent.length;
+  const once=k=>!sent.includes(k)&&sent.push(k);
+  const c=cur(),ns=race.start+c*H,left=ns-now;
+  for(const m of[3,1])if(left<=m*60e3&&left>(m-1)*60e3&&once(`b:${rid}:${c}:${m}`))push('crew',`🔔 Noch ${m} Minute${m>1?'n':''} bis zum Start (Runde ${c+1} um ${hm(ns)})`);
+  const n=napNow();if(n&&now>=n.wake&&now<n.next&&once('n:'+n.id))push('crew',`⏰ Aufwachen! Läufer jetzt wecken. Start um ${hm(n.next)}`);
+  if(sent.length>n0)lss(PK,sent.slice(-300))}
+setInterval(()=>{pushTick();pushFlush()},5000);
+window.addEventListener('online',pushFlush);
+function pushHTML(){const h='<h3>📲 Push aufs gesperrte Handy</h3>';
+  if(isLocal||!TEAM)return h+'<p class="mute" style="margin:0">Zuerst Geräte verbinden. Dann geht das hier.</p>';
+  const tok=TGRX.test(SET.tgTok),bot=SET.tgBot,nm=id=>esc(SET.tgNames[id]||id),rb=DEV.role==='runner';
+  const ch=tgChats?(tgChats.length?tgChats.map(c=>`<div class="frow"><div><b>${esc(c.name)}</b><small>${c.group?'Gruppe':'Person'}</small></div><button data-tgset="crew" data-id="${esc(c.id)}" data-nm="${esc(c.name)}">Crew</button><button data-tgset="run" data-id="${esc(c.id)}" data-nm="${esc(c.name)}">Läufer</button></div>`).join(''):'<div class="empty">Nichts gefunden. Zuerst «/start» schreiben (Schritt 3 und 4), dann nochmal suchen.</div>'):'';
+  return h+`<p class="mute" style="margin-top:0">Kommt auch, wenn das Handy gesperrt ist. Läuft über die Gratis-App Telegram.</p>
+  <label class="chk"><input type="checkbox" id="pushOn"${SET.push?' checked':''}${tok?'':' disabled'}> Push an (für alle Geräte)</label>
+  <ol class="small" style="padding-left:20px;line-height:1.5">
+  <li>Alle installieren Telegram: <a href="https://play.google.com/store/apps/details?id=org.telegram.messenger" target="_blank" rel="noopener">Android</a> · <a href="https://apps.apple.com/app/telegram-messenger/id686449807" target="_blank" rel="noopener">iPhone</a></li>
+  <li>Einmal (du): In Telegram <b>@BotFather</b> suchen. <b>/newbot</b> schreiben und einen Namen geben. Du bekommst einen Schlüssel. Hier einfügen:
+    <div class="msgf"><input id="tgTok" type="password" autocomplete="off" placeholder="${tok?'✅ gespeichert – neu einfügen zum Ändern':'123456:ABC…'}" aria-label="Bot-Schlüssel"><button id="tgSave">Speichern</button></div>${tok&&bot?`<span class="mute">✅ Bot @${esc(bot)}</span>`:''}</li>
+  <li>Crew: Eine Telegram-Gruppe machen. Den Bot dazu holen${bot?` (<a href="https://t.me/${esc(bot)}?startgroup=1" target="_blank" rel="noopener">Link</a>)`:''}. In der Gruppe <b>/start</b> schreiben.</li>
+  <li>Läufer: Dem Bot direkt <b>/start</b> schreiben${bot?` (<a href="https://t.me/${esc(bot)}" target="_blank" rel="noopener">Link</a>)`:''}.</li>
+  <li>Chats suchen und zuordnen: <button id="tgFind"${tok?'':' disabled'}>Chats suchen</button></li></ol>
+  ${ch}<p class="small" style="margin:6px 0">Crew: <b>${SET.tgCrew?'✅ '+nm(SET.tgCrew):'noch keiner'}</b> · Läufer: <b>${SET.tgRun?'✅ '+nm(SET.tgRun):'noch keiner'}</b></p>
+  <div class="btns"><button id="tgTestC"${tok&&SET.tgCrew?'':' disabled'}>Test an Crew</button><button id="tgTestR"${tok&&SET.tgRun?'':' disabled'}>Test an Läufer</button></div>
+  <label class="chk"><input type="checkbox" id="pushDev"${DEV.push&&!rb?' checked':''}${rb?' disabled':''}> ⛺ Dieses Gerät schickt Glocke und Wecker</label>
+  <p class="mute small" style="margin:4px 0 0">Nur ein Gerät, am besten das Zelt-Tablet: am Strom, App offen. Es schickt der Crew 3 und 1 Minute vor jedem Start eine Glocke und beim Nickerchen den Wecker. Der Läufer bekommt keine Glocke.</p>
+  <p class="mute small" style="margin:8px 0 0">Push geht so: Wunsch oder Nachricht vom Läufer → Crew. Nachricht der Crew → Läufer. Die Texte laufen über Telegram. Wer den Team-Code hat, kann den Bot-Schlüssel sehen.</p>`}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='pushOn'){SET={...SET,push:t.checked};put('app/settings',SET);toast(t.checked?'Push an':'Push aus');render()}
+  else if(t.id==='pushDev'){DEV.push=t.checked;saveDev();if(DEV.push)keepAwake();render()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('#tgSave,#tgFind,[data-tgset],#tgTestC,#tgTestR');if(!t)return;
+  try{
+  if(t.id==='tgSave'){const v=$('#tgTok').value.trim();if(!TGRX.test(v)){toast('Das sieht nicht wie ein Bot-Schlüssel aus');return}
+    const j=await tgApi('getMe',{},v);if(!j.ok){toast('Schlüssel stimmt nicht');return}
+    SET={...SET,tgTok:v,tgBot:j.result.username||'',push:true};put('app/settings',SET);$('#tgTok').value='';$('#tgTok').blur();toast('Bot @'+SET.tgBot+' verbunden');render()}
+  else if(t.id==='tgFind'){const j=await tgApi('getUpdates');if(!j.ok){toast(j.description||'Fehler');return}const m={};
+    for(const u of j.result){const c=(u.message||u.edited_message||u.my_chat_member||u.channel_post||{}).chat;if(c)m[c.id]={id:String(c.id),group:c.type!=='private',name:c.title||[c.first_name,c.last_name].filter(Boolean).join(' ')||c.username||String(c.id)}}
+    tgChats=Object.values(m);render()}
+  else if(t.dataset.tgset){const k=t.dataset.tgset==='run'?'tgRun':'tgCrew';SET={...SET,[k]:t.dataset.id,tgNames:{...SET.tgNames,[t.dataset.id]:t.dataset.nm}};put('app/settings',SET);toast(t.dataset.nm+' = '+(k==='tgRun'?'Läufer':'Crew'));render()}
+  else{const r=await tgSend(t.id==='tgTestR'?'run':'crew','✅ Test von der Backyard-App. Push klappt!');toast(r==='ok'?'Test gesendet – kam er an?':'Fehler: '+r)}
+  }catch(x){toast('Kein Netz oder Telegram nicht erreichbar')}});
 
 /* Briefe fürs Tief */
 async function briefCode(){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEAM+':brief'));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)}
