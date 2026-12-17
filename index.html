@@ -86,6 +86,56 @@ button.hbtn{border:0;font-size:inherit;min-height:0}
 .hbtn.ghost{background:transparent;color:#fff;border:1.5px solid rgb(255 255 255/.6);margin-left:8px}
 .fbq{margin:18px 0 0}.fbq>b{display:block;margin-bottom:8px}.fbq textarea{width:100%}
 .fbsum p{margin:6px 0}
+/* Muskel-Männchen + Zusatzfelder */
+.bmap{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:8px auto 0}
+.bmap figure{margin:0;text-align:center}
+.bmap svg{max-height:320px}
+.bmap figcaption{font-weight:700;font-size:14px;color:var(--mute)}
+.bmap figcaption small{display:flex;justify-content:space-between;padding:0 22%;font-weight:600;font-size:12px}
+.bs,.bz{fill:light-dark(#dde2e7,#2f3833);stroke:var(--pan);stroke-width:1.4}
+.bs{fill:light-dark(#eceff2,#242b28)}
+.bz{cursor:pointer;transition:fill .15s}
+.bz:hover{fill:light-dark(#c9d0d8,#3d4842)}
+.bz:focus{outline:none}.bz:focus-visible{stroke:var(--acc);stroke-width:2.5}
+.bz.sel{stroke:var(--ink);stroke-width:2.4}
+.ro .bz{cursor:default}.ro .bz:hover{fill:light-dark(#dde2e7,#2f3833)}
+.bzpick{background:var(--pan2);border-radius:14px;padding:10px 12px;margin-top:10px;animation:fupIn .2s ease-out}
+.ten.heat button{border-bottom:5px solid var(--c)}
+.ten.heat button.on{background:var(--c);border-color:var(--c);color:var(--k)}
+.bzleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin:8px auto 0;max-width:420px}
+.bzleg i{flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,hsl(34 95% 74%),hsl(17 95% 55%),hsl(0 95% 36%))}
+.bzlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.bzlist span{border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}
+.feet{max-width:260px;margin:6px auto 0}
+.fcap{display:flex;justify-content:space-around;font-weight:700;font-size:13px;color:var(--mute)}
+.mini .bmap{max-width:260px}
+details.bmd>summary{font-weight:700;cursor:pointer;margin-top:12px;padding:8px 0}
+details.card.bmd>summary{margin-top:0;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.fup{border-left:5px solid var(--acc);background:var(--pan);border-radius:16px;padding:12px 14px 14px;margin-top:12px;box-shadow:var(--sh)}
+.card .fup{background:var(--pan2);box-shadow:none}
+.fup.new{animation:fupIn .35s ease-out}
+.fuph{display:flex;gap:8px;align-items:center;font:700 19px/1.15 "Barlow Condensed",sans-serif;color:var(--acc)}
+.fup .fbq{margin-top:12px}
+@keyframes fupIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.sugg{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:500}
+.hint.grey{background:var(--pan2);border-left-color:var(--mute);color:var(--mute)}
+.syms.big button{font-size:18px;min-height:50px;padding:6px 16px}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stepper b{font:800 30px/1 "Barlow Condensed",sans-serif;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
+.stepper button{width:48px;font-size:24px;padding:0}
+.ago .cup{border-color:var(--acc);color:var(--acc);background:var(--soft)}
+.win{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:18px;padding:20px 16px;text-align:center;margin-top:10px}
+.win .wt{font:800 34px/1 "Barlow Condensed",sans-serif;position:relative}
+.win p{position:relative;color:#d6ebdf}
+.wsum{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wsum div{background:rgb(255 255 255/.12);border-radius:12px;padding:8px}
+.wsum .w2{grid-column:1/-1}
+.wsum b{display:block;font:800 26px/1.05 "Barlow Condensed",sans-serif}
+.wsum span{font-size:13px;color:#d6ebdf}
+.conf i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall 2.6s linear infinite}
+@keyframes fall{to{transform:translateY(420px) rotate(600deg)}}
+.nxl{margin:6px 0 0;padding-left:20px}.nxl li{margin:3px 0}
+@media(prefers-reduced-motion:reduce){.fup.new,.bzpick{animation:none}.conf{display:none}}
 #fb .fbfoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin:16px 0 0;border-top:1px solid var(--line,#e3e6ea)}
 .hprog{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
 .hprog b{font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:0}
@@ -317,6 +367,8 @@ dialog .in{padding:20px}
         <span class="mute">Symptome</span>
         <div class="syms" id="syms"></div>
         <div id="symWarn"></div>
+        <div id="lapFups"></div>
+        <details class="bmd"><summary>🧍 Wo tut es weh?</summary><div class="bmLap"></div></details>
         <label for="note">Notiz zu dieser Runde</label>
         <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
       </div>
@@ -341,6 +393,7 @@ dialog .in{padding:20px}
   <div class="card" id="gpsBox"></div>
   <div class="card">
     <button id="halfBtn" class="heroBtn">Halbe Runde – bin auf Kurs</button>
+    <div id="halfQ"></div>
     <p class="mute small" style="margin-bottom:0">Ohne GPS: Tippe bei der Hälfte, dann weiss die Crew, wann du ankommst.</p>
   </div>
   <div class="card">
@@ -381,6 +434,7 @@ dialog .in{padding:20px}
     <div>
       <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
       <div class="card"><h3>Letzter Check-in</h3><div id="clast"></div></div>
+      <details class="card bmd"><summary>🧍 Schmerz-Karte</summary><div class="bmLap"></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
       <details class="card"><summary>Rundenzeiten</summary><div><div id="cbars" class="bars"></div></div></details>
     </div>
@@ -391,6 +445,7 @@ dialog .in{padding:20px}
   <div class="card"><h3>Gesamt</h3><div id="tot" class="sums"></div><div id="perh" class="sums"></div>
   <p class="mute small">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p></div>
   <div class="card" id="fbCard" hidden><h3>Abschluss-Fragebogen</h3><div id="fbSum" class="fbsum"></div><div class="btns"><button data-fbopen class="pri" id="fbOpen">Ausfüllen</button></div></div>
+  <div class="card" id="painCard" hidden><h3>Schmerz-Karte</h3><p class="mute small" style="margin-top:0">Stärkster Wert pro Stelle über das ganze Rennen.</p><div id="painMap"></div><div id="painList"></div></div>
   <div class="card"><h3>Gefühl über die Runden</h3><svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg></div>
   <div class="card"><h3>Rundenzeiten</h3><p class="mute small" style="margin-top:0">Tippe auf eine Runde für alle Details.</p><div id="bars" class="bars"></div></div>
   <div class="card"><h3>Wünsche von der Strecke</h3><div id="wbars" class="bars"></div></div>
@@ -747,7 +802,7 @@ const needRace='<div class="empty">Noch kein Rennen. Lege unter <a href="#rennen
 function prepHTML(){
   const s=Math.max(1,cur()),dn=(prep['S'+s]||{}).done||{},rs=plan.filter(r=>applies(r,s)),w=openW();
   const inn=laps['L'+s]&&laps['L'+s].fin;
-  let h=`<h3>${inn?'Jetzt im Zelt':'Nächster Stopp'} · nach Runde ${s}</h3>`;
+  let h=`<h3>${inn?'Jetzt im Zelt':'Nächster Stopp'} · nach Runde ${s}</h3>`+suggCards(s);
   h+=rs.map(r=>`<button class="pi${dn[r.id]?' ok':''}" data-prep="${esc(r.id)}">${dn[r.id]?'✓':'○'} ${esc(r.text)}</button>`).join('');
   h+=w.map(m=>msgHTML(m,true)).join('');
   if(!rs.length&&!w.length)h+=`<div class="mute">${plan.length?'Für diesen Stopp ist nichts geplant und es gibt keine Wünsche.':'Noch kein Stopp-Plan. Lege ihn unter Team → Stopp-Plan an.'}</div>`;
@@ -793,13 +848,15 @@ function renderShared(){
   const chips=items.map(({i,x})=>{const f=foods.find(y=>y.id===i.f)||{name:i.name};return`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${ico(f,'sm')} ${i.q>1?esc(i.q)+'× ':''}${esc(i.name)}${i.t?' · '+esc(hm(i.t)):''} ✕</button>`}).join('');
   $$('.chips.lap').forEach(e=>e.innerHTML=chips);
   $$('.lapsum').forEach(e=>e.innerHTML=tiles(tot(L.items),MAIN));
-  const agoH='<span>Gegessen</span>'+[0,5,10,20,30].map(v=>`<button data-ago="${v}" class="${ago===v?'on':''}">${v?'vor '+v+' min':'jetzt'}</button>`).join('');
+  const agoH='<span>Gegessen</span>'+[0,5,10,20,30].map(v=>`<button data-ago="${v}" class="${ago===v?'on':''}">${v?'vor '+v+' min':'jetzt'}</button>`).join('')+(cupNeed()?'<button class="cup" data-cup>💧 Trinken vergessen? +1 Becher</button>':'');
   $$('.ago').forEach(e=>e.innerHTML=agoH);
   const ph=prepHTML();$$('.prep').forEach(e=>e.innerHTML=ph);
   const lh=lageHTML();$$('.lage').forEach(e=>e.innerHTML=lh);
   const cn=crewNotes().slice(0,8),nh=cn.length?cn.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch keine Notizen.</div>';
   $$('.nlist').forEach(e=>e.innerHTML=nh);
   const th=tlistHTML();$$('.tlist').forEach(e=>e.innerHTML=th);
+  const bh=bmLapHTML();$$('.bmLap').forEach(e=>e.innerHTML=bh);
+  if((L.sym||[]).some(s=>PSYM.includes(s))||(L.pain&&Object.keys(L.pain).length)||bmSel.lap)$$('details.bmd').forEach(d=>d.open=true);
 }
 function renderZelt(){
   const b=$('#inBtn');
@@ -816,6 +873,7 @@ function renderZelt(){
   $('#qs').innerHTML=Q.map(([k,l])=>`<div class="q"><span>${l}${sc[k]?' · '+sc[k]:''}</span><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-q="${k}" data-v="${v}" class="${sc[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
   $('#syms').innerHTML=SYM.map(([s,r])=>`<button data-sym="${esc(s)}" class="${r?'red ':''}${sy.includes(s)?'on':''}">${esc(s)}</button>`).join('');
   const rs=sy.filter(s=>RED.includes(s));
+  $('#lapFups').innerHTML=lapFupsHTML(n,L);
   $('#symWarn').innerHTML=rs.length?`<div class="hint red">${esc(rs.join(', '))}: Das sind Warnzeichen. Sanität / Rennarzt fragen, bevor es weitergeht.</div>`:'';
   const nt=$('#note');if(document.activeElement!==nt)nt.value=L.note||'';
   const lst=lapArr().slice(-5).reverse();
@@ -830,6 +888,7 @@ function renderStrecke(){
   const tr=toRun().filter(m=>!m.done);
   $('#torun').innerHTML=tr.map(m=>`<div class="msg torun"><div><small>Von der Crew · ${esc(hm(m.t))}</small><b>${esc(m.text)}</b></div><button data-done="${esc(m.id)}">Gelesen</button></div>`).join('');
   renderGps();
+  $('#halfQ').innerHTML=halfQHTML();
   $('#wgrid').innerHTML=WISH.map(([w,e])=>`<button class="tile" data-w="${esc(w)}"><span class="ic">${e}</span><span><b>${esc(w)}</b></span></button>`).join('');
   const c=cur(),s=msgs.filter(m=>m.lap===c&&(isRunner(m)||m.kind==='half')).sort((a,b)=>b.t-a.t);
   $('#sent').innerHTML=s.length?s.map(m=>msgHTML(m,false).replace('</small>',isRunner(m)&&m.done?' · erledigt ✓</small>':'</small>')).join(''):'<div class="empty">Noch nichts gesendet.</div>';
@@ -877,8 +936,9 @@ function renderCrew(){
   renderCrewEta();
   if(race){renderShared();$('#cfTitle').textContent='Essen eintragen · Stopp nach Runde '+target()}
   else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='')}
-  const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
-  $('#clast').innerHTML=lastL?`<div class="sums" style="margin-top:0">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>`:'<div class="empty">Noch kein Check-in.</div>';
+  const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)||(l.pain&&Object.keys(l.pain).length)).pop();
+  const pk=lastL&&lastL.pain?Object.keys(lastL.pain).filter(k=>lastL.pain[k]).sort((a,b)=>lastL.pain[b]-lastL.pain[a]):[];
+  $('#clast').innerHTML=lastL?`<div class="sums" style="margin-top:0">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>${pk.length?`<div class="bzlist" style="justify-content:flex-start">${pk.map(k=>`<span style="background:${painCol(lastL.pain[k])};color:${painInk(lastL.pain[k])}">${esc(bzName(k))} ${lastL.pain[k]}</span>`).join('')}</div>`:''}`:'<div class="empty">Noch kein Check-in.</div>';
   $('#cbars').innerHTML=barsHTML();
   drawMap();
 }
@@ -939,7 +999,9 @@ function renderLoop(){
   const it=(l.items||[]);
   h+=`<h3>Gegessen</h3>${it.length?`<div class="chips">${it.map(i=>{const f=foods.find(y=>y.id===i.f)||{name:i.name};return`<span class="chip btn">${ico(f,'sm')} ${i.q>1?i.q+'× ':''}${esc(i.name)}${i.t?' · '+hm(i.t):''}</span>`}).join('')}</div><div class="sums">${tiles(tot(it),MAIN)}</div>`:'<div class="empty">Nichts eingetragen.</div>'}`;
   const sc=l.sc||{};h+=`<h3>Check-in</h3><div class="sums" style="margin-top:0">${Q.map(([k,lab])=>`<div><b>${sc[k]||'–'}</b><span>${lab}</span></div>`).join('')}</div>`;
-  const extra=[['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
+  if(l.pain&&Object.keys(l.pain).length)h+=`<h3>Schmerz-Karte</h3><div class="mini">${bodyMap(l.pain,{ro:1})}</div>`;
+  const hl=l.hlp||{};
+  const extra=[['Füsse',(l.feet||[]).map(ftName).join(', ')],['Magen – geholfen',(hl.gut||[]).join(', ')],['Bock – geholfen',(hl.bock||[]).join(', ')],['Langsamer weil',hl.slow||''],['Nacht',[hl.night,...(hl.nact||[])].filter(Boolean).join(', ')],['Tape',hl.tape?'bereitgelegt':''],['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
   h+=extra.map(([k,v])=>`<p><b>${k}:</b> ${esc(v)}</p>`).join('');
   $('#lpB').innerHTML=h;
   const ns=lapArr().map(x=>x.n);$('#lpPrev').disabled=!ns.some(x=>x<n);$('#lpNext').disabled=!ns.some(x=>x>n);
@@ -985,6 +1047,8 @@ function renderCmp(){
 function renderStats(){
   const a=lapArr(),all=tot(a.flatMap(l=>l.items||[])),done=a.filter(l=>l.fin).length;
   $('#tot').innerHTML=tiles(all,NUT.map(x=>x[0]));
+  const ph=painHist(),pz=Object.keys(ph);$('#painCard').hidden=!pz.length;
+  if(pz.length){$('#painMap').innerHTML=bodyMap(Object.fromEntries(pz.map(z=>[z,ph[z].max])),{ro:1});$('#painList').innerHTML=`<ul class="nxl">${pz.sort((a,b)=>ph[b].max-ph[a].max).map(z=>`<li><b>${esc(bzName(z))}</b>: ab Runde ${ph[z].first}, max ${ph[z].max}, zuletzt ${ph[z].last}</li>`).join('')}</ul>`}
   const fc=$('#fbCard');fc.hidden=!(race&&(race.end||race.fb));if(!fc.hidden){$('#fbSum').innerHTML=fbSumHTML(race.fb);$('#fbOpen').textContent=fbEmpty(race.fb)?'Ausfüllen':'Bearbeiten'}
   $('#perh').innerHTML=MAIN.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`}).join('');
   $('#bars').innerHTML=barsHTML();
@@ -1111,46 +1175,315 @@ function endClick(b){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(b){e.preventDefault();endClick(b)}const o=e.target.closest('[data-fbopen]');if(o)openFb()});
 
-/* Abschluss-Fragebogen: alles freiwillig */
-const FBQ=[
- {k:'why',t:'Was war der Hauptgrund fürs Aufhören?',ty:'chips',multi:1,o:['Schmerzen','Verletzung','Krämpfe / Muskeln','Magen / Übelkeit','Müde / Schlaf','Kopf / Motivation','Zeit nicht mehr geschafft','Füsse / Blasen','Hitze / Kälte','Geplantes Ende (Test)','Letzter Läufer – gewonnen']},
- {k:'whyTxt',t:'In eigenen Worten',ty:'text',ph:'z.B. Knie links ab Runde 14, ging nicht mehr unter 60 Minuten'},
- {k:'pain',t:'Wo tat es weh?',ty:'chips',multi:1,o:['Füsse','Zehen','Achillessehne','Waden','Schienbein','Knie','Oberschenkel','Hüfte','Rücken','Schultern / Nacken','Magen','Nichts']},
- {k:'body',t:'Körper jetzt (1 = am Ende, 10 = frisch)',ty:'ten'},
- {k:'head',t:'Kopf jetzt (1 = leer, 10 = super)',ty:'ten'},
- {k:'more',t:'Wäre noch mehr drin gewesen?',ty:'chips',o:['Ja','Vielleicht','Nein']},
- {k:'food',t:'Essen & Trinken: was ging gut, was nicht?',ty:'text',ph:'z.B. Bouillon top, Gels ab Runde 10 nicht mehr'},
- {k:'good',t:'Was lief gut?',ty:'text'},
- {k:'next',t:'Was machst du nächstes Mal anders?',ty:'text'},
- {k:'crew',t:'Was soll die Crew anders machen?',ty:'text'}];
-let fbD={};
-const fbEmpty=o=>!o||!FBQ.some(q=>{const v=o[q.k];return Array.isArray(v)?v.length:v});
-function fbRender(){
-  $('#fbB').innerHTML=FBQ.map(q=>{const v=fbD[q.k];
-    if(q.ty==='text')return`<div class="fbq"><b>${esc(q.t)}</b><textarea rows="2" data-fbt="${q.k}" placeholder="${esc(q.ph||'')}">${esc(v||'')}</textarea></div>`;
-    if(q.ty==='ten')return`<div class="fbq"><b>${esc(q.t)}</b><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-fbk="${q.k}" data-fbv="${n}" class="${v===n?'on':''}">${n}</button>`).join('')}</div></div>`;
-    const on=x=>q.multi?(v||[]).includes(x):v===x;
-    return`<div class="fbq"><b>${esc(q.t)}</b><div class="syms">${q.o.map(x=>`<button type="button" data-fbk="${q.k}" data-fbv="${esc(x)}" class="${on(x)?'on':''}">${esc(x)}</button>`).join('')}</div></div>`}).join('');
+/* ===== Muskel-Männchen (Schmerz-Karte) ===== */
+const BZ=[
+ ['schulter','Schulter','f',1,'<path d="M50 37c-9-2-17 2-19 11-1 4 0 7 2 9 3-7 9-12 17-13z"/>'],
+ ['bauch','Bauch / Magen','f',0,'<rect x="50.5" y="63" width="19" height="36" rx="6"/>'],
+ ['huefte','Hüfte / Leiste','f',1,'<path d="M43 99c5 2 11 3 16 3v14c-8-1-14-6-16-17z"/>'],
+ ['quad','Oberschenkel vorne','f',1,'<path d="M43 114c3-3 7-3 10-1 5 3 7 12 6 25-1 12-3 22-6 29-3 2-6 1-8-2-3-8-5-21-5-33 0-7 1-13 3-18z"/>'],
+ ['knie','Knie','f',1,'<ellipse cx="51" cy="176" rx="6.5" ry="6"/>'],
+ ['schienbein','Schienbein','f',1,'<path d="M45 185c3-3 9-3 11 0 1 10 0 24-2 34-2 2-5 2-7 0-2-10-3-24-2-34z"/>'],
+ ['sprung','Sprunggelenk','f',1,'<ellipse cx="50.5" cy="225" rx="5" ry="3.5"/>'],
+ ['fuss','Fuss / Zehen','f',1,'<path d="M46 230h9c2 4 3 9 2 12-4 2-11 2-14 0 0-5 1-9 3-12z"/>'],
+ ['nacken','Nacken','b',0,'<path d="M54 27h12l14 10c-6 3-14 4-20 4s-14-1-20-4z"/>'],
+ ['rueckeno','Oberer Rücken','b',0,'<path d="M45 43c6-2 24-2 30 0 2 9 1 18-1 26-4 3-24 3-28 0-2-8-3-17-1-26z"/>'],
+ ['rueckenu','Unterer Rücken','b',0,'<path d="M48 73c4-1 20-1 24 0 1 8 1 16-1 24-6 2-16 2-22 0-2-8-2-16-1-24z"/>'],
+ ['gesaess','Gesäss','b',1,'<path d="M44 100c5-2 11-2 15 0v21c-6 2-12 1-15-3-2-5-2-12 0-18z"/>'],
+ ['hams','Oberschenkel hinten','b',1,'<path d="M44 124c3-2 11-2 14 0 1 13 0 28-3 40-3 2-6 2-8 0-3-12-4-27-3-40z"/>'],
+ ['wade','Wade','b',1,'<path d="M44 172c3-4 11-4 13 0 2 9 1 21-2 28-2 3-6 3-8 0-3-7-4-19-3-28z"/>'],
+ ['achilles','Achillessehne','b',1,'<rect x="48.5" y="204" width="5" height="18" rx="2.5"/>'],
+ ['ferse','Ferse / Sohle','b',1,'<ellipse cx="51" cy="230" rx="5.5" ry="6"/>']];
+const BZM=Object.fromEntries(BZ.map(b=>[b[0],b]));
+const BHEAD={f:'<ellipse cx="60" cy="15" rx="9.5" ry="11.5"/><path d="M55 26h10l2 9H53z"/><path d="M45 62c3 4 4 20 4 36-3-1-5-4-6-8-1-10-1-20 2-28z"/><path d="M75 62c-3 4-4 20-4 36 3-1 5-4 6-8 1-10 1-20-2-28z"/>',b:'<ellipse cx="60" cy="15" rx="9.5" ry="11.5"/>'};
+const BARM={f:'<path d="M59.5 38v23c-6 2-12 1-15-3-2-5-2-12 1-17 3-2 9-3 14-3z"/><ellipse cx="33" cy="68" rx="6.5" ry="12.5" transform="rotate(10 33 68)"/><ellipse cx="28" cy="94" rx="5.5" ry="12.5" transform="rotate(10 28 94)"/><ellipse cx="24.5" cy="112" rx="4.5" ry="5"/>',b:'<path d="M50 37c-9-2-17 2-19 11-1 4 0 7 2 9 3-7 9-12 17-13z"/><ellipse cx="33" cy="68" rx="6.5" ry="12.5" transform="rotate(10 33 68)"/><ellipse cx="28" cy="94" rx="5.5" ry="12.5" transform="rotate(10 28 94)"/><ellipse cx="24.5" cy="112" rx="4.5" ry="5"/>'};
+const MIR=s=>`<g transform="matrix(-1 0 0 1 120 0)">${s}</g>`;
+const painCol=v=>`hsl(${Math.round(34-34*(v-1)/9)} 95% ${Math.round(74-38*(v-1)/9)}%)`;
+const painInk=v=>v>=5?'#fff':'#3a1a00';
+const bzName=z=>{const[id,s]=String(z).split('_'),b=BZM[id];return b?b[1]+(s?(s==='l'?' links':' rechts'):''):z};
+const isEmptyVal=v=>v==null||v===''||(Array.isArray(v)?!v.length:typeof v==='object'&&!Object.keys(v).length);
+let bmSel={lap:null,fb:null};
+function bodySVG(view,vals,o){
+  const side=m=>view==='f'?(m?'l':'r'):(m?'r':'l');
+  const zone=(s,id)=>{const v=vals[id],g=!v&&o.ghost&&o.ghost[id],fill=v?painCol(v):g?painCol(g):'';
+    const st=fill?` style="fill:${fill}${g?';fill-opacity:.38':''}"`:'';
+    return o.ro?`<g class="bz${v?' on':''}"${st}>${s}</g>`:`<g class="bz${v?' on':''}${o.sel===id?' sel':''}" data-bz="${id}" role="button" tabindex="0" aria-label="${esc(bzName(id))}${v?', Stärke '+v:''}"${st}>${s}</g>`};
+  let h=`<g class="bs">${BHEAD[view]}${BARM[view]}${MIR(BARM[view])}</g>`;
+  BZ.filter(b=>b[2]===view).forEach(b=>{h+=b[3]?zone(b[4],b[0]+'_'+side(0))+MIR(zone(b[4],b[0]+'_'+side(1))):zone(b[4],b[0])});
+  return`<svg viewBox="0 0 120 252" role="group" aria-label="${view==='f'?'Körper vorne':'Körper hinten'}">${h}</svg>`;
 }
-function openFb(){if(!race)return;fbD=JSON.parse(JSON.stringify(race.fb||{}));fbRender();const d=$('#fb');if(!d.open)d.showModal();d.querySelector('.in').scrollTop=0}
-function fbStore(){if(!race)return;$$('#fbB [data-fbt]').forEach(t=>{const s=t.value.trim();if(s)fbD[t.dataset.fbt]=s;else delete fbD[t.dataset.fbt]});
+function bodyMap(vals,o){
+  vals=vals||{};o=o||{};const ks=Object.keys(vals).filter(k=>vals[k]).sort((a,b)=>vals[b]-vals[a]);
+  let h=`<div class="bmap${o.ro?' ro':''}"><figure>${bodySVG('f',vals,o)}<figcaption>Vorne<small><span>R</span><span>L</span></small></figcaption></figure><figure>${bodySVG('b',vals,o)}<figcaption>Hinten<small><span>L</span><span>R</span></small></figcaption></figure></div>`;
+  if(!o.ro&&o.sel){const v=vals[o.sel];
+    h+=`<div class="bzpick"><div class="row" style="justify-content:space-between"><b>${esc(bzName(o.sel))}</b><span class="mute small">Wie stark? 1–10</span></div><div class="ten heat">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-bzv="${n}" class="${v===n?'on':''}" style="--c:${painCol(n)};--k:${painInk(n)}">${n}</button>`).join('')}</div><div class="btns" style="margin-top:8px">${v?'<button type="button" data-bzx class="warn">Entfernen</button>':''}<button type="button" data-bzc>Schliessen</button></div></div>`}
+  else if(!o.ro)h+=`<p class="mute small" style="margin:6px 0 0;text-align:center">${ks.length?'Stelle antippen zum Ändern.':'Stelle antippen, dann Stärke 1–10 wählen.'}</p>`;
+  if(ks.length)h+=`<div class="bzlist">${ks.map(k=>`<span style="background:${painCol(vals[k])};color:${painInk(vals[k])}">${esc(bzName(k))} ${vals[k]}</span>`).join('')}</div>`;
+  if(!o.ro||ks.length)h+=`<div class="bzleg"><span>1 leicht</span><i></i><span>10 stark</span></div>`;
+  return`<div class="bmw" data-bm="${o.ctx||''}">${h}</div>`;
+}
+/* Fusssohlen */
+const FZ=[['zehen','Zehen','<circle cx="40" cy="13" r="6.5"/><circle cx="30" cy="10" r="4.3"/><circle cx="22.5" cy="13" r="3.8"/><circle cx="16.5" cy="18" r="3.4"/><circle cx="12" cy="24.5" r="3"/>'],
+ ['ballen','Ballen','<ellipse cx="29" cy="39" rx="15" ry="10"/>'],['gewoelbe','Gewölbe','<ellipse cx="27" cy="66" rx="10" ry="15"/>'],['ferse','Ferse','<ellipse cx="27" cy="97" rx="12" ry="13"/>']];
+const ftName=z=>{const[id,s]=String(z).split('_'),f=FZ.find(x=>x[0]===id);return(f?f[1]:id)+(s==='l'?' links':' rechts')};
+function footMap(arr,ctx,ro){
+  arr=arr||[];const one=s=>FZ.map(([id,,sh])=>{const z=id+'_'+s,on=arr.includes(z);return`<g class="bz${on?' on':''}"${on?` style="fill:${painCol(7)}"`:''}${ro?'':` data-ft="${z}" role="button" tabindex="0" aria-label="${esc(ftName(z))}"`}>${sh}</g>`}).join('');
+  return`<div class="bmw" data-bm="${ctx||''}"><div class="feet${ro?' ro':''}"><svg viewBox="0 0 120 112" role="group" aria-label="Fusssohlen">${one('l')}${MIR(one('r'))}</svg><div class="fcap"><span>Links</span><span>Rechts</span></div></div>${arr.length?`<div class="bzlist">${arr.map(z=>`<span style="background:${painCol(7)};color:#fff">${esc(ftName(z))}</span>`).join('')}</div>`:''}</div>`;
+}
+/* Schmerz-Daten aus den Runden */
+function painHist(){const h={};lapArr().forEach(l=>Object.entries(l.pain||{}).forEach(([z,v])=>{if(!v)return;const o=h[z]||(h[z]={first:l.n,max:0,last:0});o.max=Math.max(o.max,v);o.last=v}));return h}
+function prevPain(n){for(let i=n-1;i>=1;i--){const L=laps['L'+i];if(L&&L.pain)return{n:i,p:L.pain}}return null}
+const PSYM=['Schmerzen','Krämpfe'];
+function firstPainLap(){const f=Object.values(painHist()).map(o=>o.first),s=lapArr().find(l=>(l.sym||[]).some(x=>PSYM.includes(x)));if(s)f.push(s.n);return f.length?Math.min(...f):null}
+function painSugg(){
+  const e=Object.entries(painHist()).sort((a,b)=>b[1].max-a[1].max).slice(0,3);
+  if(e.length)return{txt:e.map(([z,o])=>`${bzName(z)} ab Runde ${o.first} (max ${o.max})`).join(', ')+' gemeldet',zones:Object.fromEntries(e.map(([z,o])=>[z,o.max])),since:Math.min(...e.map(x=>x[1].first))};
+  const s=lapArr().find(l=>(l.sym||[]).some(x=>PSYM.includes(x)));
+  return s?{txt:(s.sym||[]).filter(x=>PSYM.includes(x)).join(' + ')+' ab Runde '+s.n+' gemeldet',since:s.n}:null;
+}
+function bmLapHTML(){
+  if(!rid)return'';const n=target(),L=lapDoc(n),own=L.pain,pv=own?null:prevPain(n);
+  let h='';if(pv&&Object.keys(pv.p).length)h=`<div class="sugg" style="margin-top:6px">Blass = Stand nach Runde ${pv.n}. <button type="button" class="lnk" data-bmcopy>Unverändert übernehmen</button> oder Stelle antippen.</div>`;
+  return`<p class="mute small" style="margin:6px 0 0">Für Runde ${n}. Je höher die Zahl, desto dunkler die Farbe.</p>`+h+bodyMap(own||{},{ctx:'lap',sel:bmSel.lap,ghost:pv&&pv.p}).replace('<div class="bmw" data-bm="lap">','<div class="bmw" data-bm="lap">');
+}
+const BM={
+  lap:{base:()=>{const L=lapDoc(target());if(L.pain)return{...L.pain};const pv=prevPain(L.n);return pv?{...pv.p}:{}},set:p=>{const L=lapDoc(target());saveLap({...L,pain:p})},
+       feet:()=>lapDoc(target()).feet||[],setFeet:a=>{const L=lapDoc(target());saveLap({...L,feet:a})},redraw:()=>render()},
+  fb:{base:()=>({...(fbD.zones||{})}),set:p=>{fbD.zones=p},feet:()=>fbD.feet||[],setFeet:a=>{fbD.feet=a},redraw:()=>fbRender()}};
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-bm]');if(!w)return;const ctx=w.dataset.bm,M=BM[ctx];if(!M)return;
+  const z=e.target.closest('[data-bz]'),v=e.target.closest('[data-bzv]'),x=e.target.closest('[data-bzx]'),c=e.target.closest('[data-bzc]'),cp=e.target.closest('[data-bmcopy]'),ft=e.target.closest('[data-ft]');
+  if(!(z||v||x||c||cp||ft))return;
+  if(ctx==='lap'&&!rid){toast('Zuerst ein Rennen anlegen');return}
+  if(ctx==='fb')fbCapture();
+  if(z){bmSel[ctx]=bmSel[ctx]===z.dataset.bz?null:z.dataset.bz;M.redraw();return}
+  if(c){bmSel[ctx]=null;M.redraw();return}
+  if(v||x){const z0=bmSel[ctx];if(!z0)return;const p=M.base();if(x)delete p[z0];else p[z0]=+v.dataset.bzv;bmSel[ctx]=null;M.set(p);if(ctx==='fb')M.redraw();else toast(x?bzName(z0)+' entfernt':bzName(z0)+': '+p[z0]);return}
+  if(cp){const pv=prevPain(target());if(pv){M.set({...pv.p});toast('Übernommen')}return}
+  if(ft){const a=new Set(M.feet()),k=ft.dataset.ft;a.has(k)?a.delete(k):a.add(k);M.setFeet([...a]);if(ctx==='fb')M.redraw()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-bz],[data-ft]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+/* Zusatzfelder: erscheinen nur bei Bedarf */
+const seenF=new Set();const fresh=id=>seenF.has(id)?'':(seenF.add(id),' new');
+const fupBox=(id,ic,t,body)=>`<div class="fup${fresh(id)}"><div class="fuph"><span aria-hidden="true">${ic}</span>${esc(t)}</div>${body}</div>`;
+const hmDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' Std '+(m%60)+' Min':m+' Min'};
+const endT=()=>race&&race.end||Date.now();
+const itemsIn=(h,t)=>{t=t||endT();return allItems().filter(i=>i._t<=t&&i._t>t-h*H)};
+const sumK=(a,k)=>a.reduce((s,i)=>s+(+i[k]||0)*(i.q||1),0);
+const lapOfT=t=>race?Math.max(1,Math.floor((t-race.start)/H)+1):0;
+const tileRow=a=>`<div class="sums" style="margin-top:8px">${a.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+
+/* ===== Abschluss-Fragebogen: alles freiwillig ===== */
+const FB_WHY=['Schmerzen','Verletzung','Krämpfe / Muskeln','Magen / Übelkeit','Müde / Schlaf','Kopf / Motivation','Zeit nicht mehr geschafft','Auf der Strecke aufgegeben','Füsse / Blasen','Hitze / Kälte','Geplantes Ende (Test)','Letzter Läufer – gewonnen'];
+const has=(d,...a)=>(d.why||[]).some(x=>a.includes(x));
+const recentProds=()=>{const s=new Set(),o=[];lapArr().filter(l=>(l.items||[]).length).slice(-2).forEach(l=>(l.items||[]).forEach(i=>{if(!s.has(i.name)){s.add(i.name);o.push(i.name)}}));return o};
+function saltInfo(){const it=allItems().filter(i=>+i.na>=100&&i._t<=endT()).sort((a,b)=>b._t-a._t)[0],w=itemsIn(3);
+  return`<p class="mute small" style="margin:10px 0 0">${it?`Letztes Salz: <b>${esc(it.name)}</b> um ${hm(it._t)} (Runde ${lapOfT(it._t)})`:'Nichts Salziges eingetragen'} · Natrium letzte 3 Std: <b>${Math.round(sumK(w,'na')/3)} mg pro Std</b></p>`}
+function gutInfo(){const w=itemsIn(2),c=sumK(w,'carbs')/2,wa=sumK(w,'water')/2,n=sumK(w,'na')/2;
+  let h='<p class="mute small" style="margin:10px 0 0">Die letzten 2 Stunden, pro Stunde:</p>'+tileRow([[Math.round(c),'g Kohlenhydrate'],[Math.round(wa),'ml Wasser'],[Math.round(n),'mg Natrium']]);
+  if(wa>900)h+='<div class="hint">Viel Flüssigkeit in kurzer Zeit – war es zu viel?</div>';if(c>90)h+='<div class="hint">Sehr viele Kohlenhydrate pro Stunde – war es zu viel?</div>';return h}
+function sleepInfo(){const t=endT(),it=allItems().filter(i=>+i.caf>0&&i._t<=t).sort((a,b)=>b._t-a._t)[0];
+  return`<p class="mute small" style="margin:10px 0 0">Ende um <b>${hm(t)}</b> · ${it?`Letztes Koffein: <b>${esc(it.name)}</b> um ${hm(it._t)} (Runde ${lapOfT(it._t)}), ${hmDur(t-it._t)} vorher`:'Kein Koffein eingetragen'}</p>`}
+function heatInfo(){const w=itemsIn(3);return'<p class="mute small" style="margin:10px 0 0">Die letzten 3 Stunden, pro Stunde:</p>'+tileRow([[Math.round(sumK(w,'water')/3),'ml Wasser'],[Math.round(sumK(w,'na')/3),'mg Natrium']])}
+function moodInfo(){const a=lapArr().filter(l=>l.sc&&(l.sc.mood||l.sc.bock)).slice(-5);if(a.length<2)return'';const W=300,Hh=80,X=i=>14+i*(W-28)/(a.length-1),Y=v=>8+(10-v)/9*(Hh-16);
+  const ln=(k,c)=>{const p=a.map((l,i)=>l.sc[k]?X(i)+','+Y(l.sc[k]):null).filter(Boolean);return p.length>1?`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${p.join(' ')}"/>`:''};
+  return`<p class="mute small" style="margin:10px 0 4px"><b style="color:${QC[1]}">Bock</b> und <b style="color:${QC[0]}">Stimmung</b>, Runde ${a[0].n}–${a[a.length-1].n}</p><svg viewBox="0 0 ${W} ${Hh}" style="max-width:360px" role="img" aria-label="Verlauf Bock und Stimmung">${ln('mood',QC[0])}${ln('bock',QC[1])}</svg>`}
+function lastLapsInfo(){const a=lapArr().filter(l=>l.fin).slice(-4);if(!a.length)return'';const W=330,rh=24,Hh=a.length*rh+18,mx=70*60e3,X=ms=>40+Math.min(ms,mx)/mx*240;
+  let g=a.map((l,i)=>{const d=lt(l);return`<text x="0" y="${i*rh+16}" font-size="13" fill="currentColor">R ${l.n}</text><rect x="40" y="${i*rh+4}" width="${(X(d)-40).toFixed(1)}" height="16" rx="4" style="fill:${d>55*60e3?'#ff5a1f':'var(--pri)'}"/><text x="${X(d)+4}" y="${i*rh+16}" font-size="12" fill="currentColor">${mins(d)}</text>`}).join('');
+  g+=`<line x1="${X(H)}" x2="${X(H)}" y1="0" y2="${Hh-14}" stroke="currentColor" stroke-dasharray="4 3"/><text x="${X(H)}" y="${Hh-2}" text-anchor="middle" font-size="11" fill="currentColor">60 min</text>`;
+  return`<svg viewBox="0 0 ${W} ${Hh}" style="max-width:400px;margin-top:10px" role="img" aria-label="Letzte Rundenzeiten">${g}</svg>`}
+function winHTML(){const a=lapArr(),t=tot(a.flatMap(l=>l.items||[])),cnt={};a.forEach(l=>(l.items||[]).forEach(i=>cnt[i.name]=(cnt[i.name]||0)+(i.q||1)));const fav=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0];
+  const conf=Array.from({length:30},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#ff5a1f','#ffd23f','#5cc497','#fff','#2f7de1'][i%5]};animation-delay:${((i%7)*.3).toFixed(1)}s;animation-duration:${(2.2+(i%5)*.35).toFixed(2)}s"></i>`).join('');
+  return`<div class="win"><div class="conf" aria-hidden="true">${conf}</div><div class="wt">🏆 Letzter Läufer!</div><p>Ganz allein die letzte Runde. Du hast es geschafft.</p><div class="wsum"><div><b>${race.loops||0}</b><span>Runden</span></div><div><b>${((race.loops||0)*loopKm()).toFixed(1)}</b><span>km</span></div><div><b>${hmDur(endT()-race.start)}</b><span>unterwegs</span></div><div><b>${Math.round(t.kcal)}</b><span>kcal gegessen</span></div>${fav?`<div class="w2"><b>${esc(fav[0])}</b><span>Lieblingsprodukt (${fav[1]}×)</span></div>`:''}</div></div>`}
+const quitKmDef=()=>{const n=(race.endLap||0)+1;if(live&&live.lap===n&&+live.km)return Math.round(live.km*2)/2;const tr=trks['L'+n];return tr&&+tr.km?Math.round(tr.km*2)/2:Math.round(loopKm())/2};
+const FB_TOP={k:'why',ty:'chips',multi:1,t:'Was war der Hauptgrund fürs Aufhören?',o:FB_WHY};
+const FUPS=[
+ {on:['Schmerzen','Verletzung','Krämpfe / Muskeln'],ic:'🦵',t:'Schmerzen & Verletzung',items:[
+   {k:'sugg',ty:'sugg'},
+   {k:'zones',ty:'map',s:'Wo tat es weh',t:'Wo? Stelle antippen, dann Stärke 1–10'},
+   {k:'onset',ty:'chips',t:'Wie kam es?',o:['plötzlich','schleichend','schon vor dem Start']},
+   {k:'since',ty:'step',t:'Seit Runde',def:()=>firstPainLap()||Math.max(1,race.endLap||1),min:1,max:()=>Math.max(1,(race.endLap||cur())+1)},
+   {k:'ptype',ty:'chips',multi:1,t:'Wie fühlt es sich an?',o:['stechend','dumpf','brennend','ziehend'],when:d=>has(d,'Schmerzen')},
+   {k:'face',ty:'chips',big:1,t:'Wie schlimm?',o:['🙂 erträglich','😣 stark','😵 ging nicht mehr'],when:d=>has(d,'Schmerzen')},
+   {k:'how',ty:'chips',t:'Wie ist es passiert?',o:['Sturz','umgeknickt','Überlastung','anderes'],when:d=>has(d,'Verletzung')},
+   {ty:'info',when:d=>has(d,'Verletzung')||/ging nicht mehr/.test(d.face||''),html:()=>'<div class="hint grey">Bei anhaltenden Beschwerden ärztlich abklären lassen.</div>'},
+   {ty:'info',when:d=>has(d,'Krämpfe / Muskeln'),html:saltInfo}]},
+ {on:['Füsse / Blasen'],ic:'🦶',t:'Füsse',items:[
+   {k:'feet',ty:'feet',s:'Füsse',t:'Wo? Antippen'},
+   {k:'blis',ty:'chips',multi:1,t:'Was genau?',o:['Blase','offen','blutig','Scheuerstelle','Zehennagel','Rist / Fussrücken']}]},
+ {on:['Magen / Übelkeit'],ic:'🤢',t:'Magen',items:[
+   {k:'sus',ty:'prod',multi:1,t:'Was hast du im Verdacht? (letzte 2 Runden)',o:recentProds},
+   {k:'vomit',ty:'chips',t:'Erbrochen?',o:['ja','nein']},
+   {ty:'info',html:gutInfo}]},
+ {on:['Müde / Schlaf'],ic:'😴',t:'Müdigkeit',items:[
+   {ty:'info',html:sleepInfo},
+   {k:'nap',ty:'chips',t:'Kurz geschlafen?',o:['nein','unter 5 Min','länger']},
+   {k:'cafLate',ty:'chips',t:'Koffein',o:['hätte früher gebraucht','passte','zu viel']}]},
+ {on:['Kopf / Motivation'],ic:'🧠',t:'Kopf',items:[
+   {ty:'info',html:moodInfo},
+   {k:'boost',ty:'chips',multi:1,t:'Was hätte dich weitergebracht?',o:['Crew','Musik','Gesellschaft','Essen','Pause','nichts']}]},
+ {on:['Zeit nicht mehr geschafft'],ic:'⏱️',t:'Zeit',items:[
+   {ty:'info',html:lastLapsInfo},
+   {k:'slow',ty:'chips',t:'Woran lag es?',o:['zu langsam unterwegs','zu lange im Zelt','beides']}]},
+ {on:['Auf der Strecke aufgegeben'],ic:'🛑',t:'Auf der Strecke',items:[
+   {k:'quitKm',ty:'step',t:'Ungefähr bei km',def:quitKmDef,step:.5,min:0,max:()=>Math.ceil(loopKm())},
+   {k:'quitWhy',ty:'chips',multi:1,t:'Was ist passiert?',o:['Beine wollten nicht mehr','Kreislauf / schwindlig','Schmerzen','Kopf','zu spät, aufgehört']},
+   {k:'back',ty:'chips',t:'Wie zurück?',o:['selbst gegangen','abgeholt','mitgenommen']}]},
+ {on:['Hitze / Kälte'],ic:'🌡️',t:'Wetter',items:[
+   {k:'temp',ty:'chips',t:'Eher',o:['zu heiss','zu kalt']},
+   {k:'cloth',ty:'chips',t:'Kleidung gewechselt?',o:['ja','nein']},
+   {ty:'info',html:heatInfo}]},
+ {on:['Geplantes Ende (Test)'],ic:'🧪',t:'Testlauf',items:[
+   {k:'canMore',ty:'chips',t:'Hättest du weiterlaufen können?',o:['ja','vielleicht','nein']},
+   {k:'testNext',ty:'text',t:'Was testen wir nächstes Mal?',ph:'z.B. andere Schuhe, mehr Salz ab Runde 3'}]},
+ {on:['Letzter Läufer – gewonnen'],ic:'🏆',t:'Gewonnen',items:[{ty:'info',html:winHTML}]}];
+const FB_REST=[
+ {k:'first',ty:'chips',t:'Was kam zuerst?',o:d=>d.why||[],when:d=>(d.why||[]).length>=2},
+ {k:'helped',ty:'chips',multi:1,t:'Was hätte geholfen?',o:['Tape','anderer Schuh','mehr Salz','mehr Essen','Schlaf','längere Pause','Crew','nichts'],when:d=>(d.why||[]).some(x=>x!=='Geplantes Ende (Test)'&&x!=='Letzter Läufer – gewonnen')},
+ {k:'whyTxt',ty:'text',t:'In eigenen Worten',ph:'z.B. Knie links ab Runde 14, ging nicht mehr unter 60 Minuten'},
+ {k:'body',ty:'ten',t:'Körper jetzt (1 = am Ende, 10 = frisch)'},
+ {k:'head',ty:'ten',t:'Kopf jetzt (1 = leer, 10 = super)'},
+ {k:'more',ty:'chips',t:'Wäre noch mehr drin gewesen?',o:['Ja','Vielleicht','Nein'],when:d=>!has(d,'Geplantes Ende (Test)','Letzter Läufer – gewonnen')},
+ {k:'food',ty:'text',t:'Essen & Trinken: was ging gut, was nicht?',ph:'z.B. Bouillon top, Gels ab Runde 10 nicht mehr'},
+ {k:'good',ty:'text',t:'Was lief gut?'},
+ {k:'next',ty:'text',t:'Was machst du nächstes Mal anders?'},
+ {k:'crew',ty:'text',t:'Was soll die Crew anders machen?'}];
+const FBK=Object.fromEntries([FB_TOP,...FUPS.flatMap(g=>g.items),...FB_REST].filter(i=>i.k).map(i=>[i.k,i]));
+const vis=(i,d)=>!i.when||i.when(d);
+function fbVis(d){const o=[FB_TOP];FUPS.forEach(g=>{if(has(d,...g.on))g.items.forEach(i=>{if(vis(i,d))o.push(i)})});FB_REST.forEach(i=>{if(vis(i,d))o.push(i)});return o}
+let fbD={};
+const fbEmpty=o=>!o||!Object.keys(o).some(k=>k!=='t'&&k!=='sugg'&&!isEmptyVal(o[k]));
+const fbLab=i=>(i.s||i.t||'').replace(/ \(.*\)$/,'').replace(/[?.]$/,'');
+function fbItemHTML(i,d){
+  const v=d[i.k],T=i.t?`<b>${esc(i.t)}</b>`:'';
+  switch(i.ty){
+    case'text':return`<div class="fbq">${T}<textarea rows="2" data-fbt="${i.k}" placeholder="${esc(i.ph||'')}">${esc(v||'')}</textarea></div>`;
+    case'ten':return`<div class="fbq">${T}<div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-fbk="${i.k}" data-fbv="${n}" class="${v===n?'on':''}">${n}</button>`).join('')}</div></div>`;
+    case'step':{const def=i.def(d);if(v==null&&def!=null)d[i.k]=def;const val=d[i.k];
+      return`<div class="fbq">${T}<div class="stepper"><button type="button" data-fbs="${i.k}" data-d="-1" aria-label="weniger">−</button><b>${val??'–'}</b><button type="button" data-fbs="${i.k}" data-d="1" aria-label="mehr">+</button>${v==null&&def!=null?'<span class="mute small">Vorschlag aus deinen Daten</span>':''}</div></div>`}
+    case'map':return`<div class="fbq">${T}${bodyMap(d.zones||{},{ctx:'fb',sel:bmSel.fb})}</div>`;
+    case'feet':return`<div class="fbq">${T}${footMap(d.feet||[],'fb')}</div>`;
+    case'info':return i.html(d)||'';
+    case'sugg':{if(v==='no')return'';const s=painSugg();if(!s)return'';
+      if(v==='yes')return`<div class="sugg">✓ Aus deinen Runden übernommen: ${esc(s.txt)}</div>`;
+      return`<div class="sugg">💡 ${esc(s.txt)}. War es das?<div class="btns" style="margin-top:8px"><button type="button" class="pri" data-fbsg="yes">Ja, übernehmen</button><button type="button" data-fbsg="no">Etwas anderes</button></div></div>`}
+    default:{const o=typeof i.o==='function'?i.o(d):i.o;
+      if(!o.length)return i.ty==='prod'?`<div class="fbq">${T}<div class="mute small">In den letzten Runden nichts eingetragen.</div></div>`:'';
+      const on=x=>i.multi?(v||[]).includes(x):v===x;
+      return`<div class="fbq">${T}<div class="syms${i.big?' big':''}">${o.map(x=>`<button type="button" data-fbk="${i.k}" data-fbv="${esc(x)}" class="${on(x)?'on':''}">${i.ty==='prod'?ico(foods.find(f=>f.name===x)||{name:x},'sm')+' ':''}${esc(x)}</button>`).join('')}</div></div>`}
+  }
+}
+function fbRender(){
+  const d=fbD;let h=fbItemHTML(FB_TOP,d);
+  FUPS.forEach(g=>{if(!has(d,...g.on))return;h+=fupBox('fb:'+g.t,g.ic,g.t,g.items.filter(i=>vis(i,d)).map(i=>fbItemHTML(i,d)).join(''))});
+  h+=FB_REST.filter(i=>vis(i,d)).map(i=>fbItemHTML(i,d)).join('');
+  $('#fbB').innerHTML=h;
+}
+function fbCapture(){$$('#fbB [data-fbt]').forEach(t=>{const s=t.value;if(s.trim())fbD[t.dataset.fbt]=s;else delete fbD[t.dataset.fbt]})}
+function openFb(){if(!race)return;fbD=JSON.parse(JSON.stringify(race.fb||{}));delete fbD.t;bmSel.fb=null;[...seenF].forEach(k=>{if(k.startsWith('fb:'))seenF.delete(k)});fbRender();const d=$('#fb');if(!d.open)d.showModal();d.scrollTop=0}
+function fbStore(){if(!race)return;fbCapture();const keep=new Set(fbVis(fbD).map(i=>i.k).filter(Boolean));Object.keys(fbD).forEach(k=>{if(!keep.has(k))delete fbD[k]});
   if(fbEmpty(fbD)&&!race.fb)return;race={...race,fb:{...fbD,t:Date.now()}};put('races/'+race.id,race)}
-$('#fbB').addEventListener('click',e=>{const b=e.target.closest('[data-fbk]');if(!b)return;const q=FBQ.find(x=>x.k===b.dataset.fbk),v=q.ty==='ten'?+b.dataset.fbv:b.dataset.fbv;
-  $$('#fbB [data-fbt]').forEach(t=>{fbD[t.dataset.fbt]=t.value});
-  if(q.multi){const s=new Set(fbD[q.k]||[]);s.has(v)?s.delete(v):s.add(v);fbD[q.k]=[...s]}else fbD[q.k]=fbD[q.k]===v?undefined:v;
-  if(fbD[q.k]===undefined)delete fbD[q.k];fbRender()});
+$('#fbB').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fbk],[data-fbs],[data-fbsg]');if(!b)return;fbCapture();const d=fbD,ds=b.dataset;
+  if(ds.fbsg){if(ds.fbsg==='yes'){const s=painSugg();if(s){if(s.zones)d.zones={...(d.zones||{}),...s.zones};if(s.since)d.since=s.since}}d.sugg=ds.fbsg}
+  else if(ds.fbs){const i=FBK[ds.fbs],st=i.step||1,cv=d[i.k]??i.def(d)??(i.min||0),mx=i.max?i.max():1e9;d[i.k]=Math.round(Math.min(mx,Math.max(i.min??0,cv+st*(+ds.d)))*10)/10}
+  else{const i=FBK[ds.fbk];if(!i)return;const v=i.ty==='ten'?+ds.fbv:ds.fbv;
+    if(i.multi){const s=new Set(d[i.k]||[]);s.has(v)?s.delete(v):s.add(v);d[i.k]=[...s]}else d[i.k]=d[i.k]===v?undefined:v;
+    if(isEmptyVal(d[i.k]))delete d[i.k]}
+  fbRender()});
 $('#fbSave').addEventListener('click',()=>{fbStore();$('#fb').close();toast('Gespeichert – danke!');location.hash='auswertung';render()});
 $('#fbSkip').addEventListener('click',()=>{fbStore();$('#fb').close();toast('Du kannst es später unter Auswertung ausfüllen');render()});
 $('#fb').addEventListener('cancel',()=>fbStore());
+function fbValTxt(i,v){if(i.ty==='map')return Object.entries(v).sort((a,b)=>b[1]-a[1]).map(([z,n])=>bzName(z)+' '+n).join(', ');if(i.ty==='feet')return v.map(ftName).join(', ');return Array.isArray(v)?v.join(', '):String(v)}
+function nextList(f){const o=[];if(!f)return o;
+  (f.helped||[]).filter(x=>x!=='nichts').forEach(x=>o.push('Hätte geholfen: '+x));
+  (f.sus||[]).forEach(x=>o.push('Im Training nochmals testen: '+x));
+  if(f.cafLate==='hätte früher gebraucht')o.push('Koffein früher einplanen');if(f.cafLate==='zu viel')o.push('Weniger Koffein einplanen');
+  (f.boost||[]).filter(x=>x!=='nichts').forEach(x=>o.push('Für den Kopf einplanen: '+x));
+  if(f.slow==='zu lange im Zelt'||f.slow==='beides')o.push('Zeit im Zelt verkürzen (Stopp-Plan)');
+  if(f.zones&&Object.keys(f.zones).length)o.push('Gezielt kräftigen / vorbeugen: '+Object.keys(f.zones).map(bzName).join(', '));
+  if(f.feet&&f.feet.length)o.push('Vorbeugend tapen: '+f.feet.map(ftName).join(', '));
+  if(f.temp==='zu kalt')o.push('Warme Schicht früher bereitlegen');if(f.temp==='zu heiss')o.push('Kühlung und mehr Salz bei Wärme');
+  if(f.testNext)o.push('Testen: '+f.testNext);if(f.next)o.push(f.next);if(f.crew)o.push('Crew: '+f.crew);return o}
 function fbSumHTML(f){if(fbEmpty(f))return'<p class="mute">Noch nicht ausgefüllt. Alles freiwillig.</p>';
-  return FBQ.map(q=>{const v=f[q.k];if(v==null||v===''||(Array.isArray(v)&&!v.length))return'';return`<p><span class="mute">${esc(q.t.replace(/ \(.*\)$/,''))}:</span> <b>${esc(Array.isArray(v)?v.join(', '):String(v))}</b></p>`}).join('')}
-function fbText(f){return FBQ.map(q=>{const v=f&&f[q.k];return v==null||(Array.isArray(v)&&!v.length)?'':q.t.replace(/ \(.*\)$/,'')+': '+(Array.isArray(v)?v.join(', '):v)}).filter(Boolean).join(' | ')}
+  let h=fbVis(f).filter(i=>i.k&&i.ty!=='sugg'&&!isEmptyVal(f[i.k])).map(i=>`<p><span class="mute">${esc(fbLab(i))}:</span> <b>${esc(fbValTxt(i,f[i.k]))}</b></p>`).join('');
+  if(f.zones&&Object.keys(f.zones).length)h+=`<div class="mini">${bodyMap(f.zones,{ro:1})}</div>`;
+  const nx=nextList(f);if(nx.length)h+=`<h4>Fürs nächste Mal</h4><ul class="nxl">${nx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  return h}
+function fbText(f){if(fbEmpty(f))return'';return fbVis(f).filter(i=>i.k&&i.ty!=='sugg'&&!isEmptyVal(f[i.k])).map(i=>fbLab(i)+': '+fbValTxt(i,f[i.k])).join(' | ')}
+
+/* ===== Im Rennen: Zusatzfelder ===== */
+const lhChips=(k,opts,cv,multi,lw)=>`<div class="syms" style="margin-top:8px">${opts.map(x=>{const on=multi?(cv||[]).includes(x):cv===x;return`<button type="button" data-lh="${k}" data-lv="${esc(x)}"${multi?' data-lm="1"':''}${lw!=null?` data-lw="${esc(lw)}"`:''} class="${on?'on':''}">${esc(x)}</button>`}).join('')}</div>`;
+function firstAfterMidnight(n){if(!race||n<2)return false;const a=new Date(ls(n)),b=new Date(ls(n-1));return a.getDate()!==b.getDate()&&a.getHours()<6}
+function lapFupsHTML(n,L){
+  const sc=L.sc||{},h=L.hlp||{},sy=L.sym||[];let o='';
+  if(sc.gut&&sc.gut<=4)o+=fupBox('gut'+n,'🤢','Magen tief – was hilft?',lhChips('gut',['Bouillon','Cola','Ingwer','langsamer','nichts rein'],h.gut,1,'Magen: ')+'<p class="mute small" style="margin:6px 0 0">Antippen schickt es als Wunsch an die Crew.</p>');
+  if(sc.bock&&sc.bock<=3)o+=fupBox('bock'+n,'😶','Bock tief – was würde helfen?',lhChips('bock',['Musik','Gesellschaft','Ruhe','Essen'],h.bock,1,'Bock tief: '));
+  if(firstAfterMidnight(n))o+=fupBox('night'+n,'🌙','Erste Runde nach Mitternacht – müde?',lhChips('night',['1 · wach','2 · geht','3 · sehr müde'],h.night)+lhChips('nact',['Kaffee','2 Min Augen zu'],h.nact,1,''));
+  const ds=lapArr().filter(x=>x.fin&&x.n!==n).map(lt);
+  if(L.fin&&ds.length>=2&&lt(L)>med(ds)*1.15)o+=fupBox('slow'+n,'🐢',`Runde ${n} war langsamer (${mins(lt(L))} statt ${mins(med(ds))}) – warum?`,lhChips('slow',['gegangen','WC','Schuh','bewusst langsam','egal'],h.slow));
+  if(sy.includes('Blasen'))o+=fupBox('blase'+n,'🩹','Blase – wo?',footMap(L.feet||[],'lap')+lhChips('tape',['Tape + Vaseline bereitlegen'],h.tape,0,''));
+  return o;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-lh]');if(!t)return;if(!rid){toast('Zuerst ein Rennen anlegen');return}
+  const L=lapDoc(target()),h={...(L.hlp||{})},k=t.dataset.lh,v=t.dataset.lv;let added;
+  if(t.dataset.lm){const s=new Set(h[k]||[]);added=!s.has(v);added?s.add(v):s.delete(v);h[k]=[...s];if(!h[k].length)delete h[k]}
+  else{added=h[k]!==v;if(added)h[k]=v;else delete h[k]}
+  saveLap({...L,hlp:h});
+  if(added&&t.dataset.lw!=null&&running()&&target()===cur())send(t.dataset.lw+v,'wish');
+});
+/* Trinken vergessen */
+const cupNeed=()=>{if(!running())return false;const c=cur();if(c<3)return false;const w=n=>(lapDoc(n).items||[]).some(i=>+i.water>0);return!w(c)&&!w(c-1)&&!w(c-2)};
+const cupFood=()=>foods.find(f=>+f.water>0&&/wasser|water/i.test(f.name))||foods.find(f=>+f.water>0&&!(+f.kcal))||{id:'_cup',name:'Becher Wasser',water:200};
+document.addEventListener('click',e=>{if(e.target.closest('[data-cup]'))addFood(cupFood())});
+/* Sonnenuntergang (für die Nacht-Karte) */
+function sunset(ms,lat,lng){const d=new Date(ms),y=d.getFullYear(),day=Math.floor((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,0))/864e5),r=Math.PI/180,g=2*Math.PI/365*(day-1);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const x=Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(dc))-Math.tan(lat*r)*Math.tan(dc);if(x<-1||x>1)return null;
+  const ha=Math.acos(x)/r;return Date.UTC(y,d.getMonth(),d.getDate())+(720-4*(lng-ha)-eq)*60e3}
+const myLoc=()=>{if(live&&live.lat)return[live.lat,live.lng];const t=Object.values(trks).find(t=>t.pts&&t.pts.length);return t?t.pts[0]:[47.0,8.3]};
+/* Vorschläge für die Crew (Nacht, Trends, wiederholte Wünsche) */
+const DIS=(()=>{try{return new Set(JSON.parse(localStorage.getItem('byu-dis')||'[]'))}catch(x){return new Set()}})();
+const dis=k=>{DIS.add(k);try{localStorage.setItem('byu-dis',JSON.stringify([...DIS].slice(-300)))}catch(x){}};
+const TREND={mood:['Ein paar aufmunternde Worte oder Musik bereithalten?','Aufmunterung bereit'],bock:['Musik oder Begleitung für die nächste Runde?','Musik / Begleitung organisiert'],body:['Massage oder etwas längere Pause einplanen?','Massage eingeplant'],gut:['Bouillon oder Cola bereitlegen?','Bouillon / Cola bereit']};
+function suggCards(s){
+  if(!running())return'';let o='';
+  const nx=race.start+s*H,lc=myLoc(),ss=sunset(nx,lc[0],lc[1]);
+  if(ss&&nx+H>ss-10*60e3&&nx<ss+30*60e3){const dn=(prep['S'+s]||{}).done||{};
+    o+=fupBox('nacht'+s,'🔦','Die nächste Runde wird dunkel',`<p class="mute small" style="margin:4px 0 8px">Sonnenuntergang ca. ${hm(ss)} Uhr</p>`+['Stirnlampe','Jacke','Ersatzakku'].map(x=>{const id='night_'+x;return`<button class="pi${dn[id]?' ok':''}" data-prep="${id}">${dn[id]?'✓':'○'} ${x}</button>`}).join(''))}
+  const done=lapArr().filter(l=>l.fin),tr=[],l2=done.slice(-2);
+  if(l2.length===2&&l2.every(l=>tot(l.items).kcal<100))tr.push(['kcal'+l2[1].n,'Seit 2 Runden kaum Kalorien','Kartoffel oder Gel bereitlegen?','Kartoffel / Gel bereit']);
+  const ck=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length).slice(-3);
+  if(ck.length===3)Q.forEach(([k,lab])=>{const v=ck.map(l=>l.sc[k]);if(v.every(x=>x)&&v[0]>v[1]&&v[1]>v[2]&&v[0]-v[2]>=3)tr.push([k+ck[2].n,`${lab} sinkt seit 2 Runden (${v.join(' → ')})`,TREND[k][0],TREND[k][1]])});
+  tr.forEach(([id,t,q,ok])=>{const key=rid+':'+id;if(DIS.has(key))return;o+=`<div class="sugg"><b>💡 ${esc(t)}</b><br>${esc(q)}<div class="btns" style="margin-top:8px"><button class="pri" data-tr="${esc(key)}" data-trok="${esc(ok)}">✓ Mach ich</button><button data-tr="${esc(key)}" aria-label="Ausblenden">✕</button></div></div>`});
+  const cnt={};msgs.filter(m=>m.kind==='wish').forEach(m=>cnt[m.text]=(cnt[m.text]||0)+1);
+  Object.entries(cnt).filter(([t,c])=>c>=3&&!plan.some(p=>String(p.text).toLowerCase()===t.toLowerCase())).forEach(([t,c])=>{const key=rid+':plan:'+t;if(DIS.has(key))return;
+    o+=`<div class="sugg"><b>🔁 «${esc(t)}» wurde ${c}× gewünscht.</b><br>Fest in den Stopp-Plan aufnehmen (ab nächster Runde, jede Runde)?<div class="btns" style="margin-top:8px"><button class="pri" data-tr="${esc(key)}" data-trplan="${esc(t)}">Aufnehmen</button><button data-tr="${esc(key)}">Nein</button></div></div>`});
+  return o;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tr]');if(!t)return;const d=t.dataset;
+  if(d.trplan){const r={id:uid('p'),text:d.trplan,from:Math.max(1,cur()+1),every:1,to:0};put('plan/'+r.id,r);toast('Im Stopp-Plan: '+d.trplan)}
+  else if(d.trok&&rid){const m={id:uid('m'),t:Date.now(),text:d.trok,kind:'crew',lap:Math.max(1,cur()),done:true};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);toast('Notiert: '+d.trok)}
+  dis(d.tr);render();
+});
+/* Halbe Runde: optional kurz sagen, wie es läuft */
+function halfQHTML(){const hq=msgs.filter(m=>m.kind==='half'&&m.lap===cur()&&mine.has(m.id)).sort((a,b)=>b.t-a.t)[0];
+  return hq&&!hq.st&&running()?fupBox('half'+hq.id,'🏃','Wie läuft’s? (optional)',`<div class="syms" style="margin-top:8px">${['👍 alles gut','🐢 langsam','🙋 brauche was'].map(x=>`<button type="button" data-hq="${esc(hq.id)}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`):''}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hq]');if(!t)return;const i=msgs.findIndex(m=>m.id===t.dataset.hq);if(i<0)return;const v=t.dataset.v,lab=v.replace(/^\S+ /,'');
+  const m={...msgs[i],st:lab,text:'Halbe Runde · '+lab};msgs[i]=m;put(`races/${rid}/msgs/${m.id}`,m);
+  if(lab!=='alles gut')send('Halbzeit: '+lab,'wish');else{render();toast('Gesendet: alles gut')}
+  if(lab==='brauche was')setTimeout(()=>$('#wgrid').scrollIntoView({behavior:'smooth',block:'center'}),100);
+});
 $('#prevL').addEventListener('click',()=>{sel=Math.max(1,target()-1);render()});
 $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(),1)?null:t;render()});
 let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
 function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}if(!running()){toast('Rennen läuft gerade nicht');return}const c=cur();
-  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text)}
+  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);render();toast('Gesendet: '+text);return m}
 $('#liveF').addEventListener('submit',e=>{e.preventDefault();const v=$('#liveIn').value.trim();if(!race){toast('Kein Rennen aktiv');return}if(!okUrl(v)){toast('Bitte den Link mit https:// einfügen');return}
   race={...race,live:v};put('races/'+race.id,race);$('#liveIn').value='';formRace=null;toast('Live-Link gespeichert – die Crew sieht ihn jetzt');render()});
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
@@ -1320,8 +1653,8 @@ const fileBase=()=>((race?race.name:'backyard').replace(/[^\wäöüÄÖÜ-]+/g,'
 function download(name,text,type){const b=new Blob(['﻿'+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const cq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function lapsCSV(){
-  const head=['runde','start','ankunft','rundenzeit_min','pause_min','gps_km','gegangen_prozent',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','essen','wuensche','crew_notizen','notiz'];
-  const rows=lapArr().map(l=>{const t=tot(l.items),tr=trks['L'+l.n],wk=tr?walked(tr):null;return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',tr?tr.km:'',wk!=null?Math.round(wk*100):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
+  const head=['runde','start','ankunft','rundenzeit_min','pause_min','gps_km','gegangen_prozent',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','schmerz','fuesse','extras','essen','wuensche','crew_notizen','notiz'];
+  const rows=lapArr().map(l=>{const t=tot(l.items),tr=trks['L'+l.n],wk=tr?walked(tr):null;return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',tr?tr.km:'',wk!=null?Math.round(wk*100):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),Object.entries(l.pain||{}).map(([z,v])=>bzName(z)+' '+v).join('; '),(l.feet||[]).map(ftName).join('; '),Object.entries(l.hlp||{}).map(([k,v])=>k+': '+(Array.isArray(v)?v.join('/'):v)).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
   return[head.join(','),...rows].join('\n');
 }
 function logCSV(){

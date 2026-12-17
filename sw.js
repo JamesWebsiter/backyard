@@ -1,6 +1,6 @@
 // Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
 // fällt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurück.
-const C = 'backyard-v7';
+const C = 'backyard-v8';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
