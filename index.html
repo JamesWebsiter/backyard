@@ -18,6 +18,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1110);--pan:light-dark(#fff,#171c1a);--pan2:light-dark(#eef0f3,#202723);--ink:light-dark(#121614,#eef2ef);--mute:light-dark(#69716d,#97a29c);--line:light-dark(#e3e6ea,#29312d);--acc:#ff5a1f;--pri:light-dark(#17573f,#5cc497);--soft:light-dark(#fff0e9,#3a2117);--ok:light-dark(#e4f3ea,#17322a);--grad:linear-gradient(140deg,#21805b,#0f3a2a);--sh:0 1px 2px rgb(0 0 0/.04),0 6px 18px rgb(0 0 0/.05)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f3f4f6;--pan:#fff;--pan2:#eef0f3;--ink:#121614;--mute:#69716d;--line:#e3e6ea;--pri:#17573f;--soft:#fff0e9;--ok:#e4f3ea}@media (prefers-color-scheme:dark){:root{--bg:#0d1110;--pan:#171c1a;--pan2:#202723;--ink:#eef2ef;--mute:#97a29c;--line:#29312d;--pri:#5cc497;--soft:#3a2117;--ok:#17322a}}.bs,.bz,.ro .bz:hover{fill:#dde2e7}.bs{fill:#eceff2}.bz:hover{fill:#c9d0d8}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
@@ -1888,7 +1889,7 @@ document.addEventListener('click',e=>{
 
 /* Push aufs gesperrte Handy: echtes Web Push über einen kleinen Cloudflare-Worker (Ordner push-worker/).
    Nach dem Deploy nur PUSH_URL anpassen. Der Worker bekommt nie den Team-Code, nur einen Hash davon. */
-const PUSH_URL=(location.hostname==='127.0.0.1'&&localStorage.getItem('byu-pushurl'))||'https://backyard-push.DEIN-KONTO.workers.dev';
+const PUSH_URL=(location.hostname==='127.0.0.1'&&localStorage.getItem('byu-pushurl'))||'https://backyard-push.backyard-push.workers.dev';
 const VAPID_PUB=(location.hostname==='127.0.0.1'&&localStorage.getItem('byu-pushkey'))||'BChepCSmgpfpsEhArOO2HSIwszVy0HaMc042VOk3BpJuQ5S9UAw-BFK-s-GTBcas38QcaHB6rRSljTKEtarp2dU';
 const PQ='byu-pushq',PR='byu-pushr';
 const lsj=(k,z)=>{try{return JSON.parse(localStorage.getItem(k))||z}catch(x){return z}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};

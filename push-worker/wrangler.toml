@@ -1,4 +1,4 @@
-name = "backyard-push"
+﻿name = "backyard-push"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
@@ -10,7 +10,7 @@ crons = ["* * * * *"]
 binding = "DB"
 database_name = "backyard-push"
 # Nach "npx wrangler d1 create backyard-push" die angezeigte ID hier eintragen:
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "8e859f91-872d-4e84-8621-035f7168e1fc"
 
 # Geheimnisse (NICHT hier eintragen, sondern mit "npx wrangler secret put ..."):
 #   VAPID_PUBLIC, VAPID_PRIVATE, VAPID_SUBJECT

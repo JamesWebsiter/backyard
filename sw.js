@@ -1,6 +1,6 @@
 // Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
 // fällt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurück.
-const C = 'backyard-v13';
+const C = 'backyard-v14';
 const PCFG = 'byu-push-cfg'; // Push-Einstellungen von der Seite (Worker-URL, Team-Hash, Rolle)
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
@@ -20,6 +20,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.hostname === 'firestore.googleapis.com') return; // Firebase regelt das selbst
   const fromCache = () => caches.match(r, { ignoreSearch: true });
+  if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(() => fromCache())); return; }
   const net = fetch(r).then(res => {
     if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); }
     return res;
