@@ -750,7 +750,7 @@ function fbBackend(code){
   try{
     if(!firebase.apps.length)firebase.initializeApp(CFG);
     const fs=firebase.firestore();
-    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    if(!fbBackend.p){fbBackend.p=1;try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(x){}}
     const P=p=>'teams/'+code+'/'+p;
     return{
       set:(p,o)=>{fs.doc(P(p)).set(o).catch(()=>toast('Sync-Fehler'));return Promise.resolve()},
