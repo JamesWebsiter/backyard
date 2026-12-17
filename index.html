@@ -189,6 +189,8 @@ body.briefm header.app,body.briefm main,body.briefm #tabbar{display:none}
 body.briefm{padding-bottom:30px}
 #briefPage[hidden]{display:none}
 .gear{flex:none;font-size:22px;text-decoration:none;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px}
+.nb{font-style:normal;font-size:11px;font-weight:700;background:var(--soft);color:var(--acc);border-radius:99px;padding:1px 6px;vertical-align:middle}
+.medb{background:var(--pan2);border-radius:14px;padding:10px 12px;margin-top:12px}
 #fb .fbfoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin:16px 0 0;border-top:1px solid var(--line,#e3e6ea)}
 .hprog{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
 .hprog b{font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:0}
@@ -382,7 +384,7 @@ dialog .in{padding:20px}
 </section>
 
 <section id="v-rennen" class="view">
-  <p class="intro">Hier legst du dein Rennen oder einen Testlauf fürs Training an. Die Uhr läuft automatisch ab der Startzeit.</p>
+  <p class="intro">Hier legst du dein Rennen oder einen Testlauf fürs Training an. Die Uhr läuft automatisch ab der Startzeit. Tipp: Heisst ein Rennen «Probe …», zählt es als Generalprobe.</p>
   <div class="card">
     <label for="raceSel" style="margin-top:0">Aktives Rennen</label>
     <select id="raceSel"></select>
@@ -428,6 +430,7 @@ dialog .in{padding:20px}
         <div class="syms" id="syms"></div>
         <div id="symWarn"></div>
         <div id="lapFups"></div>
+        <div id="medBox"></div>
         <details class="bmd"><summary>🧍 Wo tut es weh?</summary><div class="bmLap"></div></details>
         <label for="note">Notiz zu dieser Runde</label>
         <textarea id="note" rows="2" placeholder="z.B. Blase links getaped, Socken gewechselt"></textarea>
@@ -579,6 +582,10 @@ dialog .in{padding:20px}
     <p class="mute" style="margin-top:0">Der Wecker klingelt so viele Minuten vor dem nächsten Start:</p>
     <div class="stepper"><button type="button" data-nl="-1" aria-label="weniger">−</button><b id="napLead">4</b><button type="button" data-nl="1" aria-label="mehr">+</button><span class="mute">Minuten</span></div>
   </div>
+  <div class="card"><h3>💊 Schmerzmittel</h3>
+    <label class="chk" style="margin-top:0"><input type="checkbox" id="setMeds"> Schmerzmittel im Check-in erfassen</label>
+    <p class="mute small" style="margin:4px 0 0">Aus, solange du keine nehmen willst. Eingeschaltet erscheint im Zelt beim Check-in ein kleiner Knopf, und die Crew sieht, wann zuletzt etwas genommen wurde.</p>
+  </div>
   <div class="card"><h3>🍽️ Essen-Richtwerte pro Stunde</h3>
     <p class="mute" style="margin-top:0">Daraus zeigt der Essen-Kompass der Crew «mehr», «passt» oder «weniger». Startwerte aus der Sportwissenschaft (ISSN). Passe sie nach deinen Testläufen an.</p>
     <div class="frm" id="refF"></div>
@@ -623,6 +630,7 @@ dialog .in{padding:20px}
       <div><label for="pStock">Vorrat im Zelt</label><input id="pStock" type="number" min="0" inputmode="numeric" placeholder="Portionen"></div>
     </div>
     <label class="chk"><input type="checkbox" id="pDrink"> Getränk (Menge zählt als Wasser)</label>
+    <label class="chk"><input type="checkbox" id="pNew"> Noch nicht im Training getestet</label>
     <div class="modes"><span class="mute">Werte gelten</span><label><input type="radio" name="pMode" value="p100" checked> pro 100 g/ml</label><label><input type="radio" name="pMode" value="portion"> pro Portion</label></div>
     <div class="frm" id="pvGrid"></div>
     <div><label for="pWater">Wasser ml pro Portion</label><input id="pWater" type="number" step="any" min="0" inputmode="decimal"></div>
@@ -793,7 +801,8 @@ const applies=(r,n)=>{const f=Math.max(1,+r.from||1),e=Math.max(1,+r.every||1);r
 const ruleTxt=r=>{const f=+r.from||1,e=+r.every||1;return(e===1?'jede Runde':'alle '+e+' Runden')+(f>1?' ab Runde '+f:'')+(+r.to?' bis Runde '+r.to:'')};
 const loopKm=()=>race&&+race.km||6.706;
 let endArm=0;const endArmed=()=>Date.now()-endArm<4000;
-const endWord=()=>race&&(race.test||/^Testlauf/.test(race.name||''))?'Testlauf':'Rennen';
+const isProbe=r=>!!r&&(r.test||/test|probe/i.test(r.name||''));
+const endWord=()=>isProbe(race)?(/probe/i.test(race.name||'')?'Probe':'Testlauf'):'Rennen';
 const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||'').trim());
 function renderLiveLink(){const a=$('#liveLink'),u=race&&okUrl(race.live)?race.live.trim():'';a.hidden=!u;if(u)a.href=u}
 
@@ -825,7 +834,7 @@ function addFood(f){
   const L=lapDoc(target()),items=(L.items||[]).map(i=>({...i}));
   items.push({f:f.id,name:f.name,q:1,t:Date.now()-ago*60e3,...Object.fromEntries(NUT.map(([k])=>[k,+f[k]||0]))});
   saveLap({...L,items});const l=leftOf(f);
-  toast(f.name+(ago?' (vor '+ago+' min)':'')+' eingetragen'+(l!=null?' · noch '+l:''));
+  toast(f.name+(ago?' (vor '+ago+' min)':'')+' eingetragen'+(l!=null?' · noch '+l:'')+(f.untested?' · ℹ️ nicht im Training getestet':''));
 }
 
 /* sound */
@@ -888,7 +897,7 @@ window.addEventListener('hashchange',route);
 
 /* HOME */
 function steps(){
-  const tested=races.some(r=>(r.test||/^Testlauf/.test(r.name))&&(r.loops||0)>0);
+  const tested=races.some(r=>isProbe(r)&&(r.loops||0)>0);
   const pk=pack.filter(p=>p.done).length,conn=!!TEAM&&!isLocal;
   return[
    {t:'Produkte erfassen',d:foods.length?foods.length+' Produkte mit Bild und Nährwerten':'Was du isst und trinkst: scannen oder eintippen',ok:foods.length>0,h:'produkte'},
@@ -942,7 +951,7 @@ function lageHTML(){
     `<div><b>${Math.round(sum(last3,'na')/w3)}</b><span>mg Natrium / Std</span></div>`+
     `<div><b>${Math.round(sum(last3,'water')/w3)}</b><span>ml Wasser / Std</span></div>`+
     `<div><b>${Math.round(sum(items,'caf'))}</b><span>mg Koffein${lastCaf?' · zuletzt '+hm(lastCaf):''}</span></div></div><p class="mute small" style="margin:6px 0 0">Pro Stunde = Schnitt der letzten 3 Stunden.</p>`;
-  h+=compassHTML(items,now,el);
+  h+=compassHTML(items,now,el);h+=cafHTML(items,now);
   const hints=[],red=[];
   if(el>1.5){
     const h2=Math.min(2,el),cph=sum(win(2),'carbs')/h2;if(cph<30)hints.push(`Wenig Kohlenhydrate: ca. ${Math.round(cph)} g pro Stunde in den letzten 2 Std.`);
@@ -950,6 +959,8 @@ function lageHTML(){
     const nph=sum(last3,'na')/w3;if(nph<200)hints.push(`Wenig Salz: ca. ${Math.round(nph)} mg Natrium pro Stunde in den letzten 3 Std.`);
   }
   const c3=sum(last3,'caf');if(c3>300)hints.push(`Viel Koffein: ${Math.round(c3)} mg in den letzten 3 Std.`);
+  const wph=sum(last3,'water')/w3,nph2=sum(last3,'na')/w3;if(el>2&&wph>750&&nph2<200)hints.push(`Viel getrunken (${Math.round(wph)} ml pro Std) bei wenig Salz (${Math.round(nph2)} mg Natrium pro Std) in den letzten 3 Std. Viel Trinken ohne Salz kann den Natriumwert senken. Bei Kopfweh, Übelkeit oder Verwirrung: Sanität fragen.`);
+  if(SET.meds){const md=lapArr().flatMap(l=>l.med||[]).sort((a,b)=>b.t-a.t)[0];if(md)hints.push(`💊 Zuletzt ${md.name} um ${hm(md.t)}.`)}
   const ds=done.map(lt);if(ds.length>=3&&ds[ds.length-1]>med(ds)*1.1)hints.push('Letzte Runde deutlich langsamer als dein Mittel ('+mins(ds[ds.length-1])+' statt '+mins(med(ds))+').');
   foods.forEach(f=>{const l=leftOf(f);if(l!=null&&l<=2)hints.push(l<=0?`${f.name} ist aufgebraucht.`:`Bald leer: ${f.name} (noch ${l}).`)});
   const lc=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)).pop();
@@ -963,7 +974,7 @@ function lageHTML(){
 function tlistHTML(){const t=toRun().slice(0,4);return t.map(m=>`<div class="msg note"><div><small>${esc(hm(m.t))} · ${m.done?'gelesen ✓':'noch nicht gelesen'}</small><b>${esc(m.text)}</b></div></div>`).join('')}
 function renderShared(){
   const n=target(),L=lapDoc(n);
-  const food=foods.map(f=>{const l=leftOf(f);return`<button class="tile" data-f="${esc(f.id)}">${ico(f)}<span><b>${esc(f.name)}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g KH</small>${l!=null?`<em class="${l<=2?'low':''}">noch ${l}</em>`:''}</span></button>`}).join('')+'<button class="tile add" data-newprod="quick"><span class="ic">＋</span><span><b>Neues Produkt</b><small>schnell erfassen</small></span></button>';
+  const food=foods.map(f=>{const l=leftOf(f);return`<button class="tile" data-f="${esc(f.id)}">${ico(f)}<span><b>${esc(f.name)}${f.untested?' <i class="nb" title="nicht im Training getestet">neu</i>':''}</b><small>${Math.round(+f.kcal||0)} kcal · ${Math.round(+f.carbs||0)} g KH</small>${l!=null?`<em class="${l<=2?'low':''}">noch ${l}</em>`:''}</span></button>`}).join('')+'<button class="tile add" data-newprod="quick"><span class="ic">＋</span><span><b>Neues Produkt</b><small>schnell erfassen</small></span></button>';
   $$('.fgrid.food').forEach(e=>e.innerHTML=food);
   const items=(L.items||[]).map((i,x)=>({i,x})).sort((a,b)=>(a.i.t||0)-(b.i.t||0));
   const chips=items.map(({i,x})=>{const f=foods.find(y=>y.id===i.f)||{name:i.name};return`<button class="chip" data-r="${x}" aria-label="${esc(i.name)} entfernen">${ico(f,'sm')} ${i.q>1?esc(i.q)+'× ':''}${esc(i.name)}${i.t?' · '+esc(hm(i.t)):''} ✕</button>`}).join('');
@@ -996,7 +1007,7 @@ function renderZelt(){
   $('#qs').innerHTML=Q.map(([k,l])=>`<div class="q"><span>${l}${sc[k]?' · '+sc[k]:''}</span><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-q="${k}" data-v="${v}" class="${sc[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
   $('#syms').innerHTML=SYM.map(([s,r])=>`<button data-sym="${esc(s)}" class="${r?'red ':''}${sy.includes(s)?'on':''}">${esc(s)}</button>`).join('');
   const rs=sy.filter(s=>RED.includes(s));
-  $('#lapFups').innerHTML=lapFupsHTML(n,L);
+  $('#lapFups').innerHTML=lapFupsHTML(n,L);$('#medBox').innerHTML=medHTML(L);
   $('#symWarn').innerHTML=rs.length?`<div class="hint red">${esc(rs.join(', '))}: Das sind Warnzeichen. Sanität / Rennarzt fragen, bevor es weitergeht.</div>`:'';
   const nt=$('#note');if(document.activeElement!==nt)nt.value=L.note||'';
   const lst=lapArr().slice(-5).reverse();
@@ -1124,7 +1135,7 @@ function renderLoop(){
   const sc=l.sc||{};h+=`<h3>Check-in</h3><div class="sums" style="margin-top:0">${Q.map(([k,lab])=>`<div><b>${sc[k]||'–'}</b><span>${lab}</span></div>`).join('')}</div>`;
   if(l.pain&&Object.keys(l.pain).length)h+=`<h3>Schmerz-Karte</h3><div class="mini">${bodyMap(l.pain,{ro:1})}</div>`;
   const hl=l.hlp||{};
-  const extra=[['Füsse',(l.feet||[]).map(ftName).join(', ')],['Magen – geholfen',(hl.gut||[]).join(', ')],['Bock – geholfen',(hl.bock||[]).join(', ')],['Langsamer weil',hl.slow||''],['Nacht',[hl.night,...(hl.nact||[])].filter(Boolean).join(', ')],['Tape',hl.tape?'bereitgelegt':''],['👟 Schuh',(()=>{const s=shoeAt(n);return s?s.name+(shEv().some(e=>e.shoe&&e.lap===n)?' (gewechselt)':''):''})()],['🧦 Socken',sockAt(n)?'frisch':''],['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
+  const extra=[['Schmerzmittel',(l.med||[]).map(m=>m.name+' '+hm(m.t)).join(', ')],['Füsse',(l.feet||[]).map(ftName).join(', ')],['Magen – geholfen',(hl.gut||[]).join(', ')],['Bock – geholfen',(hl.bock||[]).join(', ')],['Langsamer weil',hl.slow||''],['Nacht',[hl.night,...(hl.nact||[])].filter(Boolean).join(', ')],['Tape',hl.tape?'bereitgelegt':''],['👟 Schuh',(()=>{const s=shoeAt(n);return s?s.name+(shEv().some(e=>e.shoe&&e.lap===n)?' (gewechselt)':''):''})()],['🧦 Socken',sockAt(n)?'frisch':''],['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
   h+=extra.map(([k,v])=>`<p><b>${k}:</b> ${esc(v)}</p>`).join('');
   $('#lpB').innerHTML=h;
   const ns=lapArr().map(x=>x.n);$('#lpPrev').disabled=!ns.some(x=>x<n);$('#lpNext').disabled=!ns.some(x=>x>n);
@@ -1682,7 +1693,7 @@ function prodSum(){
 }
 function openProd(f,mode){
   pdMode=mode;scanMsg('');$('#pId').value=f?f.id:'';$('#pName').value=f?f.name:'';$('#pCode').value=f&&f.code||'';
-  $('#pAmt').value=f&&f.amount||'';$('#pUnit').value=f&&f.unit||'g';$('#pDrink').checked=!!(f&&f.drink);$('#pStock').value=f&&+f.stock?f.stock:'';
+  $('#pAmt').value=f&&f.amount||'';$('#pUnit').value=f&&f.unit||'g';$('#pDrink').checked=!!(f&&f.drink);$('#pNew').checked=!!(f&&f.untested);$('#pStock').value=f&&+f.stock?f.stock:'';
   pdImg=f&&f.img||'';pdEmo=f&&f.emo||'';
   if(f&&f.base){setMode(f.mode||'p100');PV.forEach(([k])=>$('#pv_'+k).value=f.base[k]??'')}
   else if(f){setMode('portion');PV.forEach(([k])=>$('#pv_'+k).value=k==='salt'?(f.na?Math.round(f.na/4)/100:''):(f[k]||''))}
@@ -1698,7 +1709,7 @@ $('#pdF').addEventListener('change',e=>{prodSum();if(e.target.id==='pDrink')show
 $('#pSave').addEventListener('click',()=>{
   const name=$('#pName').value.trim();if(!name){toast('Name fehlt');$('#pName').focus();return}
   const p=prodCalc(),base={};PV.forEach(([k])=>base[k]=$('#pv_'+k).value===''?null:r1($('#pv_'+k).value*100)/100);
-  const f={id:$('#pId').value||uid('f'),name,...p,amount:+$('#pAmt').value||0,unit:$('#pUnit').value,drink:$('#pDrink').checked,mode:modeVal(),base,code:$('#pCode').value.trim(),img:pdImg,emo:pdEmo,stock:+$('#pStock').value||0};
+  const f={id:$('#pId').value||uid('f'),name,...p,amount:+$('#pAmt').value||0,unit:$('#pUnit').value,drink:$('#pDrink').checked,untested:$('#pNew').checked,mode:modeVal(),base,code:$('#pCode').value.trim(),img:pdImg,emo:pdEmo,stock:+$('#pStock').value||0};
   put('foods/'+f.id,f);foods=[...foods.filter(x=>x.id!==f.id),f].sort((x,y)=>x.name.localeCompare(y.name,'de'));
   $('#pd').close();toast('Produkt gespeichert');
   if(pdMode==='quick')addFood(f);else render();
@@ -1804,7 +1815,7 @@ $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.val
 let naps=[],letters=[],BB=null,BCODE='',BRIEF_ON=false;
 const REF0={kh:[30,90],na:[300,600],wa:[400,800]};
 const REFK=[['kh','Kohlenhydrate','g'],['na','Natrium','mg'],['wa','Wasser','ml']];
-const normSet=d=>{const s=k=>d&&typeof d[k]==="string"?d[k]:"";return{napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})},push:!!(d&&d.push),tgTok:s("tgTok"),tgBot:s("tgBot"),tgCrew:s("tgCrew"),tgRun:s("tgRun"),tgNames:d&&d.tgNames&&typeof d.tgNames==="object"?d.tgNames:{}}};
+const normSet=d=>{const s=k=>d&&typeof d[k]==="string"?d[k]:"";return{meds:!!(d&&d.meds),napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})},push:!!(d&&d.push),tgTok:s("tgTok"),tgBot:s("tgBot"),tgCrew:s("tgCrew"),tgRun:s("tgRun"),tgNames:d&&d.tgNames&&typeof d.tgNames==="object"?d.tgNames:{}}};
 let SET=normSet(null),CREW={members:[],note:''};
 const DEV=(()=>{const z={role:'',bell:false,notif:false,push:false};try{return{...z,...JSON.parse(localStorage.getItem('byu-dev')||'{}')}}catch(x){return z}})();
 const saveDev=()=>{try{localStorage.setItem('byu-dev',JSON.stringify(DEV))}catch(x){}};
@@ -1854,7 +1865,7 @@ function renderEinst(){
   const ns='Notification' in window,perm=ns?Notification.permission:'';$('#setNotif').checked=DEV.notif&&perm==='granted';$('#setNotif').disabled=!ns;
   $('#notifInfo').textContent=!ns?'Dieser Browser kann keine Benachrichtigungen. Auf dem iPhone: die Seite zuerst «Zum Home-Bildschirm» hinzufügen und von dort öffnen.':perm==='denied'?'Benachrichtigungen sind blockiert. In den Browser-Einstellungen für diese Seite erlauben.':'Kommt, wenn die App im Hintergrund noch offen ist. Ist das Handy länger gesperrt, pausiert der Browser die App, dann kommt nichts.';
   if(!$('#pushCard').contains(document.activeElement))$('#pushCard').innerHTML=pushHTML();
-  $('#napLead').textContent=SET.napLead;
+  $('#napLead').textContent=SET.napLead;$('#setMeds').checked=!!SET.meds;
   if(!$('#refF').contains(document.activeElement))$('#refF').innerHTML=REFK.map(([k,l,u])=>`<div><label for="ref_${k}_0">${l} von (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_0" value="${SET.ref[k][0]}"></div><div><label for="ref_${k}_1">bis (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_1" value="${SET.ref[k][1]}"></div>`).join('');
   $('#crewList').innerHTML=(CREW.members||[]).map(x=>`<div class="frow"><div><b>${esc(x.name)}</b><small>${esc(x.job||'')}${x.job?' · ':''}${x.on===false?'schläft':'im Dienst'}</small></div><button data-duty="${esc(x.id)}">${x.on===false?'Im Dienst':'Schläft'}</button><button class="warn" data-crewdel="${esc(x.id)}" aria-label="${esc(x.name)} entfernen">✕</button></div>`).join('')||'<div class="empty">Noch niemand eingetragen.</div>';
 }
@@ -2084,7 +2095,7 @@ function trendHTML(){const a=lapArr();if(!a.length)return'<div class="empty">Noc
   const per=k=>a.map(l=>[l.n,tot(l.items)[k]]),R=SET.ref;
   let h='<div class="mbg">'+miniBars(per('kcal'),'Kalorien','kcal',null,'#ff5a1f')+miniBars(per('carbs'),'Kohlenhydrate','g',R.kh,'#d99a00')+miniBars(per('na'),'Natrium','mg',R.na,'#2f7de1')+miniBars(per('water'),'Wasser','ml',R.wa,'#1aa37a')+miniBars(per('caf'),'Koffein','mg',null,'#7a4cc2');
   const pz=a.filter(l=>l.fin).map(l=>[l.n,Math.max(0,pauseOf(race,l)/60000)]);if(pz.length)h+=miniBars(pz,'Pause im Zelt','Min',null,'#69716d');
-  h+='</div>';const dn=naps.filter(x=>x.end);
+  h+='</div>'+cafHTML(allItems(),Date.now());const dn=naps.filter(x=>x.end);
   if(dn.length)h+=`<p style="margin:12px 0 0">😴 Geschlafen: <b>${hmDur(dn.reduce((s,x)=>s+x.end-x.start,0))}</b> in ${dn.length} ${dn.length===1?'Nickerchen':'Nickerchen'} (${dn.map(x=>hm(x.start)).join(', ')})</p>`;
   return h}
 
@@ -2193,6 +2204,35 @@ document.addEventListener('click',e=>{
   else if(d.gt){const o={...gstate,id:'state'};o[d.gt]=!o[d.gt];if(o[d.gt])o[d.gt+'T']=Date.now();gstate=o;put(`races/${rid}/gear/state`,o);render()}
   else if(d.shundo){const l=shEv().pop();if(l&&arm(t,'Sicher? Nochmals tippen')){gear=gear.filter(g=>g.id!==l.id);B.del(`races/${rid}/gear/${l.id}`);render();toast('Gelöscht')}}
 });
+
+/* ===== C11 Koffein-Kurve, C15 Schmerzmittel ===== */
+const CAF_HL=5;
+const cafLevel=(ci,t)=>ci.reduce((s,i)=>{const d=t-i._t;return d<0?s:s+(+i.caf)*(i.q||1)*Math.pow(.5,d/(CAF_HL*H))},0);
+function sunrise(ms,lat,lng){const d=new Date(ms),y=d.getFullYear(),day=Math.floor((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,0))/864e5),r=Math.PI/180,g=2*Math.PI/365*(day-1);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const x=Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(dc))-Math.tan(lat*r)*Math.tan(dc);if(x<-1||x>1)return null;
+  const ha=Math.acos(x)/r;return Date.UTC(y,d.getMonth(),d.getDate())+(720-4*(lng+ha)-eq)*60e3}
+function cafHTML(items,now){
+  const ci=items.filter(i=>+i.caf>0);if(!ci.length||!race)return'';
+  const t0=Math.min(race.start,...ci.map(i=>i._t)),t1=race.end?Math.max(race.end,t0+H):now+4*H,W=320,Hh=120,pts=[];
+  for(let t=t0;t<=t1;t+=10*60e3)pts.push([t,cafLevel(ci,t)]);
+  const mx=Math.max(100,...pts.map(p=>p[1]))*1.1,X=t=>30+(t-t0)/(t1-t0)*(W-36),Y=v=>Hh-18-v/mx*(Hh-30),lc=myLoc();
+  let g='';const d0=new Date(t0);d0.setHours(12,0,0,0);
+  for(let d=d0.getTime()-864e5;d<t1;d+=864e5){const ss=sunset(d,lc[0],lc[1]),sr=sunrise(d+864e5,lc[0],lc[1]);if(!ss||!sr)continue;const a=Math.max(t0,ss),b=Math.min(t1,sr);if(b>a)g+=`<rect x="${X(a).toFixed(1)}" y="4" width="${(X(b)-X(a)).toFixed(1)}" height="${Hh-22}" fill="currentColor" opacity=".08"/>`}
+  g+=`<line x1="30" x2="${W-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" opacity=".25"/><text x="0" y="${Y(0)+4}" font-size="11" fill="currentColor" opacity=".6">0</text><text x="0" y="14" font-size="11" fill="currentColor" opacity=".6">${Math.round(mx)}</text>`;
+  const past=pts.filter(p=>p[0]<=now),fut=pts.filter(p=>p[0]>=now-10*60e3),pl=a=>a.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  if(past.length>1)g+=`<polyline fill="none" stroke="#7a4cc2" stroke-width="3" stroke-linejoin="round" points="${pl(past)}"/>`;
+  if(!race.end&&fut.length>1)g+=`<polyline fill="none" stroke="#7a4cc2" stroke-width="2" stroke-dasharray="4 4" opacity=".6" points="${pl(fut)}"/><line x1="${X(now)}" x2="${X(now)}" y1="4" y2="${Hh-18}" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/><text x="${X(now)}" y="${Hh-4}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">jetzt</text>`;
+  ci.forEach(i=>{g+=`<circle cx="${X(i._t).toFixed(1)}" cy="8" r="4" fill="#7a4cc2"><title>${esc(i.name)} ${hm(i._t)}: ${Math.round(+i.caf*(i.q||1))} mg</title></circle>`});
+  const tl=race.end?race.end:now,lvl=Math.round(cafLevel(ci,tl)),last=ci.filter(i=>i._t<=tl).sort((a,b)=>b._t-a._t)[0];
+  return`<h4 style="margin:14px 0 6px">☕ Koffein im Körper</h4><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Wirksames Koffein über die Zeit">${g}</svg><p class="mute small" style="margin:6px 0 0">${race.end?'Am Ende':'Jetzt'} noch wirksam: ca. <b>${lvl} mg</b>${last?` · zuletzt ${esc(last.name)} um ${hm(last._t)} (vor ${hmDur(tl-last._t)})`:''}. Punkte = Koffein genommen, grau = Nacht${race.end?'':', gestrichelt = so geht es ohne neues Koffein weiter'}. Halbwertszeit ca. ${CAF_HL} Std, bei jedem etwas anders (3–7 Std).</p>`}
+const MEDS=['Ibuprofen','Paracetamol','anderes'];
+function medHTML(L){if(!SET.meds||!rid)return'';const m=L.med||[];
+  return`<div class="medb"><span class="mute small">💊 Schmerzmittel genommen?</span><div class="syms" style="margin-top:6px">${MEDS.map(x=>`<button type="button" data-med="${x}">${x}</button>`).join('')}</div>${m.length?`<p class="small" style="margin:6px 0 0">Diese Runde: <b>${m.map(x=>esc(x.name)+' '+hm(x.t)).join(', ')}</b> <button type="button" class="lnk" data-medx="1">letzten löschen</button></p>`:''}<p class="mute small" style="margin:6px 0 0">Hinweis: Entzündungshemmer wie Ibuprofen belasten im Ultra die Nieren. Mit der Sanität absprechen.</p></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-med],[data-medx]');if(!t||!rid)return;const L=lapDoc(target()),m=[...(L.med||[])];
+  if(t.dataset.med){m.push({t:Date.now(),name:t.dataset.med});toast('💊 '+t.dataset.med+' eingetragen')}else m.pop();saveLap({...L,med:m})});
+$('#setMeds').addEventListener('change',e=>{SET={...SET,meds:e.target.checked};put('app/settings',SET);render()});
 
 /* boot */
 function watchRace(id){
