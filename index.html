@@ -118,6 +118,14 @@ details.card.bmd>summary{margin-top:0;font:700 22px/1.1 "Barlow Condensed",sans-
 .fup .fbq{margin-top:12px}
 @keyframes fupIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 .sugg{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:500}
+.shnow{display:flex;gap:12px;align-items:center;background:var(--ok);border-radius:18px;padding:12px;font:700 22px/1.15 "Barlow Condensed",sans-serif}
+.shnow small{display:block;font:500 14px Barlow,sans-serif;color:var(--mute)}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.shg .tile{min-height:72px}.shg .tile.cur{border-color:var(--pri);border-width:2px}.shg .tile.armed{background:var(--soft);border-color:var(--acc)}
+.shrec{font-weight:700;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pan2)}
+.shtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.shtg button{min-height:52px;font-size:16px;border-radius:14px}.shtg button.on{background:var(--soft);border-color:var(--acc);font-weight:700}
+.sopt{margin-top:12px}.sopt>span{display:block;font-weight:600;margin-bottom:4px}
 .hint.grey{background:var(--pan2);border-left-color:var(--mute);color:var(--mute)}
 .syms.big button{font-size:18px;min-height:50px;padding:6px 16px}
 .stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -422,6 +430,7 @@ dialog .in{padding:20px}
     </div>
     <div>
       <div class="card napc"></div>
+      <div class="card shoec"></div>
       <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
       <details class="card"><summary>Nachricht an Läufer</summary><div><form class="msgf tform"><input maxlength="120" placeholder="z.B. Frische Socken beim nächsten Stopp" aria-label="Nachricht an Läufer"><button>Senden</button></form><div class="tlist"></div></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
@@ -473,6 +482,7 @@ dialog .in{padding:20px}
       <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
       <div class="card napc"></div>
       <div class="card"><h3>Letzter Check-in</h3><div id="clast"></div></div>
+      <div class="card shoec"></div>
       <details class="card bmd"><summary>🧍 Schmerz-Karte</summary><div class="bmLap"></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
       <details class="card"><summary>Rundenzeiten</summary><div><div id="cbars" class="bars"></div></div></details>
@@ -485,6 +495,7 @@ dialog .in{padding:20px}
   <p class="mute small">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p></div>
   <div class="card" id="fbCard" hidden><h3>Abschluss-Fragebogen</h3><div id="fbSum" class="fbsum"></div><div class="btns"><button data-fbopen class="pri" id="fbOpen">Ausfüllen</button></div></div>
   <div class="card" id="painCard" hidden><h3>Schmerz-Karte</h3><p class="mute small" style="margin-top:0">Stärkster Wert pro Stelle über das ganze Rennen.</p><div id="painMap"></div><div id="painList"></div></div>
+  <div class="card" id="shoeStat" hidden><h3>👟 Schuhe</h3><div id="shoeTbl"></div></div>
   <div class="card"><h3>Verlauf pro Runde</h3><p class="mute small" style="margin-top:0">Gestrichelt: deine Richtwerte (Einstellungen). Eine Runde ≈ eine Stunde.</p><div id="trend"></div></div>
   <div class="card"><h3>Gefühl über die Runden</h3><svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg></div>
   <div class="card"><h3>Rundenzeiten</h3><p class="mute small" style="margin-top:0">Tippe auf eine Runde für alle Details.</p><div id="bars" class="bars"></div></div>
@@ -508,6 +519,13 @@ dialog .in{padding:20px}
   </div>
   <div class="card"><div id="flist"></div></div>
   <div class="btns"><button id="seed">Beispiel-Liste übernehmen</button></div>
+</section>
+
+<section id="v-schuhe" class="view">
+  <p class="intro">Deine Schuhe für den Schuh-Boxenstopp. Im Rennen zeigt die App der Crew mit 🟢🟡🔴, welcher Schuh gerade passt.</p>
+  <div class="btns"><button class="pri" data-shnew="1" style="width:100%;min-height:56px;font-size:19px">👟 Schuh hinzufügen</button></div>
+  <div class="card"><div id="shlist"></div></div>
+  <p class="mute small">Nur Hinweise, keine medizinische Beratung. Im Rennen nichts Neues: am besten nur Schuhe, die du im Training getestet hast.</p>
 </section>
 
 <!-- TEAM -->
@@ -614,6 +632,21 @@ dialog .in{padding:20px}
   </div>
 </dialog>
 
+<dialog id="sd">
+  <div class="in">
+    <div class="dhead"><h2 id="sdT">Schuh</h2><button type="button" id="sdX">Schliessen</button></div>
+    <label for="sName">Name</label><input id="sName" maxlength="40" placeholder="z.B. Hoka Clifton (weich)">
+    <label>Bild</label>
+    <div class="imgrow"><span id="sImg" class="ic big"></span>
+      <div class="btns"><label class="btn">Foto wählen<input id="sFile" type="file" accept="image/*" hidden></label><button type="button" id="sImgX">Entfernen</button></div></div>
+    <div class="emos" id="sEmos"></div>
+    <div id="sOpts"></div>
+    <div class="frm"><div><label for="sDrop">Sprengung (Drop) mm</label><input id="sDrop" type="number" min="0" max="16" inputmode="numeric" placeholder="z.B. 8"></div>
+    <div><label for="sKm">km schon gelaufen</label><input id="sKm" type="number" min="0" inputmode="numeric" placeholder="z.B. 150"></div></div>
+    <div class="btns"><button type="button" id="sSave" class="pri">Speichern</button></div>
+  </div>
+</dialog>
+
 <dialog id="fb">
   <div class="in">
     <div class="dhead"><h2>Geschafft – kurzer Rückblick</h2></div>
@@ -667,13 +700,13 @@ const GUIDES=[
  ['Essen und Trinken','Früh anfangen und jede Runde etwas essen, nicht erst wenn du Hunger hast. Salz nicht vergessen, besonders bei Wärme. In der Nacht hilft warmes, echtes Essen. Koffein eher für später aufheben, wenn die Müdigkeit kommt.'],
  ['Ablauf im Zelt (Vorschlag)','Das Wichtigste zuerst, falls die Zeit knapp wird: 1. Trinken und essen. 2. Was für die nächste Runde mitnehmen (Flasche, Gel). 3. Kleidung wechseln, wenn nötig. 4. Füsse checken, heisse Stellen sofort tapen. 5. Hinsetzen, Augen zu. Bei der 1-Minuten-Glocke raus. Besprecht die Reihenfolge vorher mit der Crew, dann muss im Rennen niemand nachdenken.'],
  ['Füsse, Nacht und Kopf','Heisse Stellen sofort tapen, nicht warten. Socken wechseln, bevor sie nass sind. Vor der Dämmerung Stirnlampe und warme Schicht bereitlegen. Denk nur an die nächste Runde, nicht ans Ende.']];
-const GROUPS={home:[['home','Home'],['rennen','Rennen']],race:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']],prod:[['produkte','Produkte']],team:[['team','Verbinden'],['plan','Stopp-Plan'],['pack','Packliste'],['einst','Einstellungen']]};
+const GROUPS={home:[['home','Home'],['rennen','Rennen']],race:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']],prod:[['produkte','Produkte'],['schuhe','Schuhe']],team:[['team','Verbinden'],['plan','Stopp-Plan'],['pack','Packliste'],['einst','Einstellungen']]};
 const TITLE={home:'Home',rennen:'Rennen verwalten',race:'Rennen',prod:'Produkte',team:'Team'};
 const ZX='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const TS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const LJS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',LCSS='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 
-let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],plan=[],pack=[],prep={},trks={},live=null,subs=[],sel=null,formRace=null,ago=0,agoT=null,gps=null;
+let B=null,isLocal=false,rid=null,race=null,races=[],laps={},msgs=[],foods=[],plan=[],pack=[],prep={},trks={},live=null,shoes=[],gear=[],gstate={},subs=[],sel=null,formRace=null,ago=0,agoT=null,gps=null;
 const cmp={},cmpSubs={};let seen=null;const mine=new Set();
 
 const p2=n=>String(n).padStart(2,'0');
@@ -836,8 +869,8 @@ function route(){
   view=all.includes(h)?h:'home';const g=groupOf(view);last[g]=view;
   document.body.className='g-'+g;
   $$('#tabbar a').forEach(a=>{const on=a.dataset.g===g;a.classList.toggle('on',on);a.setAttribute('href','#'+last[a.dataset.g]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  $('#ptitle').textContent=view==='rennen'?TITLE.rennen:view==='einst'?'Einstellungen':TITLE[g];
-  const s=$('#sub'),show=g==='race'||g==='team';s.hidden=!show;
+  $('#ptitle').textContent=view==='rennen'?TITLE.rennen:view==='einst'?'Einstellungen':view==='schuhe'?'Schuhe':TITLE[g];
+  const s=$('#sub'),show=g==='race'||g==='team'||g==='prod';s.hidden=!show;
   s.innerHTML=show?GROUPS[g].filter(x=>x[0]!=='einst').map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join(''):'';
   all.forEach(v=>$('#v-'+v).classList.toggle('on',v===view));
   window.scrollTo(0,0);
@@ -936,12 +969,13 @@ function renderShared(){
   $$('.nlist').forEach(e=>e.innerHTML=nh);
   const th=tlistHTML();$$('.tlist').forEach(e=>e.innerHTML=th);
   const nh2=napHTML();$$('.napc').forEach(e=>e.innerHTML=nh2);
+  const shc=shoeCardHTML();$$('.shoec').forEach(e=>{e.innerHTML=shc;e.hidden=!shc});
   const bh=bmLapHTML();$$('.bmLap').forEach(e=>e.innerHTML=bh);
   if((L.sym||[]).some(s=>PSYM.includes(s))||(L.pain&&Object.keys(L.pain).length)||bmSel.lap)$$('details.bmd').forEach(d=>d.open=true);
 }
 function renderZelt(){
   const b=$('#inBtn');
-  if(!race){$('#v-zelt .fgrid.food').innerHTML=needRace;b.hidden=true;return}
+  if(!race){$('#v-zelt .fgrid.food').innerHTML=needRace;b.hidden=true;$$('.shoec').forEach(e=>e.hidden=true);return}
   b.hidden=false;renderShared();
   const c=cur(),Lc=laps['L'+c];
   if(race.end){b.textContent='Rennen beendet';b.className='heroBtn done';b.disabled=true}
@@ -1016,7 +1050,7 @@ function barsHTML(){
 function renderCrew(){
   renderCrewEta();if(!$('#crewDuty').contains(document.activeElement))$('#crewDuty').innerHTML=dutyHTML();
   if(race){renderShared();$('#cfTitle').textContent='Essen eintragen · Stopp nach Runde '+target()}
-  else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='')}
+  else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='');$$('.shoec').forEach(e=>e.hidden=true)}
   const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)||(l.pain&&Object.keys(l.pain).length)).pop();
   const pk=lastL&&lastL.pain?Object.keys(lastL.pain).filter(k=>lastL.pain[k]).sort((a,b)=>lastL.pain[b]-lastL.pain[a]):[];
   $('#clast').innerHTML=lastL?`<div class="sums" style="margin-top:0">${Q.map(([k,l])=>`<div><b>${lastL.sc&&lastL.sc[k]?lastL.sc[k]:'–'}</b><span>${l}</span></div>`).join('')}</div><p class="mute">Nach Runde ${esc(lastL.n)}${lastL.sym&&lastL.sym.length?' · '+esc(lastL.sym.join(', ')):''}${lastL.note?' · '+esc(lastL.note):''}</p>${pk.length?`<div class="bzlist" style="justify-content:flex-start">${pk.map(k=>`<span style="background:${painCol(lastL.pain[k])};color:${painInk(lastL.pain[k])}">${esc(bzName(k))} ${lastL.pain[k]}</span>`).join('')}</div>`:''}`:'<div class="empty">Noch kein Check-in.</div>';
@@ -1082,7 +1116,7 @@ function renderLoop(){
   const sc=l.sc||{};h+=`<h3>Check-in</h3><div class="sums" style="margin-top:0">${Q.map(([k,lab])=>`<div><b>${sc[k]||'–'}</b><span>${lab}</span></div>`).join('')}</div>`;
   if(l.pain&&Object.keys(l.pain).length)h+=`<h3>Schmerz-Karte</h3><div class="mini">${bodyMap(l.pain,{ro:1})}</div>`;
   const hl=l.hlp||{};
-  const extra=[['Füsse',(l.feet||[]).map(ftName).join(', ')],['Magen – geholfen',(hl.gut||[]).join(', ')],['Bock – geholfen',(hl.bock||[]).join(', ')],['Langsamer weil',hl.slow||''],['Nacht',[hl.night,...(hl.nact||[])].filter(Boolean).join(', ')],['Tape',hl.tape?'bereitgelegt':''],['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
+  const extra=[['Füsse',(l.feet||[]).map(ftName).join(', ')],['Magen – geholfen',(hl.gut||[]).join(', ')],['Bock – geholfen',(hl.bock||[]).join(', ')],['Langsamer weil',hl.slow||''],['Nacht',[hl.night,...(hl.nact||[])].filter(Boolean).join(', ')],['Tape',hl.tape?'bereitgelegt':''],['👟 Schuh',(()=>{const s=shoeAt(n);return s?s.name+(shEv().some(e=>e.shoe&&e.lap===n)?' (gewechselt)':''):''})()],['🧦 Socken',sockAt(n)?'frisch':''],['Symptome',(l.sym||[]).join(', ')],['Wünsche',wishesOf(n).join(', ')],['Crew-Notizen',notesOf(n).join(' · ')],['Notiz',l.note||'']].filter(x=>x[1]);
   h+=extra.map(([k,v])=>`<p><b>${k}:</b> ${esc(v)}</p>`).join('');
   $('#lpB').innerHTML=h;
   const ns=lapArr().map(x=>x.n);$('#lpPrev').disabled=!ns.some(x=>x<n);$('#lpNext').disabled=!ns.some(x=>x>n);
@@ -1132,6 +1166,7 @@ function renderStats(){
   if(pz.length){$('#painMap').innerHTML=bodyMap(Object.fromEntries(pz.map(z=>[z,ph[z].max])),{ro:1});$('#painList').innerHTML=`<ul class="nxl">${pz.sort((a,b)=>ph[b].max-ph[a].max).map(z=>`<li><b>${esc(bzName(z))}</b>: ab Runde ${ph[z].first}, max ${ph[z].max}, zuletzt ${ph[z].last}</li>`).join('')}</ul>`}
   const fc=$('#fbCard');fc.hidden=!(race&&(race.end||race.fb));if(!fc.hidden){$('#fbSum').innerHTML=fbSumHTML(race.fb);$('#fbOpen').textContent=fbEmpty(race.fb)?'Ausfüllen':'Bearbeiten'}
   $('#perh').innerHTML=MAIN.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`}).join('');
+  const shs=shoeStatHTML();$('#shoeStat').hidden=!shs;$('#shoeTbl').innerHTML=shs;
   $('#bars').innerHTML=barsHTML();$('#trend').innerHTML=trendHTML();
   $('#wbars').innerHTML=countBars(msgs.filter(isRunner).map(m=>m.text))||'<div class="empty">Noch keine Wünsche gesendet.</div>';
   $('#sbars').innerHTML=countBars(a.flatMap(l=>l.sym||[]))||'<div class="empty">Keine Symptome eingetragen.</div>';
@@ -1200,7 +1235,7 @@ function chrome(){
 function render(){
   if(!B)return;
   chrome();
-  ({home:renderHome,rennen:renderRennen,zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,team:renderTeam,plan:renderPlan,pack:renderPack,einst:renderEinst}[view]||renderHome)();
+  ({home:renderHome,rennen:renderRennen,zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,schuhe:renderSchuhe,team:renderTeam,plan:renderPlan,pack:renderPack,einst:renderEinst}[view]||renderHome)();
   if($('#lp').open)renderLoop();
   tick();
 }
@@ -1598,7 +1633,7 @@ $('#rTest').addEventListener('click',()=>{const d=new Date();d.setSeconds(0,0);c
 $('#seed').addEventListener('click',()=>{SEED.forEach(s=>{const f={id:uid('f'),name:s[0]};['kcal','fat','sat','carbs','sugar','fiber','prot','na','water','caf'].forEach((k,i)=>f[k]=s[i+1]);f.drink=f.water>0;put('foods/'+f.id,f)});toast('Beispiel-Liste übernommen – Richtwerte, bitte prüfen')});
 $('#reset').addEventListener('click',e=>{const b=e.currentTarget;if(!rid)return;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Wirklich alles von „'+(race?race.name:'')+'“ löschen?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen'},5000);return}
   delete b.dataset.arm;b.textContent='Runden & Nachrichten dieses Rennens löschen';
-  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`)),...Object.keys(prep).map(k=>B.del(`races/${rid}/prep/${k}`)),...Object.keys(trks).map(k=>B.del(`races/${rid}/trk/${k}`)),B.del(`races/${rid}/live/now`)]).then(()=>{const r={...race,loops:0};delete r.end;delete r.endLap;put('races/'+r.id,r);toast('Gelöscht')})});
+  Promise.all([...Object.keys(laps).map(k=>B.del(`races/${rid}/laps/${k}`)),...msgs.map(m=>B.del(`races/${rid}/msgs/${m.id}`)),...Object.keys(prep).map(k=>B.del(`races/${rid}/prep/${k}`)),...Object.keys(trks).map(k=>B.del(`races/${rid}/trk/${k}`)),...gear.map(g=>B.del(`races/${rid}/gear/${g.id}`)),B.del(`races/${rid}/live/now`)]).then(()=>{const r={...race,loops:0};delete r.end;delete r.endLap;put('races/'+r.id,r);toast('Gelöscht')})});
 
 /* product editor */
 $('#pvGrid').innerHTML=PV.map(([k,l])=>`<div><label for="pv_${k}">${l}</label><input id="pv_${k}" type="number" step="any" min="0" inputmode="decimal"></div>`).join('');
@@ -1610,11 +1645,12 @@ const setMode=m=>{document.querySelector(`input[name=pMode][value="${m}"]`).chec
 function showImg(){const f={name:$('#pName').value,img:pdImg,emo:pdEmo,drink:$('#pDrink').checked},el=$('#pImg');
   el.innerHTML=f.img?`<img src="${esc(f.img)}" data-emo="${esc(emoOf(f))}" alt="">`:esc(emoOf(f));
   $$('#emos button').forEach(b=>b.classList.toggle('on',!pdImg&&b.dataset.pick===emoOf(f)))}
-async function setImgBlob(blob){
+async function imgData(blob){
   try{const bmp=await createImageBitmap(blob),S=160,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(bmp.width,bmp.height);
-    g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);pdImg=c.toDataURL('image/jpeg',.78);pdEmo='';showImg();toast('Bild übernommen')}
-  catch(x){toast('Bild konnte nicht gelesen werden')}
+    g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,S,S);return c.toDataURL('image/jpeg',.78)}
+  catch(x){toast('Bild konnte nicht gelesen werden');return''}
 }
+async function setImgBlob(blob){const u=await imgData(blob);if(u){pdImg=u;pdEmo='';showImg();toast('Bild übernommen')}}
 $('#imgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setImgBlob(f)});
 $('#imgClear').addEventListener('click',()=>{pdImg='';pdEmo='';showImg()});
 $('#imgPaste').addEventListener('click',async()=>{
@@ -1737,8 +1773,8 @@ const fileBase=()=>((race?race.name:'backyard').replace(/[^\wäöüÄÖÜ-]+/g,'
 function download(name,text,type){const b=new Blob(['﻿'+text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const cq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 function lapsCSV(){
-  const head=['runde','start','ankunft','rundenzeit_min','pause_min','gps_km','gegangen_prozent',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','schmerz','fuesse','extras','essen','wuensche','crew_notizen','notiz'];
-  const rows=lapArr().map(l=>{const t=tot(l.items),tr=trks['L'+l.n],wk=tr?walked(tr):null;return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',tr?tr.km:'',wk!=null?Math.round(wk*100):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),Object.entries(l.pain||{}).map(([z,v])=>bzName(z)+' '+v).join('; '),(l.feet||[]).map(ftName).join('; '),Object.entries(l.hlp||{}).map(([k,v])=>k+': '+(Array.isArray(v)?v.join('/'):v)).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
+  const head=['runde','start','ankunft','rundenzeit_min','pause_min','gps_km','gegangen_prozent',...NUT.map(([k])=>k),...Q.map(([k])=>k),'symptome','schmerz','fuesse','schuh','socken_neu','extras','essen','wuensche','crew_notizen','notiz'];
+  const rows=lapArr().map(l=>{const t=tot(l.items),tr=trks['L'+l.n],wk=tr?walked(tr):null;return[l.n,hm(ls(l.n)),l.fin?hm(l.fin):'',l.fin?(lt(l)/60000).toFixed(1):'',l.fin?(pauseOf(race,l)/60000).toFixed(1):'',tr?tr.km:'',wk!=null?Math.round(wk*100):'',...NUT.map(([k])=>Math.round(t[k])),...Q.map(([k])=>l.sc&&l.sc[k]||''),(l.sym||[]).join('; '),Object.entries(l.pain||{}).map(([z,v])=>bzName(z)+' '+v).join('; '),(l.feet||[]).map(ftName).join('; '),(shoeAt(l.n)||{}).name||'',sockAt(l.n)?'ja':'',Object.entries(l.hlp||{}).map(([k,v])=>k+': '+(Array.isArray(v)?v.join('/'):v)).join('; '),(l.items||[]).map(i=>(i.q>1?i.q+'x ':'')+i.name+(i.t?' '+hm(i.t):'')).join('; '),wishesOf(l.n).join('; '),notesOf(l.n).join('; '),l.note||''].map(cq).join(',')});
   return[head.join(','),...rows].join('\n');
 }
 function logCSV(){
@@ -1753,7 +1789,7 @@ function logCSV(){
 }
 $('#xLaps').addEventListener('click',()=>download(fileBase()+'_runden.csv',lapsCSV(),'text/csv'));
 $('#xLog').addEventListener('click',()=>download(fileBase()+'_zeitachse.csv',logCSV(),'text/csv'));
-$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,trks,foods,plan,pack},null,1),'application/json'));
+$('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,trks,gear,foods,shoes,plan,pack},null,1),'application/json'));
 $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.value=txt;navigator.clipboard.writeText(txt).then(()=>toast('CSV kopiert'),()=>{o.hidden=false;o.select();toast('Bitte manuell kopieren')})});
 
 /* ===== Einstellungen, Glocke, Nickerchen, Briefe, Essen-Kompass ===== */
@@ -1896,15 +1932,122 @@ function trendHTML(){const a=lapArr();if(!a.length)return'<div class="empty">Noc
   if(dn.length)h+=`<p style="margin:12px 0 0">😴 Geschlafen: <b>${hmDur(dn.reduce((s,x)=>s+x.end-x.start,0))}</b> in ${dn.length} ${dn.length===1?'Nickerchen':'Nickerchen'} (${dn.map(x=>hm(x.start)).join(', ')})</p>`;
   return h}
 
+/* ===== Schuh-Boxenstopp ===== */
+let shArm=null,shArmT=0,sdImg='',sdEmo='👟',sdV={};
+const SH_EMO=['👟','🥾','⚡','🌙','🌧️','🏔️','🐢','🚀'],TL=['🟢','🟡','🔴'];
+const SHO=[['cush','Dämpfung (1 hart … 5 weich)',[[1,'1 hart'],[2,'2'],[3,'3'],[4,'4'],[5,'5 weich']]],['grip','Grip (Profil)',[[1,'1 wenig'],[2,'2'],[3,'3'],[4,'4'],[5,'5 viel']]],['size','Grösse',[['n','normal'],['h','+½ Nummer'],['w','weit']]],['wet','Bei Nässe',[['n','normal'],['d','trocknet schnell'],['wp','wasserdicht']]],['tested','Im Training getestet?',[[1,'ja'],[0,'nein']]],['start','Startschuh?',[[1,'ja'],[0,'nein']]]];
+const shById=id=>shoes.find(s=>s.id===id);
+const shIco=s=>ico({img:s&&s.img,emo:s&&s.emo||'👟',name:s&&s.name});
+const shEv=()=>gear.filter(g=>g&&g.id!=='state'&&g.t).sort((a,b)=>a.t-b.t);
+const startShoe=()=>shoes.find(s=>+s.start)||shoes[0]||null;
+const nextLapNo=()=>{const c=cur();if(c<1)return 1;const L=laps['L'+c];return L&&L.fin?c+1:c};
+const hasDrop=s=>s&&s.drop!=null&&s.drop!=='';
+function shoeAt(n){let id=null;shEv().forEach(e=>{if(e.shoe&&e.lap<=n)id=e.shoe});return id?shById(id)||{id,name:'(gelöscht)'}:startShoe()}
+const sockAt=n=>shEv().some(e=>e.socks&&e.lap===n);
+const blistered=l=>(l.sym||[]).includes('Blasen')||(l.feet||[]).length>0;
+const shSum=s=>[s.cush?'Dämpfung '+s.cush+'/5':'',hasDrop(s)?'Drop '+s.drop+' mm':'',s.grip?'Grip '+s.grip+'/5':'',{h:'+½ Nummer',w:'weit'}[s.size]||'',{d:'trocknet schnell',wp:'wasserdicht'}[s.wet]||'',+s.km?Math.round(s.km)+' km':'',s.tested===0?'nicht getestet':''].filter(Boolean).join(' · ');
+function isNight(t){const lc=myLoc(),ss=sunset(t,lc[0],lc[1]),sp=sunset(t-864e5,lc[0],lc[1]);return!!((ss&&t>ss)||(sp&&t<sp+9*H))}
+function shCtx(){
+  const a=lapArr(),top=a.length?a[a.length-1].n:0,rl=a.filter(l=>l.n>=top-1);
+  const pv=re=>Math.max(0,...rl.flatMap(l=>Object.entries(l.pain||{}).filter(([z])=>re.test(z)).map(([,v])=>+v||0)));
+  const n=nextLapNo(),mid=race?race.start+(n-.5)*H:Date.now(),el=running()?(Date.now()-race.start)/H:0,kf=pv(/^(knie|fuss)_/);
+  return{n,ach:pv(/^(achilles|wade)_/),kf,mx:pv(/./),late:el>=12||kf>=4,night:isNight(mid),wet:!!gstate.wet,wetT:gstate.wetT||Infinity,swT:(shEv().filter(e=>e.shoe&&e.lap<=n).pop()||{}).t||0,swell:!!gstate.swell,
+    bl:new Set(a.filter(l=>l.n>=top-2&&blistered(l)).map(l=>(shoeAt(l.n)||{}).id))};
+}
+function shEval(s,C,cs){
+  let lv=0;const bad=[],good=[],w=(l,t)=>{lv=Math.max(lv,l);bad.push([l,t])},isCur=!!cs&&s.id===cs.id;
+  if(C.ach>=4&&hasDrop(s)&&hasDrop(cs)){if(+s.drop<+cs.drop)w(2,'Weniger Sprengung belastet Wade/Achilles mehr');else good.push(isCur?'Sprengung ok für Wade/Achilles':'gleich viel oder mehr Sprengung: schont Wade/Achilles eher')}
+  if(C.wet){if(s.wet==='wp'||(!isCur&&s.wet==='d'))good.push(s.wet==='wp'?'wasserdicht':'trocknet schnell');else if(isCur&&!(C.swT>C.wetT))w(1,'Nass: Wechsel mit frischen Socken')}
+  if(C.swell){if((s.size||'n')==='n')w(1,'Füsse geschwollen: kann zu eng werden');else good.push('mehr Platz für geschwollene Füsse')}
+  else if(s.size==='h')w(1,'Halbe Nummer grösser: kann ohne Schwellung rutschen');
+  if(C.night&&s.grip){if(+s.grip<=2)w(2,'Wenig Grip für die Nacht');else if(+s.grip>=4)good.push('guter Grip in der Nacht')}
+  if(C.late&&s.cush){const c=+s.cush;if(c===4)good.push('mehr Dämpfung für müde Beine');else if(c===5)w(1,'Sehr weich: kann mit müden Beinen instabil sein');else if(c<=2)w(1,'Wenig Dämpfung für müde Beine')}
+  if(C.bl.has(s.id))w(1,'Blase in diesem Schuh: anderer Schuh = andere Reibungspunkte');
+  if(+s.km>700)w(1,'Schon '+Math.round(s.km)+' km gelaufen');
+  if(s.tested===0)w(1,'Nicht im Training getestet: nichts Neues am Renntag');
+  bad.sort((x,y)=>y[0]-x[0]);
+  return{s,lv,good,isCur,why:bad.length?bad[0][1]:good[0]?good[0][0].toUpperCase()+good[0].slice(1):isCur?'Kein Grund zu wechseln':'Bereit als Alternative'};
+}
+function shoeCardHTML(){
+  if(!race)return'';
+  let h='<h3>👟 Schuh-Boxenstopp</h3>';
+  if(!shoes.length)return h+'<div class="empty">Noch keine Schuhe erfasst. <a href="#schuhe">Schuhe eintragen</a></div>';
+  const C=shCtx(),cs=shoeAt(C.n),ev=shoes.map(s=>shEval(s,C,cs)),ce=cs?ev.find(e=>e.s.id===cs.id)||shEval(cs,C,cs):null;
+  const sw=shEv().filter(e=>e.shoe&&e.lap<=C.n).pop(),since=sw?sw.lap:1,nr=lapArr().filter(l=>l.fin&&l.n>=since&&l.n<C.n).length;
+  const sk=shEv().filter(e=>e.socks).pop();
+  if(C.mx>=8)h+='<div class="hint red">Starker Schmerz: zuerst Crew/Sanität prüfen, nicht nur Schuh wechseln.</div>';
+  if(cs)h+=`<div class="shnow">${shIco(cs)}<div>Jetzt: ${esc(cs.name)}<small>${TL[ce.lv]} seit Runde ${since} · ${nr} ${nr===1?'Runde':'Runden'} gelaufen${sk?' · 🧦 frisch ab Runde '+sk.lap:''}</small></div></div>`;
+  if(ce){let r;
+    if(!ce.lv)r=`Empfehlung: ${cs.name} behalten – ${ce.why}`;
+    else{const alt=ev.filter(e=>!e.isCur).sort((a,b)=>a.lv-b.lv||b.good.length-a.good.length)[0];
+      r=alt&&alt.lv<ce.lv?`Empfehlung: ${alt.s.name}${C.wet?' + frische Socken':''} – ${alt.good[0]||'weniger Warnzeichen als '+cs.name}`:`Empfehlung: ${cs.name} behalten${C.wet?' + frische Socken':''} – ${ce.why} (kein besserer Schuh erfasst)`}
+    h+=`<div class="shrec">${esc(r)}</div>`}
+  const s=Math.max(1,cur()),nx=race.start+s*H,lc=myLoc(),ss=running()?sunset(nx,lc[0],lc[1]):null;
+  if(ss&&nx+H>ss-10*60e3&&nx<ss+30*60e3){const dn=((prep['S'+s]||{}).done||{}).night_Schuh,ns=[...shoes].sort((a,b)=>(+b.grip||0)-(+a.grip||0))[0];
+    h+=`<div class="sugg">🔦 Bald dunkel: Nachtschuh${ns&&ns.grip?' ('+esc(ns.name)+')':''} + frische Socken bereitlegen?<div style="margin-top:8px"><button class="pi${dn?' ok':''}" data-prep="night_Schuh">${dn?'✓':'○'} Bereitgelegt</button></div></div>`}
+  const armed=id=>shArm===id&&Date.now()-shArmT<5000;
+  h+=`<div class="shg">${ev.map(e=>`<button class="tile${e.isCur?' cur':''}${armed(e.s.id)?' armed':''}" data-shw="${esc(e.s.id)}">${shIco(e.s)}<span><b>${TL[e.lv]} ${esc(e.s.name)}</b><small>${armed(e.s.id)?'Nochmals tippen = wechseln':(e.isCur?'trägt er jetzt · ':'')+esc(e.why)}</small></span></button>`).join('')}</div>`;
+  h+=`<div class="shtg"><button data-sock="1">🧦 Socken neu</button><button data-gt="wet" class="${C.wet?'on':''}" aria-pressed="${C.wet}">🌧️ Nass</button><button data-gt="swell" class="${C.swell?'on':''}" aria-pressed="${C.swell}">🦶 Füsse geschwollen</button></div>`;
+  const le=shEv().pop();
+  h+=`<p class="mute small" style="margin:10px 0 0">${C.night?'🌙 Nacht · ':''}Ampel = Hinweis, keine medizinische Beratung. ${le?`<button class="lnk" data-shundo="1">Letzten Eintrag löschen</button> · `:''}<a href="#schuhe">Schuhe bearbeiten</a></p>`;
+  return h;
+}
+function renderSchuhe(){
+  const a=[...shoes].sort((x,y)=>(+y.start||0)-(+x.start||0));
+  $('#shlist').innerHTML=a.length?a.map(s=>`<div class="frow">${shIco(s)}<div><b>${esc(s.name)}${+s.start?' · ⭐ Startschuh':''}</b><small>${esc(shSum(s))||'Noch keine Angaben'}</small></div><button data-she="${esc(s.id)}" aria-label="${esc(s.name)} bearbeiten">✎</button><button data-shd="${esc(s.id)}" class="warn" aria-label="${esc(s.name)} löschen">✕</button></div>`).join(''):'<div class="empty">Noch keine Schuhe. Tippe auf «Schuh hinzufügen».</div>';
+}
+function shoeStatHTML(){
+  const by={};lapArr().filter(l=>l.fin).forEach(l=>{const s=shoeAt(l.n);if(!s)return;const o=by[s.id]||(by[s.id]={s,n:0,t:[],b:[],bl:0});o.n++;o.t.push(lt(l));if(l.sc&&l.sc.body)o.b.push(+l.sc.body);if(blistered(l))o.bl++});
+  const r=Object.values(by);if(!r.length)return'';const mx=Math.max(...r.map(x=>x.n));
+  return`<div class="bars">${r.map(o=>`<div class="bar w"><span>${esc(o.s.emo||'👟')} ${esc(o.s.name)}</span><i style="width:${(o.n/mx*100).toFixed(1)}%"></i><span>${o.n} R</span></div>`).join('')}</div>
+  <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Schuh</th><th>Runden</th><th>Ø Runde</th><th>Ø Körper</th><th>Blasen</th></tr></thead><tbody>${r.map(o=>{const b=avg(o.b);return`<tr><td style="text-align:left">${esc(o.s.name)}</td><td>${o.n}</td><td>${mins(avg(o.t))}</td><td>${b==null?'–':b.toFixed(1)}</td><td>${o.bl}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function gEv(o){const ev={id:uid('g'),t:Date.now(),lap:nextLapNo(),...o};gear=[...gear,ev];put(`races/${rid}/gear/${ev.id}`,ev);render();return ev}
+function openShoe(s){
+  sdV=s?{...s}:{tested:1,start:shoes.length?0:1};$('#sdT').textContent=s?'Schuh bearbeiten':'Neuer Schuh';
+  $('#sName').value=s?s.name:'';$('#sDrop').value=hasDrop(s)?s.drop:'';$('#sKm').value=s&&+s.km?s.km:'';
+  sdImg=s&&s.img||'';sdEmo=s&&s.emo||'👟';sdDraw();$('#sd').showModal();
+}
+function sdDraw(){
+  $('#sImg').innerHTML=sdImg?`<img src="${esc(sdImg)}" alt="">`:esc(sdEmo);
+  $('#sEmos').innerHTML=SH_EMO.map(e=>`<button type="button" data-semo="${e}" class="${!sdImg&&e===sdEmo?'on':''}" aria-label="Symbol ${e}">${e}</button>`).join('');
+  $('#sOpts').innerHTML=SHO.map(([k,l,o])=>`<div class="sopt"><span>${l}</span><div class="syms big">${o.map(([v,t])=>`<button type="button" data-sopt="${k}" data-v="${v}" class="${sdV[k]!=null&&String(sdV[k])===String(v)?'on':''}">${t}</button>`).join('')}</div></div>`).join('');
+}
+$('#sdX').addEventListener('click',()=>$('#sd').close());
+$('#sFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f){const u=await imgData(f);if(u){sdImg=u;sdDraw()}}});
+$('#sImgX').addEventListener('click',()=>{sdImg='';sdDraw()});
+$('#sSave').addEventListener('click',()=>{
+  const name=$('#sName').value.trim();if(!name){toast('Name fehlt');$('#sName').focus();return}
+  const dv=$('#sDrop').value,s={id:sdV.id||uid('s'),name,emo:sdEmo,img:sdImg,cush:+sdV.cush||0,grip:+sdV.grip||0,size:sdV.size||'n',wet:sdV.wet||'n',tested:sdV.tested==null?1:+sdV.tested,start:+sdV.start?1:0,drop:dv===''?null:Math.max(0,+dv),km:Math.max(0,+$('#sKm').value||0)};
+  if(s.start)shoes.filter(x=>x.id!==s.id&&+x.start).forEach(x=>put('shoes/'+x.id,{...x,start:0}));
+  put('shoes/'+s.id,s);shoes=[...shoes.filter(x=>x.id!==s.id),s];$('#sd').close();toast('Schuh gespeichert');render();
+});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-shw],[data-sock],[data-gt],[data-shundo],[data-shnew],[data-she],[data-shd],[data-sopt],[data-semo]');if(!t)return;const d=t.dataset;
+  if(d.shnew)openShoe(null);
+  else if(d.she){const s=shById(d.she);if(s)openShoe(s)}
+  else if(d.shd){if(arm(t,'Sicher?'))B.del('shoes/'+d.shd)}
+  else if(d.sopt){sdV[d.sopt]=/^\d+$/.test(d.v)?+d.v:d.v;sdDraw()}
+  else if(d.semo){sdEmo=d.semo;sdImg='';sdDraw()}
+  else if(!rid)toast('Kein Rennen aktiv');
+  else if(d.shw){const cs=shoeAt(nextLapNo()),s=shById(d.shw);if(!s)return;if(cs&&cs.id===s.id){toast('Diesen Schuh trägt er schon');return}
+    if(shArm!==s.id||Date.now()-shArmT>=5000){shArm=s.id;shArmT=Date.now();render();setTimeout(()=>{if(shArm===s.id&&Date.now()-shArmT>=5000){shArm=null;render()}},5050);return}
+    shArm=null;const ev=gEv({shoe:s.id});toast('👟 Gewechselt: '+s.name+' ab Runde '+ev.lap)}
+  else if(d.sock){const ev=gEv({socks:1});toast('🧦 Socken neu ab Runde '+ev.lap)}
+  else if(d.gt){const o={...gstate,id:'state'};o[d.gt]=!o[d.gt];if(o[d.gt])o[d.gt+'T']=Date.now();gstate=o;put(`races/${rid}/gear/state`,o);render()}
+  else if(d.shundo){const l=shEv().pop();if(l&&arm(t,'Sicher? Nochmals tippen')){gear=gear.filter(g=>g.id!==l.id);B.del(`races/${rid}/gear/${l.id}`);render();toast('Gelöscht')}}
+});
+
 /* boot */
 function watchRace(id){
   if(gps&&id!==rid)gpsToggle();
-  subs.forEach(unsub);subs=[];naps=[];laps={};msgs=[];prep={};trks={};live=null;sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;mapFit='';
+  subs.forEach(unsub);subs=[];naps=[];gear=[];gstate={};shArm=null;laps={};msgs=[];prep={};trks={};live=null;sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;mapFit='';
   if(!id){render();return}
   subs.push(B.coll(`races/${id}/laps`,a=>{laps={};a.forEach(l=>{if(l&&l.n)laps['L'+l.n]=l});render()}));
   subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);checkNew();render()}));
   subs.push(B.coll(`races/${id}/prep`,a=>{prep={};a.forEach(p=>{if(p&&p.n)prep['S'+p.n]=p});render()}));
   subs.push(B.coll(`races/${id}/trk`,a=>{trks={};a.forEach(t=>{if(t&&t.n)trks['L'+t.n]=t});if(view==='auswertung'||$('#lp').open)render()}));
+  subs.push(B.coll(`races/${id}/gear`,a=>{gear=a.filter(Boolean);gstate=gear.find(g=>g.id==='state')||{};render()}));
   subs.push(B.coll(`races/${id}/naps`,a=>{naps=a.filter(Boolean).sort((x,y)=>x.start-y.start);render()}));
   subs.push(B.doc(`races/${id}/live/now`,d=>{live=d;if(view==='crew'||view==='strecke')render()}));
 }
@@ -1913,6 +2056,7 @@ function start(b,local){
   if(!local){const net=()=>{const bn=$('#banner');bn.hidden=navigator.onLine;bn.textContent='Kein Netz: Eingaben sind gespeichert und werden synchronisiert, sobald wieder Netz da ist.';chrome()};
     window.addEventListener('online',net);window.addEventListener('offline',net);net()}
   B.coll('foods',a=>{foods=a.filter(Boolean).sort((x,y)=>x.name.localeCompare(y.name,'de'));render()});
+  B.coll('shoes',a=>{shoes=a.filter(Boolean).sort((x,y)=>String(x.name).localeCompare(y.name,'de'));render()});
   B.coll('plan',a=>{plan=a.filter(Boolean);render()});
   B.coll('pack',a=>{pack=a.filter(Boolean);render()});
   B.coll('races',a=>{races=a.filter(Boolean);race=races.find(r=>r.id===rid)||null;render()});
