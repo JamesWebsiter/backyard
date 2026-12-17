@@ -82,6 +82,11 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(
 .hsub{color:#d6ebdf}
 .hbig{font:800 clamp(52px,13vw,88px)/1 "Barlow Condensed",sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
 .hbtn{display:inline-flex;margin-top:14px;background:#fff;color:#0f3a2a;font-weight:700;padding:11px 18px;border-radius:99px;text-decoration:none}
+button.hbtn{border:0;font-size:inherit;min-height:0}
+.hbtn.ghost{background:transparent;color:#fff;border:1.5px solid rgb(255 255 255/.6);margin-left:8px}
+.fbq{margin:18px 0 0}.fbq>b{display:block;margin-bottom:8px}.fbq textarea{width:100%}
+.fbsum p{margin:6px 0}
+#fb .fbfoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin:16px 0 0;border-top:1px solid var(--line,#e3e6ea)}
 .hprog{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
 .hprog b{font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:0}
 .pbar{height:8px;border-radius:99px;background:rgb(255 255 255/.25);margin-top:10px;overflow:hidden}
@@ -321,7 +326,7 @@ dialog .in{padding:20px}
       <details class="card"><summary>Nachricht an Läufer</summary><div><form class="msgf tform"><input maxlength="120" placeholder="z.B. Frische Socken beim nächsten Stopp" aria-label="Nachricht an Läufer"><button>Senden</button></form><div class="tlist"></div></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
       <details class="card"><summary>Letzte Runden</summary><div><div class="scroll"><table id="mini"></table></div></div></details>
-      <div class="btns"><button id="endBtn" class="warn">Rennen beenden</button></div>
+      <div class="btns"><button id="endBtn" class="warn" data-end>Rennen beenden</button></div>
     </div>
   </div>
 </section>
@@ -345,6 +350,7 @@ dialog .in{padding:20px}
   </div>
   <h3>Gesendet in dieser Runde</h3>
   <div id="sent"></div>
+  <div class="card" style="margin-top:18px"><p class="mute small" style="margin-top:0">Fertig? Wenn du nicht mehr startest, hier beenden. Danach kommen ein paar freiwillige Fragen.</p><button class="warn endB" data-end style="width:100%">Rennen beenden</button></div>
 </section>
 
 <section id="v-crew" class="view">
@@ -384,6 +390,7 @@ dialog .in{padding:20px}
 <section id="v-auswertung" class="view">
   <div class="card"><h3>Gesamt</h3><div id="tot" class="sums"></div><div id="perh" class="sums"></div>
   <p class="mute small">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p></div>
+  <div class="card" id="fbCard" hidden><h3>Abschluss-Fragebogen</h3><div id="fbSum" class="fbsum"></div><div class="btns"><button data-fbopen class="pri" id="fbOpen">Ausfüllen</button></div></div>
   <div class="card"><h3>Gefühl über die Runden</h3><svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg></div>
   <div class="card"><h3>Rundenzeiten</h3><p class="mute small" style="margin-top:0">Tippe auf eine Runde für alle Details.</p><div id="bars" class="bars"></div></div>
   <div class="card"><h3>Wünsche von der Strecke</h3><div id="wbars" class="bars"></div></div>
@@ -442,7 +449,7 @@ dialog .in{padding:20px}
 </main>
 
 <nav id="tabbar" aria-label="Hauptmenü">
-  <a href="#home" data-g="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#home" data-g="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 9h19z"/><path d="M2.5 9v1.6q1.6 1.2 3.2 0 1.6 1.2 3.2 0 1.55 1.2 3.1 0 1.55 1.2 3.1 0 1.6 1.2 3.2 0 1.6 1.2 3.2 0V9"/><path d="M4 10.8V21M20 10.8V21M2.5 21h4M17.5 21h4"/></svg>Home</a>
   <a href="#zelt" data-g="race"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 7l1.5-1.5"/></svg>Rennen<em class="badge" id="tbBadge"></em></a>
   <a href="#produkte" data-g="prod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5c-1.6-1.2-5.3-1.6-6.8 1.4-1.4 2.8-.3 7.4 2.1 10.2 1.9 2.2 3.4 1.9 4.7 1.2 1.3.7 2.8 1 4.7-1.2 2.4-2.8 3.5-7.4 2.1-10.2-1.5-3-5.2-2.6-6.8-1.4z"/><path d="M12 7.5c0-2.2 1-3.8 3.2-4.5"/></svg>Produkte</a>
   <a href="#team" data-g="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.2-5.6 6.5-5.6s6 2 6.5 5.6"/><path d="M16 4.7a3.4 3.4 0 0 1 0 6.6M18 14.7c2 .6 3.3 2.5 3.5 5.3"/></svg>Team</a>
@@ -483,6 +490,15 @@ dialog .in{padding:20px}
   <div class="in">
     <div class="dhead"><button type="button" id="lpPrev" aria-label="Vorherige Runde">‹</button><h2 id="lpT">Runde</h2><button type="button" id="lpNext" aria-label="Nächste Runde">›</button><button type="button" id="lpX">Schliessen</button></div>
     <div id="lpB"></div>
+  </div>
+</dialog>
+
+<dialog id="fb">
+  <div class="in">
+    <div class="dhead"><h2>Geschafft – kurzer Rückblick</h2></div>
+    <p class="mute">Alles freiwillig: Lass leer, was du nicht beantworten magst. Die Crew kann es auch für dich ausfüllen, oder ihr ergänzt es später unter Auswertung.</p>
+    <div id="fbB"></div>
+    <div class="btns fbfoot"><button type="button" id="fbSave" class="pri">Fertig</button><button type="button" id="fbSkip">Überspringen</button></div>
   </div>
 </dialog>
 
@@ -605,6 +621,8 @@ const leftOf=f=>race&&+f.stock>0?+f.stock-used(f.id):null;
 const applies=(r,n)=>{const f=Math.max(1,+r.from||1),e=Math.max(1,+r.every||1);return n>=f&&(n-f)%e===0&&(!(+r.to)||n<=+r.to)};
 const ruleTxt=r=>{const f=+r.from||1,e=+r.every||1;return(e===1?'jede Runde':'alle '+e+' Runden')+(f>1?' ab Runde '+f:'')+(+r.to?' bis Runde '+r.to:'')};
 const loopKm=()=>race&&+race.km||6.706;
+let endArm=0;const endArmed=()=>Date.now()-endArm<4000;
+const endWord=()=>race&&(race.test||/^Testlauf/.test(race.name||''))?'Testlauf':'Rennen';
 const okUrl=u=>/^https:\/\/\S+$/i.test(String(u||'').trim());
 function renderLiveLink(){const a=$('#liveLink'),u=race&&okUrl(race.live)?race.live.trim():'';a.hidden=!u;if(u)a.href=u}
 
@@ -708,9 +726,9 @@ function renderHero(){
   const r=race,now=Date.now();let h;
   const date=r?new Date(r.start).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
   if(!r)h=`<span class="kick">Willkommen</span><b class="hname">Backyard Ultra</b><p class="hsub">Lege zuerst dein Rennen an. Danach führt dich die App Schritt für Schritt durch die Vorbereitung.</p><a class="hbtn" href="#rennen">Rennen anlegen</a>`;
-  else if(r.end)h=`<span class="kick">Rennen beendet</span><b class="hname">${esc(r.name)}</b><span class="hsub">${esc(date)}</span><div class="hbig">${r.loops||0} Runden</div><span class="hsub">${((r.loops||0)*loopKm()).toFixed(1)} km</span><br><a class="hbtn" href="#auswertung">Zur Auswertung</a>`;
+  else if(r.end)h=`<span class="kick">${endWord()} beendet</span><b class="hname">${esc(r.name)}</b><span class="hsub">${esc(date)}</span><div class="hbig">${r.loops||0} Runden</div><span class="hsub">${((r.loops||0)*loopKm()).toFixed(1)} km</span><br><a class="hbtn" href="#auswertung">Zur Auswertung</a>`;
   else if(now<r.start){const d=r.start-now,days=Math.ceil(d/864e5);h=`<span class="kick">Nächstes Rennen</span><b class="hname">${esc(r.name)}</b><span class="hsub">${esc(date)} · ${esc(hm(r.start))} Uhr</span><div class="hbig">${d>2*864e5?'noch '+days+' Tage':dur(d)}</div>`}
-  else h=`<span class="kick">Läuft gerade</span><b class="hname">${esc(r.name)}</b><div class="hbig">Runde ${cur()}</div><a class="hbtn" href="#zelt">Zum Rennen</a>`;
+  else h=`<span class="kick">Läuft gerade</span><b class="hname">${esc(r.name)}</b><div class="hbig">Runde ${cur()}</div><a class="hbtn" href="#zelt">Zum Rennen</a><button class="hbtn ghost endB" data-end>${endArmed()?'Sicher? Nochmals tippen':endWord()+' beenden'}</button>`;
   const st=steps(),dn=st.filter(s=>s.ok).length;
   h+=`<div class="hprog"><span>Vorbereitung</span><b>${dn}/${st.length}</b></div><div class="pbar"><i style="width:${dn/st.length*100}%"></i></div>`;
   $('#hero').innerHTML=h;
@@ -804,9 +822,10 @@ function renderZelt(){
   $('#mini').innerHTML=lst.length?`<thead><tr><th>Runde</th><th>Zeit</th><th>Pause</th>${Q.map(([,l])=>`<th>${l}</th>`).join('')}<th>kcal</th></tr></thead><tbody>`+
     lst.map(l=>`<tr><td><button class="lnk" data-lp="${l.n}">${l.n}</button></td><td>${l.fin?mins(lt(l)):'–'}</td><td>${l.fin?mins(pauseOf(race,l)):'–'}</td>${Q.map(([k])=>`<td>${l.sc&&l.sc[k]?esc(l.sc[k]):'–'}</td>`).join('')}<td>${Math.round(tot(l.items).kcal)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="mute">Noch keine Runden.</td></tr></tbody>';
-  const eb=$('#endBtn');if(!eb.dataset.arm)eb.textContent=race.end?'Rennen fortsetzen (Ende rückgängig)':'Rennen beenden (nicht mehr gestartet)';
+  const eb=$('#endBtn');if(!endArmed())eb.textContent=race.end?endWord()+' fortsetzen (Ende rückgängig)':endWord()+' beenden (nicht mehr gestartet)';
 }
 function renderStrecke(){
+  $$('#v-strecke [data-end]').forEach(b=>{b.closest('.card').hidden=!race||Date.now()<race.start;if(!endArmed())b.textContent=race&&race.end?endWord()+' fortsetzen (Ende rückgängig)':endWord()+' beenden'});
   $('#liveCur').innerHTML=race&&okUrl(race.live)?`Gespeichert: <a href="${esc(race.live)}" target="_blank" rel="noopener noreferrer">Live-Karte öffnen</a> · Für einen neuen Link einfach den neuen einfügen.`:'Noch kein Link gespeichert.';
   const tr=toRun().filter(m=>!m.done);
   $('#torun').innerHTML=tr.map(m=>`<div class="msg torun"><div><small>Von der Crew · ${esc(hm(m.t))}</small><b>${esc(m.text)}</b></div><button data-done="${esc(m.id)}">Gelesen</button></div>`).join('');
@@ -966,6 +985,7 @@ function renderCmp(){
 function renderStats(){
   const a=lapArr(),all=tot(a.flatMap(l=>l.items||[])),done=a.filter(l=>l.fin).length;
   $('#tot').innerHTML=tiles(all,NUT.map(x=>x[0]));
+  const fc=$('#fbCard');fc.hidden=!(race&&(race.end||race.fb));if(!fc.hidden){$('#fbSum').innerHTML=fbSumHTML(race.fb);$('#fbOpen').textContent=fbEmpty(race.fb)?'Ausfüllen':'Bearbeiten'}
   $('#perh').innerHTML=MAIN.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`}).join('');
   $('#bars').innerHTML=barsHTML();
   $('#wbars').innerHTML=countBars(msgs.filter(isRunner).map(m=>m.text))||'<div class="empty">Noch keine Wünsche gesendet.</div>';
@@ -1080,14 +1100,51 @@ $('#inBtn').addEventListener('click',e=>{
     delete b.dataset.arm;const o={...L};delete o.fin;saveLap(o);bumpLoops();toast('Ankunft gelöscht');return}
   sel=null;saveLap({...L,fin:Date.now()});bumpLoops();toast('Runde '+c+' in '+mins(Date.now()-ls(c)));
 });
-$('#endBtn').addEventListener('click',e=>{
-  const b=e.currentTarget;if(!race)return;
-  if(race.end){const r={...race};delete r.end;delete r.endLap;put('races/'+r.id,r);race=r;toast('Rennen läuft weiter');render();return}
-  if(!arm(b,'Sicher? Nochmals tippen zum Beenden'))return;delete b.dataset.arm;
+function endClick(b){
+  if(!race)return;
+  if(race.end){const r={...race};delete r.end;delete r.endLap;put('races/'+r.id,r);race=r;toast(endWord()+' läuft weiter');render();return}
+  if(Date.now()<race.start){toast(endWord()+' hat noch nicht begonnen');return}
+  if(!endArmed()){endArm=Date.now();$$('[data-end]').forEach(x=>x.textContent='Sicher? Nochmals tippen');setTimeout(render,4100);return}endArm=0;
   const dn=lapArr().filter(l=>l.fin),endLap=dn.length?dn[dn.length-1].n:0;
   if(gps)gpsToggle();
-  race={...race,end:Date.now(),endLap,loops:dn.length};put('races/'+race.id,race);toast('Rennen beendet: '+dn.length+' Runden');render();
-});
+  race={...race,end:Date.now(),endLap,loops:dn.length};put('races/'+race.id,race);toast(endWord()+' beendet: '+dn.length+' Runden');render();openFb();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(b){e.preventDefault();endClick(b)}const o=e.target.closest('[data-fbopen]');if(o)openFb()});
+
+/* Abschluss-Fragebogen: alles freiwillig */
+const FBQ=[
+ {k:'why',t:'Was war der Hauptgrund fürs Aufhören?',ty:'chips',multi:1,o:['Schmerzen','Verletzung','Krämpfe / Muskeln','Magen / Übelkeit','Müde / Schlaf','Kopf / Motivation','Zeit nicht mehr geschafft','Füsse / Blasen','Hitze / Kälte','Geplantes Ende (Test)','Letzter Läufer – gewonnen']},
+ {k:'whyTxt',t:'In eigenen Worten',ty:'text',ph:'z.B. Knie links ab Runde 14, ging nicht mehr unter 60 Minuten'},
+ {k:'pain',t:'Wo tat es weh?',ty:'chips',multi:1,o:['Füsse','Zehen','Achillessehne','Waden','Schienbein','Knie','Oberschenkel','Hüfte','Rücken','Schultern / Nacken','Magen','Nichts']},
+ {k:'body',t:'Körper jetzt (1 = am Ende, 10 = frisch)',ty:'ten'},
+ {k:'head',t:'Kopf jetzt (1 = leer, 10 = super)',ty:'ten'},
+ {k:'more',t:'Wäre noch mehr drin gewesen?',ty:'chips',o:['Ja','Vielleicht','Nein']},
+ {k:'food',t:'Essen & Trinken: was ging gut, was nicht?',ty:'text',ph:'z.B. Bouillon top, Gels ab Runde 10 nicht mehr'},
+ {k:'good',t:'Was lief gut?',ty:'text'},
+ {k:'next',t:'Was machst du nächstes Mal anders?',ty:'text'},
+ {k:'crew',t:'Was soll die Crew anders machen?',ty:'text'}];
+let fbD={};
+const fbEmpty=o=>!o||!FBQ.some(q=>{const v=o[q.k];return Array.isArray(v)?v.length:v});
+function fbRender(){
+  $('#fbB').innerHTML=FBQ.map(q=>{const v=fbD[q.k];
+    if(q.ty==='text')return`<div class="fbq"><b>${esc(q.t)}</b><textarea rows="2" data-fbt="${q.k}" placeholder="${esc(q.ph||'')}">${esc(v||'')}</textarea></div>`;
+    if(q.ty==='ten')return`<div class="fbq"><b>${esc(q.t)}</b><div class="ten">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-fbk="${q.k}" data-fbv="${n}" class="${v===n?'on':''}">${n}</button>`).join('')}</div></div>`;
+    const on=x=>q.multi?(v||[]).includes(x):v===x;
+    return`<div class="fbq"><b>${esc(q.t)}</b><div class="syms">${q.o.map(x=>`<button type="button" data-fbk="${q.k}" data-fbv="${esc(x)}" class="${on(x)?'on':''}">${esc(x)}</button>`).join('')}</div></div>`}).join('');
+}
+function openFb(){if(!race)return;fbD=JSON.parse(JSON.stringify(race.fb||{}));fbRender();const d=$('#fb');if(!d.open)d.showModal();d.querySelector('.in').scrollTop=0}
+function fbStore(){if(!race)return;$$('#fbB [data-fbt]').forEach(t=>{const s=t.value.trim();if(s)fbD[t.dataset.fbt]=s;else delete fbD[t.dataset.fbt]});
+  if(fbEmpty(fbD)&&!race.fb)return;race={...race,fb:{...fbD,t:Date.now()}};put('races/'+race.id,race)}
+$('#fbB').addEventListener('click',e=>{const b=e.target.closest('[data-fbk]');if(!b)return;const q=FBQ.find(x=>x.k===b.dataset.fbk),v=q.ty==='ten'?+b.dataset.fbv:b.dataset.fbv;
+  $$('#fbB [data-fbt]').forEach(t=>{fbD[t.dataset.fbt]=t.value});
+  if(q.multi){const s=new Set(fbD[q.k]||[]);s.has(v)?s.delete(v):s.add(v);fbD[q.k]=[...s]}else fbD[q.k]=fbD[q.k]===v?undefined:v;
+  if(fbD[q.k]===undefined)delete fbD[q.k];fbRender()});
+$('#fbSave').addEventListener('click',()=>{fbStore();$('#fb').close();toast('Gespeichert – danke!');location.hash='auswertung';render()});
+$('#fbSkip').addEventListener('click',()=>{fbStore();$('#fb').close();toast('Du kannst es später unter Auswertung ausfüllen');render()});
+$('#fb').addEventListener('cancel',()=>fbStore());
+function fbSumHTML(f){if(fbEmpty(f))return'<p class="mute">Noch nicht ausgefüllt. Alles freiwillig.</p>';
+  return FBQ.map(q=>{const v=f[q.k];if(v==null||v===''||(Array.isArray(v)&&!v.length))return'';return`<p><span class="mute">${esc(q.t.replace(/ \(.*\)$/,''))}:</span> <b>${esc(Array.isArray(v)?v.join(', '):String(v))}</b></p>`}).join('')}
+function fbText(f){return FBQ.map(q=>{const v=f&&f[q.k];return v==null||(Array.isArray(v)&&!v.length)?'':q.t.replace(/ \(.*\)$/,'')+': '+(Array.isArray(v)?v.join(', '):v)}).filter(Boolean).join(' | ')}
 $('#prevL').addEventListener('click',()=>{sel=Math.max(1,target()-1);render()});
 $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(),1)?null:t;render()});
 let nTimer;
@@ -1271,6 +1328,8 @@ function logCSV(){
   const ev=[],K={crew:'Crew-Notiz',half:'Halbzeit',torun:'An Läufer'};
   lapArr().forEach(l=>{if(l.fin)ev.push([l.fin,l.n,'Ankunft','Runde '+l.n+' in '+mins(lt(l)),{}]);(l.items||[]).forEach(i=>ev.push([i.t||l.fin||ls(l.n),l.n,'Essen',(i.q>1?i.q+'x ':'')+i.name,i]))});
   msgs.forEach(m=>ev.push([m.t,m.lap,K[m.kind]||'Wunsch',m.text,{}]));
+  if(race&&race.end)ev.push([race.end,race.endLap||0,'Ende',endWord()+' beendet nach '+(race.loops||0)+' Runden',{}]);
+  if(race&&race.fb&&!fbEmpty(race.fb))ev.push([race.fb.t||race.end||Date.now(),race.endLap||0,'Abschluss-Fragebogen',fbText(race.fb),{}]);
   ev.sort((a,b)=>a[0]-b[0]);
   const head=['datum','zeit','runde','typ','text',...NUT.map(([k])=>k)];
   return[head.join(','),...ev.map(([t,n,ty,tx,i])=>[new Date(t).toLocaleDateString('de-CH'),hm(t),n,ty,tx,...NUT.map(([k])=>i[k]!=null?Math.round((+i[k]||0)*(i.q||1)):'')].map(cq).join(','))].join('\n');
