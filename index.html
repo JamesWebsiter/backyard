@@ -1280,7 +1280,7 @@ document.addEventListener('submit',e=>{
   const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
   if(!race){toast('Kein Rennen aktiv');return}
   const torun=f.classList.contains('tform');
-  const m={id:uid('m'),t:Date.now(),text:v,kind:torun?'torun':'crew',lap:Math.max(1,cur()),done:!torun};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(torun)push('run','💬 Crew: '+v);inp.value='';render();toast(torun?'An Läufer gesendet':'Notiz gespeichert');
+  const m={id:uid('m'),t:Date.now(),text:v,kind:torun?'torun':'crew',lap:Math.max(1,cur()),done:!torun};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(torun)push('run','💬 Crew',v,{tag:'byu-'+m.id});inp.value='';render();toast(torun?'An Läufer gesendet':'Notiz gespeichert');
 });
 $('#inBtn').addEventListener('click',e=>{
   const b=e.currentTarget,c=cur();if(c<1||!running())return;const L=lapDoc(c);
@@ -1610,7 +1610,7 @@ $('#nextL').addEventListener('click',()=>{const t=target()+1;sel=t>Math.max(cur(
 let nTimer;
 $('#note').addEventListener('input',e=>{const n=target(),v=e.target.value;clearTimeout(nTimer);nTimer=setTimeout(()=>{if(rid)saveLap({...lapDoc(n),note:v})},600)});
 function send(text,kind){if(!race){toast('Kein Rennen aktiv');return}if(!running()){toast('Rennen läuft gerade nicht');return}const c=cur();
-  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(kind==='wish'||kind==='text')push('crew',(kind==='wish'?'🙋 Wunsch':'💬 Läufer')+' (Runde '+c+'): '+text);render();toast('Gesendet: '+text);return m}
+  const m={id:uid('m'),t:Date.now(),text,kind,lap:c,done:kind==='half'};mine.add(m.id);msgs.push(m);put(`races/${rid}/msgs/${m.id}`,m);if(kind==='wish'||kind==='text')push('crew',(kind==='wish'?'🙋 Wunsch':'💬 Läufer')+' · Runde '+c,text,{tag:'byu-'+m.id});render();toast('Gesendet: '+text);return m}
 $('#liveF').addEventListener('submit',e=>{e.preventDefault();const v=$('#liveIn').value.trim();if(!race){toast('Kein Rennen aktiv');return}if(!okUrl(v)){toast('Bitte den Link mit https:// einfügen');return}
   race={...race,live:v};put('races/'+race.id,race);$('#liveIn').value='';formRace=null;toast('Live-Link gespeichert – die Crew sieht ihn jetzt');render()});
 $('#halfBtn').addEventListener('click',()=>send('Halbe Runde','half'));
@@ -1804,7 +1804,7 @@ $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.val
 let naps=[],letters=[],BB=null,BCODE='',BRIEF_ON=false;
 const REF0={kh:[30,90],na:[300,600],wa:[400,800]};
 const REFK=[['kh','Kohlenhydrate','g'],['na','Natrium','mg'],['wa','Wasser','ml']];
-const normSet=d=>{const s=k=>d&&typeof d[k]==="string"?d[k]:"";return{napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})},push:!!(d&&d.push),tgTok:s("tgTok"),tgBot:s("tgBot"),tgCrew:s("tgCrew"),tgRun:s("tgRun"),tgNames:d&&d.tgNames&&typeof d.tgNames==="object"?d.tgNames:{}}};
+const normSet=d=>{return{napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})}}};
 let SET=normSet(null),CREW={members:[],note:''};
 const DEV=(()=>{const z={role:'',bell:false,notif:false,push:false};try{return{...z,...JSON.parse(localStorage.getItem('byu-dev')||'{}')}}catch(x){return z}})();
 const saveDev=()=>{try{localStorage.setItem('byu-dev',JSON.stringify(DEV))}catch(x){}};
@@ -1837,8 +1837,8 @@ function napHTML(){
   const wk=ns-SET.napLead*60e3,ok=wk-Date.now()>60e3;
   return`<h3>😴 Nickerchen</h3><button class="pri" data-nap="start" style="width:100%;min-height:54px"${ok?'':' disabled'}>Nickerchen starten</button><p class="mute small" style="margin:6px 0 0">${ok?`Wecker um ${hm(wk)}, ${SET.napLead} Min vor dem Start um ${hm(ns)}. Ändern unter ⚙️ Einstellungen.`:'Zu wenig Zeit bis zum nächsten Start.'}</p>`+sum}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-nap]');if(!t)return;if(!rid){toast('Kein Rennen aktiv');return}
-  if(t.dataset.nap==='start'){const ns=nextStart();if(!ns)return;const n={id:uid('n'),start:Date.now(),wake:ns-SET.napLead*60e3,next:ns,lap:cur()};naps.push(n);put(`races/${rid}/naps/${n.id}`,n);toast('Gute Nacht – Wecker um '+hm(n.wake))}
-  else{const n=napNow();if(!n)return;const o={...n,end:Date.now()};naps=naps.map(x=>x.id===o.id?o:x);put(`races/${rid}/naps/${o.id}`,o);toast('Geschlafen: '+hmDur(o.end-o.start))}
+  if(t.dataset.nap==='start'){const ns=nextStart();if(!ns)return;const n={id:uid('n'),start:Date.now(),wake:ns-SET.napLead*60e3,next:ns,lap:cur()};naps.push(n);put(`races/${rid}/naps/${n.id}`,n);push('crew','⏰ Aufwachen!','Läufer jetzt wecken. Start um '+hm(ns),{at:n.wake,id:'nap-'+n.id,tag:'byu-nap'});toast('Gute Nacht – Wecker um '+hm(n.wake))}
+  else{const n=napNow();if(!n)return;const o={...n,end:Date.now()};naps=naps.map(x=>x.id===o.id?o:x);put(`races/${rid}/naps/${o.id}`,o);if(o.end<o.wake)pushCancel('nap-'+o.id);toast('Geschlafen: '+hmDur(o.end-o.start))}
   render()});
 
 /* Crew-Dienst */
@@ -1862,7 +1862,7 @@ $('#setBell').addEventListener('change',e=>{DEV.bell=e.target.checked;saveDev();
 $('#setNotif').addEventListener('change',async e=>{if(e.target.checked&&'Notification' in window){const p=await Notification.requestPermission();DEV.notif=p==='granted';if(!DEV.notif)toast('Nicht erlaubt')}else DEV.notif=false;saveDev();render()});
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-role],[data-nl],[data-duty],[data-crewdel],#refSave,#refReset,#crewAdd,[data-letter],[data-cpl],[data-shl],#ownSave');if(!t)return;const d=t.dataset;
-  if(d.role){DEV.role=DEV.role===d.role?'':d.role;if(DEV.role==='runner')DEV.bell=DEV.push=false;saveDev();render()}
+  if(d.role){DEV.role=DEV.role===d.role?'':d.role;if(DEV.role==='runner')DEV.bell=false;saveDev();render();pushCheck()}
   else if(d.nl){SET={...SET,napLead:Math.min(15,Math.max(1,SET.napLead+(+d.nl)))};put('app/settings',SET);render()}
   else if(d.duty){CREW={...CREW,members:CREW.members.map(x=>x.id===d.duty?{...x,on:x.on===false}:x)};put('app/crew',CREW);render()}
   else if(d.crewdel){CREW={...CREW,members:CREW.members.filter(x=>x.id!==d.crewdel)};put('app/crew',CREW);render()}
@@ -1875,62 +1875,73 @@ document.addEventListener('click',e=>{
   else if(t.id==='ownSave')saveOwn();
 });
 
-/* Push aufs gesperrte Handy über Telegram (ntfy.sh sperrt Anfragen von Webseiten) */
-const TGRX=/^\d{5,}:[\w-]{30,}$/,PQ='byu-pushq',PK='byu-pushk';
+/* Push aufs gesperrte Handy: echtes Web Push über einen kleinen Cloudflare-Worker (Ordner push-worker/).
+   Nach dem Deploy nur PUSH_URL anpassen. Der Worker bekommt nie den Team-Code, nur einen Hash davon. */
+const PUSH_URL=(location.hostname==='127.0.0.1'&&localStorage.getItem('byu-pushurl'))||'https://backyard-push.DEIN-KONTO.workers.dev';
+const VAPID_PUB=(location.hostname==='127.0.0.1'&&localStorage.getItem('byu-pushkey'))||'BChepCSmgpfpsEhArOO2HSIwszVy0HaMc042VOk3BpJuQ5S9UAw-BFK-s-GTBcas38QcaHB6rRSljTKEtarp2dU';
+const PQ='byu-pushq',PR='byu-pushr';
 const lsj=(k,z)=>{try{return JSON.parse(localStorage.getItem(k))||z}catch(x){return z}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
-const pushOk=()=>!isLocal&&!!TEAM&&SET.push&&TGRX.test(SET.tgTok);
-let tgChats=null,pushBusy=false;
-async function tgApi(m,p,tok){const r=await fetch(`https://api.telegram.org/bot${tok||SET.tgTok}/${m}`,{method:'POST',body:new URLSearchParams(p||{})});return r.json()}
-async function tgSend(who,text){const k=who==='run'?'tgRun':'tgCrew';if(!SET[k])return'Kein Chat gewählt';
-  const j=await tgApi('sendMessage',{chat_id:SET[k],text}),mg=j.parameters&&j.parameters.migrate_to_chat_id;
-  if(!j.ok&&mg){SET={...SET,[k]:String(mg)};put('app/settings',SET);return tgSend(who,text)}
-  return j.ok?'ok':(j.description||'Fehler')}
-function push(who,text){if(!pushOk())return;const q=lsj(PQ,[]);q.push({id:uid('p'),who,text,t:Date.now()});lss(PQ,q);pushFlush()}
+const pushSrv=()=>/^https:\/\/[^/]+$/.test(PUSH_URL)&&!PUSH_URL.includes('DEIN-KONTO')||/^http:\/\/127\.0\.0\.1:\d+$/.test(PUSH_URL);
+const pushOk=()=>!!TEAM&&(!isLocal||location.hostname==='127.0.0.1')&&pushSrv();
+const pushRole=()=>DEV.role==='runner'?'runner':'crew';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let PTEAM='',PTEAM_OF=null,pushSt=null,pushBusy=false;
+async function pushTeam(){if(PTEAM_OF!==TEAM){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEAM+':push'));PTEAM=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');PTEAM_OF=TEAM}return PTEAM}
+async function pushPost(path,d){const r=await fetch(PUSH_URL+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...d,team:await pushTeam()})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+/* Nachricht an alle Geräte einer Rolle. who: 'crew' oder 'run'. o.at = später schicken (ms), o.id = zum Abbrechen */
+function push(who,title,body,o){if(!pushOk())return;o=o||{};const q=lsj(PQ,[]);
+  q.push({id:uid('p'),t:Date.now(),path:'/send',d:{role:who==='run'?'runner':'crew',title,body:body||'',tag:o.tag||'byu-'+uid('t'),at:o.at||0,id:o.id||''}});lss(PQ,q.slice(-50));pushFlush()}
+function pushCancel(id){if(!pushOk())return;const q=lsj(PQ,[]).filter(x=>!(x.d&&x.d.id===id));q.push({id:uid('p'),t:Date.now(),path:'/cancel',d:{id}});lss(PQ,q);pushFlush()}
 async function pushFlush(){if(pushBusy||!pushOk())return;pushBusy=true;
-  try{for(;;){const q=lsj(PQ,[]).filter(x=>Date.now()-x.t<15*60e3);lss(PQ,q);if(!q.length)break;
-    try{await tgSend(q[0].who,q[0].text)}catch(x){break}/* kein Netz: später nochmal */
+  try{for(;;){const q=lsj(PQ,[]).filter(x=>Date.now()-Math.max(x.t,x.d&&x.d.at||0)<15*60e3);lss(PQ,q);if(!q.length)break;
+    try{await pushPost(q[0].path,q[0].d)}catch(x){if(x instanceof TypeError)break}/* kein Netz: später nochmal; andere Fehler: verwerfen */
     lss(PQ,lsj(PQ,[]).filter(x=>x.id!==q[0].id))}}finally{pushBusy=false}}
-/* Sender-Gerät (Zelt-Tablet): Glocke 3 und 1 Min vor jedem Start, Nickerchen-Wecker. Nur an die Crew, nie an den Läufer. */
-function pushTick(){if(!DEV.push||DEV.role==='runner'||!pushOk()||!race||race.end)return;const now=Date.now(),sent=lsj(PK,[]),n0=sent.length;
-  const once=k=>!sent.includes(k)&&sent.push(k);
-  const c=cur(),ns=race.start+c*H,left=ns-now;
-  for(const m of[3,1])if(left<=m*60e3&&left>(m-1)*60e3&&once(`b:${rid}:${c}:${m}`))push('crew',`🔔 Noch ${m} Minute${m>1?'n':''} bis zum Start (Runde ${c+1} um ${hm(ns)})`);
-  const n=napNow();if(n&&now>=n.wake&&now<n.next&&once('n:'+n.id))push('crew',`⏰ Aufwachen! Läufer jetzt wecken. Start um ${hm(n.next)}`);
-  if(sent.length>n0)lss(PK,sent.slice(-300))}
-setInterval(()=>{pushTick();pushFlush()},5000);
+/* Der Worker läutet selbst 3 und 1 Minute vor jedem Start (nur Crew). Dafür kennt er Start und Ende des Rennens. */
+async function pushRace(){if(!pushOk()||!race||!rid||!race.start)return;const k=`${TEAM}|${rid}|${race.start}|${race.end||''}`;if(lsj(PR,'')===k)return;
+  try{await pushPost('/race',{rid,start:race.start,end:race.end||0});lss(PR,k)}catch(x){}}
+/* Für den Service-Worker: wo er die letzte Nachricht holen kann, falls ein Push ohne Inhalt kommt */
+async function pushCfg(){try{const c=await caches.open('byu-push-cfg');await c.put('./__push_cfg',new Response(JSON.stringify({url:PUSH_URL,team:await pushTeam(),role:pushRole()})))}catch(x){}}
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),8000))]);
+async function pushGet(){try{if(!pushCan())return null;const r=await navigator.serviceWorker.getRegistration();return r&&r.pushManager?await r.pushManager.getSubscription():null}catch(x){return null}}
+async function pushCheck(){const s=await pushGet(),on=!!s&&!!DEV.wp;pushSt={on};
+  if(on&&pushOk()&&(DEV.wp!==pushRole()||Date.now()-(DEV.wpT||0)>6*H)){try{await pushPost('/sub',{role:pushRole(),sub:s.toJSON()});DEV.wp=pushRole();DEV.wpT=Date.now();saveDev();pushCfg()}catch(x){}}
+  if(view==='einst')render()}
+async function pushEnable(){
+  const p=await Notification.requestPermission();if(p!=='granted'){toast('Nicht erlaubt');render();return}
+  const reg=await swReady();let s=await reg.pushManager.getSubscription();const key=u8(VAPID_PUB);
+  if(s&&s.options&&s.options.applicationServerKey&&new Uint8Array(s.options.applicationServerKey).join()!==key.join()){await s.unsubscribe();s=null}
+  if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await pushPost('/sub',{role:pushRole(),sub:s.toJSON()});DEV.wp=pushRole();DEV.wpT=Date.now();saveDev();await pushCfg();pushSt={on:true};toast('Push eingeschaltet');render()}
+async function pushDisable(){const s=await pushGet();if(s){try{await pushPost('/unsub',{endpoint:s.endpoint})}catch(x){}await s.unsubscribe().catch(()=>{})}
+  DEV.wp='';saveDev();pushSt={on:false};toast('Push aus auf diesem Gerät');render()}
+async function pushTest(){const s=await pushGet();if(!s){toast('Zuerst einschalten');return}
+  const j=await pushPost('/send',{role:pushRole(),title:'✅ Test von der Backyard-App',body:'Push klappt – auch bei gesperrtem Handy.',tag:'byu-test',only:s.endpoint});
+  toast(j.sent&&j.sent.some(x=>x===201||x===200)?'Test gesendet – kam er an?':'Fehler beim Senden: '+((j.sent||[])[0]||'kein Gerät'))}
+setInterval(()=>{pushRace();pushFlush()},10000);
+setTimeout(()=>{pushCheck();pushRace();pushFlush()},2500);
 window.addEventListener('online',pushFlush);
+if(location.hostname==='127.0.0.1')window.__byuPush={enable:pushEnable,disable:pushDisable,test:pushTest,get:pushGet,post:pushPost,team:pushTeam,html:pushHTML,push,cancel:pushCancel,flush:pushFlush,race:pushRace,st:()=>pushSt,setTeam:t=>{TEAM=t},setRace:r=>{race=r;rid=r&&r.id}};
 function pushHTML(){const h='<h3>📲 Push aufs gesperrte Handy</h3>';
-  if(isLocal||!TEAM)return h+'<p class="mute" style="margin:0">Zuerst Geräte verbinden. Dann geht das hier.</p>';
-  const tok=TGRX.test(SET.tgTok),bot=SET.tgBot,nm=id=>esc(SET.tgNames[id]||id),rb=DEV.role==='runner';
-  const ch=tgChats?(tgChats.length?tgChats.map(c=>`<div class="frow"><div><b>${esc(c.name)}</b><small>${c.group?'Gruppe':'Person'}</small></div><button data-tgset="crew" data-id="${esc(c.id)}" data-nm="${esc(c.name)}">Crew</button><button data-tgset="run" data-id="${esc(c.id)}" data-nm="${esc(c.name)}">Läufer</button></div>`).join(''):'<div class="empty">Nichts gefunden. Zuerst «/start» schreiben (Schritt 3 und 4), dann nochmal suchen.</div>'):'';
-  return h+`<p class="mute" style="margin-top:0">Kommt auch, wenn das Handy gesperrt ist. Läuft über die Gratis-App Telegram.</p>
-  <label class="chk"><input type="checkbox" id="pushOn"${SET.push?' checked':''}${tok?'':' disabled'}> Push an (für alle Geräte)</label>
-  <ol class="small" style="padding-left:20px;line-height:1.5">
-  <li>Alle installieren Telegram: <a href="https://play.google.com/store/apps/details?id=org.telegram.messenger" target="_blank" rel="noopener">Android</a> · <a href="https://apps.apple.com/app/telegram-messenger/id686449807" target="_blank" rel="noopener">iPhone</a></li>
-  <li>Einmal (du): In Telegram <b>@BotFather</b> suchen. <b>/newbot</b> schreiben und einen Namen geben. Du bekommst einen Schlüssel. Hier einfügen:
-    <div class="msgf"><input id="tgTok" type="password" autocomplete="off" placeholder="${tok?'✅ gespeichert – neu einfügen zum Ändern':'123456:ABC…'}" aria-label="Bot-Schlüssel"><button id="tgSave">Speichern</button></div>${tok&&bot?`<span class="mute">✅ Bot @${esc(bot)}</span>`:''}</li>
-  <li>Crew: Eine Telegram-Gruppe machen. Den Bot dazu holen${bot?` (<a href="https://t.me/${esc(bot)}?startgroup=1" target="_blank" rel="noopener">Link</a>)`:''}. In der Gruppe <b>/start</b> schreiben.</li>
-  <li>Läufer: Dem Bot direkt <b>/start</b> schreiben${bot?` (<a href="https://t.me/${esc(bot)}" target="_blank" rel="noopener">Link</a>)`:''}.</li>
-  <li>Chats suchen und zuordnen: <button id="tgFind"${tok?'':' disabled'}>Chats suchen</button></li></ol>
-  ${ch}<p class="small" style="margin:6px 0">Crew: <b>${SET.tgCrew?'✅ '+nm(SET.tgCrew):'noch keiner'}</b> · Läufer: <b>${SET.tgRun?'✅ '+nm(SET.tgRun):'noch keiner'}</b></p>
-  <div class="btns"><button id="tgTestC"${tok&&SET.tgCrew?'':' disabled'}>Test an Crew</button><button id="tgTestR"${tok&&SET.tgRun?'':' disabled'}>Test an Läufer</button></div>
-  <label class="chk"><input type="checkbox" id="pushDev"${DEV.push&&!rb?' checked':''}${rb?' disabled':''}> ⛺ Dieses Gerät schickt Glocke und Wecker</label>
-  <p class="mute small" style="margin:4px 0 0">Nur ein Gerät, am besten das Zelt-Tablet: am Strom, App offen. Es schickt der Crew 3 und 1 Minute vor jedem Start eine Glocke und beim Nickerchen den Wecker. Der Läufer bekommt keine Glocke.</p>
-  <p class="mute small" style="margin:8px 0 0">Push geht so: Wunsch oder Nachricht vom Läufer → Crew. Nachricht der Crew → Läufer. Die Texte laufen über Telegram. Wer den Team-Code hat, kann den Bot-Schlüssel sehen.</p>`}
-document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='pushOn'){SET={...SET,push:t.checked};put('app/settings',SET);toast(t.checked?'Push an':'Push aus');render()}
-  else if(t.id==='pushDev'){DEV.push=t.checked;saveDev();if(DEV.push)keepAwake();render()}});
-document.addEventListener('click',async e=>{const t=e.target.closest('#tgSave,#tgFind,[data-tgset],#tgTestC,#tgTestR');if(!t)return;
-  try{
-  if(t.id==='tgSave'){const v=$('#tgTok').value.trim();if(!TGRX.test(v)){toast('Das sieht nicht wie ein Bot-Schlüssel aus');return}
-    const j=await tgApi('getMe',{},v);if(!j.ok){toast('Schlüssel stimmt nicht');return}
-    SET={...SET,tgTok:v,tgBot:j.result.username||'',push:true};put('app/settings',SET);$('#tgTok').value='';$('#tgTok').blur();toast('Bot @'+SET.tgBot+' verbunden');render()}
-  else if(t.id==='tgFind'){const j=await tgApi('getUpdates');if(!j.ok){toast(j.description||'Fehler');return}const m={};
-    for(const u of j.result){const c=(u.message||u.edited_message||u.my_chat_member||u.channel_post||{}).chat;if(c)m[c.id]={id:String(c.id),group:c.type!=='private',name:c.title||[c.first_name,c.last_name].filter(Boolean).join(' ')||c.username||String(c.id)}}
-    tgChats=Object.values(m);render()}
-  else if(t.dataset.tgset){const k=t.dataset.tgset==='run'?'tgRun':'tgCrew';SET={...SET,[k]:t.dataset.id,tgNames:{...SET.tgNames,[t.dataset.id]:t.dataset.nm}};put('app/settings',SET);toast(t.dataset.nm+' = '+(k==='tgRun'?'Läufer':'Crew'));render()}
-  else{const r=await tgSend(t.id==='tgTestR'?'run':'crew','✅ Test von der Backyard-App. Push klappt!');toast(r==='ok'?'Test gesendet – kam er an?':'Fehler: '+r)}
-  }catch(x){toast('Kein Netz oder Telegram nicht erreichbar')}});
+  if(!TEAM||(isLocal&&location.hostname!=='127.0.0.1'))return h+'<p class="mute" style="margin:0">Zuerst Geräte verbinden. Dann geht das hier.</p>';
+  if(!pushSrv())return h+'<p class="mute" style="margin:0">Der Push-Dienst ist noch nicht eingerichtet (PUSH_URL in der App fehlt).</p>';
+  const what=`<p class="mute small" style="margin:8px 0 0">Crew bekommt: Wünsche und Nachrichten vom Läufer, die Glocke 3 und 1 Minute vor jedem Start, den Nickerchen-Wecker. Läufer bekommt: Nachrichten der Crew. Der Läufer bekommt keine Glocke.</p>`;
+  const ios=`<p class="small" style="margin:8px 0 0"><b>iPhone:</b> Zuerst in Safari <b>Teilen → Zum Home-Bildschirm</b>. Dann die App vom Home-Bildschirm öffnen und hier den Knopf drücken (ab iOS 16.4).</p>`;
+  if(isIOS&&!isApp())return h+`<p class="mute" style="margin-top:0">Kommt auch, wenn das Handy gesperrt ist.</p>${ios}${what}`;
+  if(!pushCan())return h+'<p class="mute" style="margin:0">Dieser Browser kann kein Push. Auf Android: Chrome nehmen.</p>'+what;
+  const perm=Notification.permission,on=pushSt&&pushSt.on,rl=pushRole()==='runner'?'🏃 Läufer':'👥 Crew';
+  if(perm==='denied')return h+'<p class="mute" style="margin:0">Benachrichtigungen sind blockiert. In den Einstellungen des Handys für diese App / Seite erlauben, dann neu laden.</p>'+what;
+  return h+`<p class="mute" style="margin-top:0">Kommt auch, wenn das Handy gesperrt ist.</p>
+  <p style="margin:0 0 8px">Status: <b>${pushSt?on?'✅ an – dieses Gerät bekommt Push als '+rl:'aus':'…'}</b></p>
+  ${on?`<div class="btns"><button id="pushTest">Test senden</button><button class="warn" id="pushOff">Ausschalten</button></div>`:`<button class="pri" id="pushOn" style="width:100%;min-height:54px">Auf diesem Gerät einschalten</button>`}
+  ${on?'':`<p class="mute small" style="margin:6px 0 0">Wird eingeschaltet als ${rl}. Wer das ist, oben bei «Wer benutzt dieses Gerät?» wählen.</p>`}${isIOS?'':ios}${what}`}
+document.addEventListener('click',async e=>{const t=e.target.closest('#pushOn,#pushOff,#pushTest');if(!t)return;if(t.disabled)return;t.disabled=true;
+  try{if(t.id==='pushOn')await pushEnable();else if(t.id==='pushOff')await pushDisable();else await pushTest()}
+  catch(x){toast(x instanceof TypeError?'Push-Dienst nicht erreichbar':x.message==='sw'?'App bitte neu laden und nochmal versuchen':'Fehler: '+(x.message||x))}
+  finally{t.disabled=false}});
 
 /* Briefe fürs Tief */
 async function briefCode(){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEAM+':brief'));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)}
