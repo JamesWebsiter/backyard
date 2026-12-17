@@ -172,6 +172,11 @@ details.card.bmd>summary{margin-top:0;font:700 22px/1.1 "Barlow Condensed",sans-
 .ltt{font-size:22px;line-height:1.45;margin:0}
 .ltf{text-align:right;font-weight:700;margin:12px 0 0;color:var(--acc)}
 #letters h4{margin:16px 0 4px}
+.lbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.lbtn button{flex:1 1 200px;min-height:64px;font-size:22px;font-weight:800;border-radius:18px}
+.ltr audio,.rec audio{width:100%;margin-top:12px}
+.rec{border:2px dashed var(--acc);border-radius:16px;padding:12px;margin-top:10px}
+.rec .btns button{min-height:52px;font-size:18px}.rec .rt{font:800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#d22}
+.rec input[type=file]{display:none}
 body.briefm header.app,body.briefm main,body.briefm #tabbar{display:none}
 body.briefm{padding-bottom:30px}
 #briefPage[hidden]{display:none}
@@ -715,6 +720,8 @@ function fbBackend(code){
     const P=p=>'teams/'+code+'/'+p;
     return{
       set:(p,o)=>{fs.doc(P(p)).set(o).catch(()=>toast('Sync-Fehler'));return Promise.resolve()},
+      put:(p,o)=>fs.doc(P(p)).set(o),
+      get:p=>fs.doc(P(p)).get().then(s=>s.exists?s.data():null),
       del:p=>{fs.doc(P(p)).delete().catch(()=>toast('Löschen fehlgeschlagen'));return Promise.resolve()},
       coll:(c,cb)=>fs.collection(P(c)).onSnapshot(s=>cb(s.docs.map(x=>x.data())),()=>toast('Sync-Fehler')),
       doc:(p,cb)=>fs.doc(P(p)).onSnapshot(s=>cb(s.exists?s.data():null),()=>toast('Sync-Fehler'))};
@@ -1824,11 +1831,10 @@ document.addEventListener('click',e=>{
   else if(t.id==='refSave'){const ref={};for(const[k]of REFK){const a=+$('#ref_'+k+'_0').value,b=+$('#ref_'+k+'_1').value;if(!(a>=0&&b>a)){toast('Bitte «von» kleiner als «bis»');return}ref[k]=[a,b]}SET={...SET,ref};put('app/settings',SET);toast('Richtwerte gespeichert')}
   else if(t.id==='refReset'){SET={...SET,ref:{...REF0}};put('app/settings',SET);$('#refF').innerHTML='';render();toast('Startwerte gesetzt')}
   else if(t.id==='crewAdd'){const n=$('#crewName').value.trim();if(!n){$('#crewName').focus();return}CREW={...CREW,members:[...(CREW.members||[]),{id:uid('c'),name:n,job:$('#crewJob').value.trim(),on:true}]};put('app/crew',CREW);$('#crewName').value='';$('#crewJob').value='';render()}
-  else if(d.letter)openLetter();
+  else if(d.letter)openLetter(DEV.role==='runner'||!!t.closest('#wgrid'));
   else if(d.cpl){const u=letterLink();navigator.clipboard.writeText(u).then(()=>toast('Link kopiert'),()=>toast('Bitte den Link markieren und kopieren'))}
   else if(d.shl){navigator.share({title:'Ein Brief fürs Tief',text:'Schreib mir einen Brief für das Tief im Backyard Ultra:',url:letterLink()}).catch(()=>{})}
-  else if(t.id==='ownSave'){const v=$('#ownL').value.trim(),own=letters.find(l=>l.own);if(!v){if(own)letterDel('self');toast('Gelöscht');return}
-    letterPut({id:'self',own:true,from:'Du selbst',text:v,t:Date.now(),opened:own&&own.opened||0});$('#ownL').blur();toast('Dein Brief ist gespeichert')}
+  else if(t.id==='ownSave')saveOwn();
 });
 
 /* Briefe fürs Tief */
@@ -1841,30 +1847,121 @@ function watchLetters(local){
   if(local||!(window.crypto&&crypto.subtle)){LB.coll('brief/letters',a=>{letters=sortL(a);render()});return}
   briefCode().then(c=>{BCODE=c;BB=fbBackend(c);if(BB)BB.coll('letters',a=>{letters=sortL(a);render()});render()}).catch(()=>{});
 }
-function renderLetters(){const el=$('#letters');if(el.contains(document.activeElement))return;
-  const own=letters.find(l=>l.own),others=letters.filter(l=>!l.own),un=others.filter(l=>!l.opened).length,link=letterLink();
-  el.innerHTML=`<p style="margin-top:0">Wenn es nachts hart wird, öffnet die Crew einen Brief und liest ihn dir vor. Oder du tippst unterwegs auf «💌 Brief lesen».</p>
-  <h4>Dein 3-Uhr-Brief an dich selbst</h4><p class="mute small" style="margin-top:0">Wann ist Aufhören okay? Was hilft dir im Tief? Warum machst du das?</p>
+/* Sprachnachrichten: Base64 in Stücken ≤700 KB als eigene Dokumente (kein Firebase Storage) */
+const AUD_MB=3,AUD_SEC=180,ACH=700000;
+const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+p2(s%60)};
+const audBE=bb=>bb?{put:bb.put,get:bb.get,del:bb.del}:{put:(p,o)=>{try{localStorage.setItem(LB.k('brief/'+p),JSON.stringify(o));return Promise.resolve()}catch(e){return Promise.reject(e)}},get:p=>Promise.resolve(LB.get('brief/'+p)),del:p=>LB.del('brief/'+p)};
+const b64of=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
+async function audSave(be,id,blob,dur){/* jede Aufnahme eigener Schlüssel: alte bleibt heil, falls Speichern scheitert */
+  const s=await b64of(blob),n=Math.max(1,Math.ceil(s.length/ACH)),mime=blob.type||'audio/mpeg',key=id+'-'+Date.now().toString(36);
+  try{await Promise.race([Promise.all(Array.from({length:n},(_,i)=>be.put('audio/'+key+'_'+i,{id,n:i,of:n,mime,data:s.slice(i*ACH,(i+1)*ACH)}))),new Promise(ok=>setTimeout(ok,25000))])}
+  catch(e){for(let i=0;i<n;i++)be.del('audio/'+key+'_'+i);throw e}
+  return{mime,parts:n,dur:Math.round(dur||0),key}}
+async function audLoad(be,id,a){
+  const ps=await Promise.all(Array.from({length:a.parts},(_,i)=>be.get('audio/'+(a.key||id)+'_'+i)));if(ps.some(p=>!p))throw new Error('fehlt');
+  const bin=atob(ps.sort((x,y)=>x.n-y.n).map(p=>p.data).join('')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:a.mime||'audio/mpeg'})}
+const audDel=(be,id,a)=>{for(let i=0;i<(a&&a.parts||0);i++)be.del('audio/'+(a.key||id)+'_'+i)};
+const isQuota=e=>!!e&&(e.name==='QuotaExceededError'||/quota/i.test(e.message||''));
+/* Aufnahme-Box: aufnehmen oder Datei wählen, anhören, neu, weg */
+function recBox(el,had){
+  const S={blob:null,dur:0,keep:!!had,mr:null,t0:0,iv:0,url:''};
+  const mt=()=>window.MediaRecorder&&MediaRecorder.isTypeSupported?['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'':'';
+  const draw=()=>{if(S.url){URL.revokeObjectURL(S.url);S.url=''}let h;
+    if(S.mr)h=`<p style="margin:0 0 8px"><b>🔴 Aufnahme läuft</b> <span class="rt" data-rt>0:00</span> <span class="mute small">/ max. 3:00</span></p><div class="btns"><button type="button" class="pri" data-rs>⏹️ Stopp</button></div>`;
+    else if(S.blob){S.url=URL.createObjectURL(S.blob);h=`<p style="margin:0"><b>🎙️ Sprachnachricht bereit</b>${S.dur?' · '+mmss(S.dur):''}</p><audio controls preload="metadata" src="${S.url}"></audio><div class="btns" style="margin-top:8px"><button type="button" data-rr>🎙️ Neu aufnehmen</button><button type="button" data-rf>📁 Andere Datei</button><button type="button" data-rx>🗑️ Weg</button></div>`}
+    else if(S.keep)h=`<p style="margin:0"><b>🎙️ Sprachnachricht gespeichert</b>${had.dur?' · '+mmss(had.dur):''}</p><div class="btns" style="margin-top:8px"><button type="button" data-rr>🎙️ Neu aufnehmen</button><button type="button" data-rf>📁 Andere Datei</button><button type="button" data-rx>🗑️ Weg</button></div>`;
+    else h=`<p style="margin:0 0 8px"><b>🎙️ Sprachnachricht</b> <span class="mute small">(freiwillig, bis 3 Minuten)</span></p><div class="btns"><button type="button" class="pri" data-rr>🎙️ Aufnehmen</button><button type="button" data-rf>📁 Datei wählen</button></div><p class="mute small" style="margin:6px 0 0">Datei: mp3, m4a, wav oder ogg, max. 3 MB.</p>`;
+    el.innerHTML=h+'<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus" aria-label="Audio-Datei">'};
+  const stop=()=>{if(S.mr&&S.mr.state!=='inactive')S.mr.stop()};
+  async function start(){const t=mt();
+    if(!t||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Aufnehmen geht hier nicht. Bitte eine Datei wählen.');return}
+    let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){toast('Kein Mikrofon-Zugriff. Bitte erlauben oder eine Datei wählen.');return}
+    const ch=[];let mr;try{mr=new MediaRecorder(st,{mimeType:t,audioBitsPerSecond:64000})}catch(x){st.getTracks().forEach(k=>k.stop());toast('Aufnehmen geht hier nicht. Bitte eine Datei wählen.');return}
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+    mr.onstop=()=>{st.getTracks().forEach(k=>k.stop());clearInterval(S.iv);S.mr=null;const b=new Blob(ch,{type:mr.mimeType||t});S.dur=(Date.now()-S.t0)/1000;
+      if(b.size>AUD_MB*1048576){toast('Zu gross. Bitte kürzer aufnehmen.');S.blob=null}else if(b.size)S.blob=b;draw()};
+    S.mr=mr;S.t0=Date.now();mr.start(1000);draw();
+    S.iv=setInterval(()=>{const s=(Date.now()-S.t0)/1000,r=el.querySelector('[data-rt]');if(r)r.textContent=mmss(Math.floor(s));if(s>=AUD_SEC){toast('3 Minuten erreicht – Aufnahme gestoppt');stop()}},250)}
+  el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+    if('rr' in d)start();else if('rs' in d)stop();else if('rf' in d)el.querySelector('input').click();else if('rx' in d){S.blob=null;S.keep=false;draw()}});
+  el.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|wav|ogg|aac|opus|webm)$/i.test(f.name)){toast('Bitte eine Audio-Datei wählen');return}
+    if(f.size>AUD_MB*1048576){toast('Die Datei ist zu gross (max. 3 MB). Bitte kürzer aufnehmen.');return}
+    const a=new Audio(),u=URL.createObjectURL(f),ok=d=>{URL.revokeObjectURL(u);if(d>AUD_SEC+5){toast('Zu lang: max. 3 Minuten');return}S.blob=f.type?f:new Blob([f],{type:'audio/mpeg'});S.dur=d;draw()};
+    a.preload='metadata';a.onloadedmetadata=()=>ok(isFinite(a.duration)?a.duration:0);a.onerror=()=>ok(0);a.src=u});
+  draw();
+  return{state:()=>S,busy:()=>!!S.mr||!!S.blob||!!had&&!S.keep}}
+
+let ownRec=null;
+document.addEventListener('input',e=>{if(e.target.id==='ownL')e.target.dataset.d=1});
+function renderLetters(){const el=$('#letters'),ta=$('#ownL');if(el.contains(document.activeElement)||ownRec&&ownRec.busy()||ta&&ta.dataset.d)return;
+  const own=letters.find(l=>l.own),others=letters.filter(l=>!l.own),un=others.filter(l=>!l.opened).length,vo=others.filter(l=>l.audio).length,link=letterLink();
+  el.innerHTML=`<p style="margin-top:0">Wenn es nachts hart wird, öffnet die Crew einen Brief. Oder du tippst unterwegs auf «💌 Brief lesen». Die App liest ihn dir vor oder spielt die Sprachnachricht ab.</p>
+  <h4>Dein 3-Uhr-Brief an dich selbst</h4><p class="mute small" style="margin-top:0">Wann ist Aufhören okay? Was hilft dir im Tief? Warum machst du das? Schreiben, aufnehmen oder beides.</p>
   <textarea id="ownL" rows="4" placeholder="z.B. Du hörst nur auf, wenn du verletzt bist. Iss etwas, zieh dich warm an, denk nur an die nächste Runde.">${esc(own?own.text:'')}</textarea>
+  <div class="rec" id="ownRec"></div>
   <div class="btns" style="margin-top:8px"><button id="ownSave" class="pri">Speichern</button></div>
-  <h4>Briefe von Familie &amp; Freunden</h4><p style="margin-top:0"><b>${others.length}</b> ${others.length===1?'Brief':'Briefe'} erhalten${others.length?` · ${un} noch verschlossen`:''}. Den Inhalt siehst du erst, wenn ein Brief geöffnet wird.</p>
-  ${link?`<p class="mute small">Schick diesen Link an Familie und Freunde. Damit können sie nur einen Brief schreiben, sonst sehen sie nichts von der App.</p><code class="lnkc">${esc(link)}</code><div class="btns" style="margin-top:8px"><button data-cpl="1" class="pri">Link kopieren</button>${navigator.share?'<button data-shl="1">Teilen</button>':''}</div>`:'<p class="mute small">Der Link für Familie und Freunde erscheint, sobald die Geräte verbunden sind (Team → Verbinden).</p>'}`}
-function openLetter(){
+  <h4>Briefe von Familie &amp; Freunden</h4><p style="margin-top:0"><b>${others.length}</b> ${others.length===1?'Brief':'Briefe'} erhalten${others.length?` · ${un} noch verschlossen`:''}${vo?` · 🎙️ ${vo} mit Sprachnachricht`:''}. Den Inhalt siehst du erst, wenn ein Brief geöffnet wird.</p>
+  ${link?`<p class="mute small">Schick diesen Link an Familie und Freunde. Damit können sie nur einen Brief schreiben oder eine Sprachnachricht aufnehmen, sonst sehen sie nichts von der App.</p><code class="lnkc">${esc(link)}</code><div class="btns" style="margin-top:8px"><button data-cpl="1" class="pri">Link kopieren</button>${navigator.share?'<button data-shl="1">Teilen</button>':''}</div>`:'<p class="mute small">Der Link für Familie und Freunde erscheint, sobald die Geräte verbunden sind (Team → Verbinden).</p>'}`;
+  ownRec=recBox($('#ownRec'),own&&own.audio)}
+async function saveOwn(){const ta=$('#ownL'),b=$('#ownSave'),v=ta.value.trim(),own=letters.find(l=>l.own),R=ownRec&&ownRec.state(),be=audBE(BB);
+  if(R&&R.mr){toast('Zuerst die Aufnahme stoppen');return}
+  let audio=R?(R.keep&&own&&own.audio||null):own&&own.audio||null;
+  if(R&&R.blob){b.disabled=true;b.textContent='Speichert …';
+    try{audio=await audSave(be,'self',R.blob,R.dur)}catch(e){b.disabled=false;b.textContent='Speichern';toast(isQuota(e)?'Speicher voll. Bitte kürzer aufnehmen.':'Speichern hat nicht geklappt');return}}
+  ta.dataset.d='';ownRec=null;if(document.activeElement)document.activeElement.blur();
+  if(!v&&!audio){if(own){letterDel('self');audDel(be,'self',own.audio)}toast('Gelöscht');renderLetters();return}
+  letterPut({id:'self',own:true,from:'Du selbst',text:v,t:Date.now(),opened:own&&own.opened||0,...(audio?{audio}:{})});if(own&&own.audio&&own.audio!==audio)audDel(be,'self',own.audio);renderLetters();toast('Dein Brief ist gespeichert')}
+
+/* Brief öffnen: vorlesen (Sprachausgabe) oder Sprachnachricht abspielen */
+let ltCur=null,ltAudio=null,ltUrl='';
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+if(window.speechSynthesis)try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(x){}
+const ttsBtn=on=>{const b=$('#ltB [data-ltts]');if(b)b.textContent=on?'⏹️ Stopp':'🔊 Vorlesen'};
+function speak(l){const S=window.speechSynthesis;if(!S){toast('Vorlesen geht auf diesem Gerät nicht');return}S.cancel();if(ltAudio)ltAudio.pause();
+  const vs=S.getVoices(),v=vs.find(x=>/^de[-_]CH/i.test(x.lang))||vs.find(x=>/^de[-_]DE/i.test(x.lang))||vs.find(x=>/^de/i.test(x.lang));
+  const sen=((l.text||'').split(/\n+/).flatMap(p=>p.match(/[^.!?…]+[.!?…]*/g)||[]).map(s=>s.trim()).filter(Boolean));sen.push(l.own?'Von dir selbst.':'Von '+(l.from||'Jemand, der an dich glaubt')+'.');
+  const parts=[];for(const s of sen){const q=parts[parts.length-1];if(q&&q.length+s.length<180)parts[parts.length-1]=q+' '+s;else parts.push(s)}
+  parts.forEach((s,i)=>{const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:'de-DE';if(v)u.voice=v;u.rate=.95;if(i===parts.length-1)u.onend=u.onerror=()=>ttsBtn(false);S.speak(u)});ttsBtn(true)}
+const hush=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(x){}ttsBtn(false)};
+function openLetter(auto){
   if(!letters.length){toast('Noch keine Briefe. Unter Home → Briefe fürs Tief');return}
   const un=letters.filter(l=>!l.opened);let l=un.find(x=>x.own)||un[Math.floor(Math.random()*un.length)];const again=!l;if(!l)l=letters[Math.floor(Math.random()*letters.length)];
   if(!l.opened){l={...l,opened:Date.now(),lap:cur()};letterPut(l)}
-  const left=letters.filter(x=>!x.opened&&x.id!==l.id).length;
-  $('#ltB').innerHTML=`${again?'<p class="mute small">Alle Briefe sind gelesen. Hier nochmals einer.</p>':''}<div class="ltr"><p class="ltt">${esc(l.text).replace(/\n/g,'<br>')}</p><p class="ltf">– ${esc(l.from||'Jemand, der an dich glaubt')}</p></div>${left?`<p class="mute small">Noch ${left} ungeöffnet.</p>`:''}`;
-  const d=$('#letter');if(!d.open)d.showModal()}
-$('#ltX').addEventListener('click',()=>$('#letter').close());
+  hush();if(ltAudio)ltAudio.pause();if(ltUrl){URL.revokeObjectURL(ltUrl);ltUrl=''}
+  const left=letters.filter(x=>!x.opened&&x.id!==l.id).length,tts=!!(l.text&&window.speechSynthesis);ltCur=l;
+  $('#ltB').innerHTML=`${again?'<p class="mute small">Alle Briefe sind gelesen. Hier nochmals einer.</p>':''}<div class="ltr">${l.text?`<p class="ltt">${esc(l.text).replace(/\n/g,'<br>')}</p>`:''}${l.audio?'<p class="mute" data-lta style="margin:8px 0 0">🎙️ Sprachnachricht lädt …</p>':''}<p class="ltf">– ${esc(l.from||'Jemand, der an dich glaubt')}</p></div>
+    <div class="lbtn">${l.audio?'<button type="button" class="pri" data-lplay disabled>▶️ Abspielen</button>':''}${tts?`<button type="button"${l.audio?'':' class="pri"'} data-ltts>🔊 Vorlesen</button>`:''}</div>${left?`<p class="mute small">Noch ${left} ungeöffnet.</p>`:''}`;
+  const d=$('#letter');if(!d.open)d.showModal();
+  if(!l.audio){ltAudio=null;if(auto&&tts)speak(l);return}
+  const au=new Audio();ltAudio=au;au.controls=true;au.preload='auto';
+  if(auto){au.src=SILENT;au.play().catch(()=>{})}/* im Tipp freischalten, damit es nach dem Laden spielen darf (iPhone) */
+  const pb=()=>{const b=$('#ltB [data-lplay]');if(b)b.textContent=au.paused?'▶️ Abspielen':'⏸️ Pause'};
+  au.addEventListener('play',()=>{if(au.src!==SILENT){hush();pb()}});au.addEventListener('pause',pb);au.addEventListener('ended',pb);
+  audLoad(audBE(BB),l.id,l.audio).then(b=>{if(ltAudio!==au)return;ltUrl=URL.createObjectURL(b);au.pause();au.src=ltUrl;
+    const p=$('#ltB [data-lta]');if(p)p.replaceWith(au);const pl=$('#ltB [data-lplay]');if(pl)pl.disabled=false;
+    if(auto)au.play().catch(()=>toast('Tippe auf ▶️ Abspielen'))
+  }).catch(()=>{if(ltAudio!==au)return;ltAudio=null;const p=$('#ltB [data-lta]');if(p)p.textContent='Die Sprachnachricht konnte nicht geladen werden. Ist das Handy online?';const pl=$('#ltB [data-lplay]');if(pl)pl.remove();if(auto&&tts)speak(l)})}
+$('#ltB').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!ltCur)return;
+  if('lplay' in t.dataset&&ltAudio){if(ltAudio.paused)ltAudio.play().catch(()=>toast('Abspielen geht nicht'));else ltAudio.pause()}
+  else if('ltts' in t.dataset){if(speechSynthesis.speaking||speechSynthesis.pending)hush();else speak(ltCur)}});
+const ltStop=()=>{hush();if(ltAudio){ltAudio.pause();ltAudio=null}if(ltUrl){URL.revokeObjectURL(ltUrl);ltUrl=''}ltCur=null};
+$('#ltX').addEventListener('click',()=>{ltStop();$('#letter').close()});
+$('#letter').addEventListener('close',ltStop);$('#letter').addEventListener('cancel',ltStop);
 function briefMode(){
   BRIEF_ON=true;document.body.className='briefm';const p=$('#briefPage');p.hidden=false;
   const bb=fbBackend(BRIEF);
-  p.innerHTML=`<div class="wrap"><div class="hero" style="margin-top:20px"><span class="kick">Backyard Ultra</span><b class="hname">💌 Ein Brief fürs Tief</b><p class="hsub">Beim Backyard Ultra läuft man jede Stunde 6.7 km, so lange, bis nur noch eine Person übrig ist. Irgendwann in der Nacht kommt ein Tief. Dann öffnet die Crew einen Brief und liest ihn vor. Schreib etwas, das Mut macht.</p></div>
-  <div class="card" id="bfC"><label for="bfFrom" style="margin-top:0">Dein Name</label><input id="bfFrom" maxlength="40" placeholder="z.B. Mama, Lea, Onkel Tom"><label for="bfText">Dein Brief</label><textarea id="bfText" rows="8" maxlength="2000" placeholder="Was möchtest du sagen, wenn es schwer wird?"></textarea><div class="btns"><button id="bfSend" class="pri" style="width:100%;min-height:54px">Brief verschlossen abschicken</button></div><p class="mute small">Der Brief bleibt verschlossen, bis er gebraucht wird. Du kannst auch mehrere schreiben.</p></div></div>`;
+  p.innerHTML=`<div class="wrap"><div class="hero" style="margin-top:20px"><span class="kick">Backyard Ultra</span><b class="hname">💌 Ein Brief fürs Tief</b><p class="hsub">Beim Backyard Ultra läuft man jede Stunde 6.7 km, so lange, bis nur noch eine Person übrig ist. Irgendwann in der Nacht kommt ein Tief. Dann wird dein Brief vorgelesen oder deine Sprachnachricht abgespielt. Sag etwas, das Mut macht.</p></div>
+  <div class="card" id="bfC"><label for="bfFrom" style="margin-top:0">Dein Name</label><input id="bfFrom" maxlength="40" placeholder="z.B. Mama, Lea, Onkel Tom"><label for="bfText">Dein Brief</label><textarea id="bfText" rows="7" maxlength="2000" placeholder="Was möchtest du sagen, wenn es schwer wird?"></textarea><div class="rec" id="bfRec"></div><p class="mute small">Schreib etwas, nimm etwas auf oder beides.</p><div class="btns"><button id="bfSend" class="pri" style="width:100%;min-height:54px">Brief verschlossen abschicken</button></div><p class="mute small">Der Brief bleibt verschlossen, bis er gebraucht wird. Du kannst auch mehrere schreiben.</p></div></div>`;
   if(!bb)$('#bfC').insertAdjacentHTML('afterbegin','<div class="hint" style="margin:0 0 10px">Die Verbindung klappt gerade nicht. Bitte später nochmals versuchen.</div>');
-  $('#bfSend').addEventListener('click',()=>{const text=$('#bfText').value.trim();if(!text){$('#bfText').focus();return}if(!bb){toast('Keine Verbindung');return}
-    const o={id:uid('l'),from:$('#bfFrom').value.trim()||'Jemand, der an dich glaubt',text,t:Date.now(),opened:0};bb.set('letters/'+o.id,o);
+  const R=recBox($('#bfRec'),null);
+  $('#bfSend').addEventListener('click',async()=>{const text=$('#bfText').value.trim(),S=R.state(),b=$('#bfSend');
+    if(S.mr){toast('Zuerst die Aufnahme stoppen');return}
+    if(!text&&!S.blob){$('#bfText').focus();toast('Schreib etwas oder nimm eine Sprachnachricht auf');return}if(!bb){toast('Keine Verbindung');return}
+    const id=uid('l');let audio=null;
+    if(S.blob){b.disabled=true;b.textContent='Wird gesendet …';try{audio=await audSave(audBE(bb),id,S.blob,S.dur)}catch(e){b.disabled=false;b.textContent='Brief verschlossen abschicken';toast('Senden hat nicht geklappt. Bitte nochmals versuchen.');return}}
+    const o={id,from:$('#bfFrom').value.trim()||'Jemand, der an dich glaubt',text,t:Date.now(),opened:0,...(audio?{audio}:{})};bb.set('letters/'+o.id,o);
     $('#bfC').innerHTML='<h3 style="margin-top:0">Danke! 💌</h3><p>Dein Brief ist verschlossen angekommen. Er wird geöffnet, wenn es schwer wird.</p><button class="pri" id="bfMore">Noch einen Brief schreiben</button>';$('#bfMore').addEventListener('click',briefMode)})}
 
 /* Live-Link auf Home */
