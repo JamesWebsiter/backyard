@@ -136,6 +136,46 @@ details.card.bmd>summary{margin-top:0;font:700 22px/1.1 "Barlow Condensed",sans-
 @keyframes fall{to{transform:translateY(420px) rotate(600deg)}}
 .nxl{margin:6px 0 0;padding-left:20px}.nxl li{margin:3px 0}
 @media(prefers-reduced-motion:reduce){.fup.new,.bzpick{animation:none}.conf{display:none}}
+.kidh{margin:22px 0 10px}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.kgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ktile{flex-direction:column;min-height:108px;border-radius:20px;font-size:18px;gap:6px;box-shadow:var(--sh);padding:10px 6px;text-align:center}
+.ktile .ke{font-size:42px;line-height:1}
+.ktile:active{background:var(--soft)}
+.ktile.lt{background:var(--soft);border-color:var(--acc)}
+#v-strecke .heroBtn{min-height:100px;font-size:40px;margin-top:6px}
+#v-strecke details.card>summary{font-weight:700;cursor:pointer;min-height:32px}
+.sentc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
+.sentc .sc{background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-weight:600;font-size:15px}
+.sentc .sc.ok{color:var(--pri)}
+.napbig{font:800 30px/1.1 "Barlow Condensed",sans-serif;margin:6px 0}
+.napbig.ring{color:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.duty{padding:10px 12px;margin-top:6px}
+.dutyr{display:flex;flex-wrap:wrap;gap:6px}
+.dutyr button{border-radius:99px;min-height:40px}
+.dutyr button.off{opacity:.65}
+.duty .msgf{margin:8px 0 0}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.cmp{border-radius:14px;padding:10px 12px;background:var(--pan2);border-left:5px solid var(--mute)}
+.cmp span{display:block;font-size:13px;color:var(--mute)}
+.cmp b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.cmp em{font-style:normal;font-weight:800}
+.cmp small{display:block;font-size:12px;color:var(--mute)}
+.cmp.lo{border-left-color:var(--acc)}.cmp.lo em{color:var(--acc)}
+.cmp.hi{border-left-color:#2f7de1}.cmp.hi em{color:#2f7de1}
+.cmp.ok{border-left-color:var(--pri)}.cmp.ok em{color:var(--pri)}
+.mbg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.mbh{display:flex;justify-content:space-between;align-items:baseline}
+.lnkc{display:block;font-size:13px;background:var(--pan2);padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
+.ltr{background:var(--pan);border-radius:18px;padding:18px;box-shadow:var(--sh);margin-top:12px}
+.ltt{font-size:22px;line-height:1.45;margin:0}
+.ltf{text-align:right;font-weight:700;margin:12px 0 0;color:var(--acc)}
+#letters h4{margin:16px 0 4px}
+body.briefm header.app,body.briefm main,body.briefm #tabbar{display:none}
+body.briefm{padding-bottom:30px}
+#briefPage[hidden]{display:none}
+.gear{flex:none;font-size:22px;text-decoration:none;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px}
 #fb .fbfoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;margin:16px 0 0;border-top:1px solid var(--line,#e3e6ea)}
 .hprog{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid rgb(255 255 255/.18);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
 .hprog b{font:800 24px/1 "Barlow Condensed",sans-serif;letter-spacing:0}
@@ -292,7 +332,7 @@ dialog .in{padding:20px}
 <body class="g-home">
 <header class="app">
   <div class="wrap">
-    <div class="topbar"><h1 id="ptitle">Home</h1><span id="sync" class="pill">Lädt …</span></div>
+    <div class="topbar"><h1 id="ptitle">Home</h1><a href="#einst" class="gear" aria-label="Einstellungen" title="Einstellungen">⚙️</a><span id="sync" class="pill">Lädt …</span></div>
     <nav id="sub" class="segs" hidden></nav>
     <div id="banner" hidden></div>
   </div>
@@ -307,14 +347,21 @@ dialog .in{padding:20px}
 <!-- HOME -->
 <section id="v-home" class="view">
   <div class="hero" id="hero"></div>
+  <div class="card" id="liveCard" hidden>
+    <div class="gpsh"><div><b>⌚ Live-Tracking der Uhr</b><small>Garmin LiveTrack oder Coros Live Tracking starten, Link kopieren und hier einfügen. Die Crew öffnet die Karte dann mit einem Tippen.</small></div></div>
+    <form id="liveF" class="msgf"><input id="liveIn" type="url" inputmode="url" placeholder="Link einfügen" aria-label="Live-Tracking-Link"><button>Speichern</button></form>
+    <div id="liveCur" class="mute small"></div>
+  </div>
   <h2>So startest du</h2>
   <div class="steps" id="steps"></div>
   <h2>Wer braucht was im Rennen?</h2>
   <div class="card who">
     <a href="#zelt"><span class="e">⛺</span><span><b>Tablet im Zelt</b><small>Ankunft, Essen, Check-in, was bereitliegen muss</small></span><span class="mute">›</span></a>
-    <a href="#strecke"><span class="e">🏃</span><span><b>Dein Handy</b><small>GPS live, Wünsche an die Crew, Nachrichten der Crew</small></span><span class="mute">›</span></a>
+    <a href="#strecke"><span class="e">🏃</span><span><b>Dein Handy</b><small>Wünsche an die Crew, Nachrichten der Crew, Brief im Tief</small></span><span class="mute">›</span></a>
     <a href="#crew"><span class="e">👥</span><span><b>Handy der Crew</b><small>Wann du ankommst, was du willst, Essen eintragen</small></span><span class="mute">›</span></a>
   </div>
+  <h2>💌 Briefe fürs Tief</h2>
+  <div class="card" id="letters"></div>
   <h2>Deine Läufe</h2>
   <div class="card"><div class="lb" id="lb"></div><div class="btns"><a class="btn" href="#rennen">Rennen verwalten</a></div></div>
   <h2>Backyard-Wissen</h2>
@@ -374,6 +421,7 @@ dialog .in{padding:20px}
       </div>
     </div>
     <div>
+      <div class="card napc"></div>
       <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
       <details class="card"><summary>Nachricht an Läufer</summary><div><form class="msgf tform"><input maxlength="120" placeholder="z.B. Frische Socken beim nächsten Stopp" aria-label="Nachricht an Läufer"><button>Senden</button></form><div class="tlist"></div></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="Notiz der Crew" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
@@ -385,28 +433,18 @@ dialog .in{padding:20px}
 
 <section id="v-strecke" class="view">
   <div id="torun"></div>
-  <div class="card">
-    <div class="gpsh"><div><b>⌚ Live-Tracking der Uhr</b><small>Garmin LiveTrack oder Coros Live Tracking starten, Link kopieren und hier einfügen. Die Crew öffnet die Karte dann mit einem Tippen. Funktioniert auch mit Bildschirm aus.</small></div></div>
-    <form id="liveF" class="msgf"><input id="liveIn" type="url" inputmode="url" placeholder="Link einfügen" aria-label="Live-Tracking-Link"><button>Speichern</button></form>
-    <div id="liveCur" class="mute small"></div>
-  </div>
-  <div class="card" id="gpsBox"></div>
-  <div class="card">
-    <button id="halfBtn" class="heroBtn">Halbe Runde – bin auf Kurs</button>
-    <div id="halfQ"></div>
-    <p class="mute small" style="margin-bottom:0">Ohne GPS: Tippe bei der Hälfte, dann weiss die Crew, wann du ankommst.</p>
-  </div>
-  <div class="card">
-    <h3>Bitte bereitlegen</h3>
-    <div id="wgrid" class="fgrid"></div>
-    <form id="msgF" class="msgf"><input id="msgT" maxlength="140" placeholder="Eigene Nachricht an die Crew" aria-label="Nachricht"><button>Senden</button></form>
-  </div>
-  <h3>Gesendet in dieser Runde</h3>
-  <div id="sent"></div>
-  <div class="card" style="margin-top:18px"><p class="mute small" style="margin-top:0">Fertig? Wenn du nicht mehr startest, hier beenden. Danach kommen ein paar freiwillige Fragen.</p><button class="warn endB" data-end style="width:100%">Rennen beenden</button></div>
+  <button id="halfBtn" class="heroBtn">½ Halbe Runde</button>
+  <div id="halfQ"></div>
+  <h2 class="kidh">Was brauchst du?</h2>
+  <div id="wgrid" class="kgrid"></div>
+  <div id="sent" class="sentc"></div>
+  <details class="card"><summary>✏️ Eigene Nachricht schreiben</summary><form id="msgF" class="msgf"><input id="msgT" maxlength="140" placeholder="Nachricht an die Crew" aria-label="Nachricht"><button>Senden</button></form></details>
+  <details class="card"><summary>📍 GPS mit dem Handy</summary><div id="gpsBox"></div></details>
+  <div class="card" style="margin-top:18px"><p class="mute small" style="margin-top:0">Fertig? Wenn du nicht mehr startest, hier beenden.</p><button class="warn endB" data-end style="width:100%">Rennen beenden</button></div>
 </section>
 
 <section id="v-crew" class="view">
+  <div id="crewDuty"></div>
   <div class="card">
     <span class="mute" id="etaL">Erwartet um</span>
     <div id="etaT" class="etaBig">–</div>
@@ -433,6 +471,7 @@ dialog .in{padding:20px}
     </div>
     <div>
       <details class="card" open><summary>Lage</summary><div class="lage"></div></details>
+      <div class="card napc"></div>
       <div class="card"><h3>Letzter Check-in</h3><div id="clast"></div></div>
       <details class="card bmd"><summary>🧍 Schmerz-Karte</summary><div class="bmLap"></div></details>
       <details class="card"><summary>Crew-Notizen</summary><div><form class="msgf nform"><input maxlength="200" placeholder="z.B. wirkt müde, mehr Salz geben" aria-label="Crew-Notiz"><button>Speichern</button></form><div class="nlist"></div></div></details>
@@ -446,6 +485,7 @@ dialog .in{padding:20px}
   <p class="mute small">Zum Vergleich: Viele Ultraläufer peilen ca. 30–90 g Kohlenhydrate, 300–600 mg Natrium und 400–800 ml Flüssigkeit pro Stunde an. Das ist individuell, teste es im Training.</p></div>
   <div class="card" id="fbCard" hidden><h3>Abschluss-Fragebogen</h3><div id="fbSum" class="fbsum"></div><div class="btns"><button data-fbopen class="pri" id="fbOpen">Ausfüllen</button></div></div>
   <div class="card" id="painCard" hidden><h3>Schmerz-Karte</h3><p class="mute small" style="margin-top:0">Stärkster Wert pro Stelle über das ganze Rennen.</p><div id="painMap"></div><div id="painList"></div></div>
+  <div class="card"><h3>Verlauf pro Runde</h3><p class="mute small" style="margin-top:0">Gestrichelt: deine Richtwerte (Einstellungen). Eine Runde ≈ eine Stunde.</p><div id="trend"></div></div>
   <div class="card"><h3>Gefühl über die Runden</h3><svg id="chart" height="240" role="img" aria-label="Check-in-Werte pro Runde"></svg></div>
   <div class="card"><h3>Rundenzeiten</h3><p class="mute small" style="margin-top:0">Tippe auf eine Runde für alle Details.</p><div id="bars" class="bars"></div></div>
   <div class="card"><h3>Wünsche von der Strecke</h3><div id="wbars" class="bars"></div></div>
@@ -501,8 +541,34 @@ dialog .in{padding:20px}
   </div>
   <div class="btns"><button id="pkSeed">Vorschlagsliste übernehmen</button><button id="pkReset">Alle Häkchen entfernen</button></div>
 </section>
+
+<section id="v-einst" class="view">
+  <div class="card"><h3>📱 Dieses Gerät</h3>
+    <span class="mute small">Wer benutzt dieses Gerät?</span>
+    <div class="syms" id="setRole" style="margin-top:6px"></div>
+    <label class="chk"><input type="checkbox" id="setBell"> 🔔 Glocke 3 / 2 / 1 Minute vor dem Start</label>
+    <p class="mute small" id="bellInfo" style="margin:4px 0 0"></p>
+    <label class="chk"><input type="checkbox" id="setNotif"> 📣 Benachrichtigung bei neuem Wunsch oder Wecker</label>
+    <p class="mute small" id="notifInfo" style="margin:4px 0 0"></p>
+  </div>
+  <div class="card"><h3>😴 Nickerchen-Wecker</h3>
+    <p class="mute" style="margin-top:0">Der Wecker klingelt so viele Minuten vor dem nächsten Start:</p>
+    <div class="stepper"><button type="button" data-nl="-1" aria-label="weniger">−</button><b id="napLead">4</b><button type="button" data-nl="1" aria-label="mehr">+</button><span class="mute">Minuten</span></div>
+  </div>
+  <div class="card"><h3>🍽️ Essen-Richtwerte pro Stunde</h3>
+    <p class="mute" style="margin-top:0">Daraus zeigt der Essen-Kompass der Crew «mehr», «passt» oder «weniger». Startwerte aus der Sportwissenschaft (ISSN). Passe sie nach deinen Testläufen an.</p>
+    <div class="frm" id="refF"></div>
+    <div class="btns"><button id="refSave" class="pri">Speichern</button><button id="refReset">Startwerte</button></div>
+  </div>
+  <div class="card"><h3>👥 Crew &amp; Schichten</h3>
+    <p class="mute" style="margin-top:0">Wer hilft mit? Im Rennen tippt ihr in der Crew-Ansicht auf einen Namen: «im Dienst» oder «schläft».</p>
+    <div id="crewList"></div>
+    <div class="msgf"><input id="crewName" maxlength="30" placeholder="Name" aria-label="Name"><input id="crewJob" maxlength="40" placeholder="Aufgabe (optional)" aria-label="Aufgabe"><button id="crewAdd">Hinzufügen</button></div>
+  </div>
+</section>
 </main>
 
+<div id="briefPage" hidden></div>
 <nav id="tabbar" aria-label="Hauptmenü">
   <a href="#home" data-g="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 9h19z"/><path d="M2.5 9v1.6q1.6 1.2 3.2 0 1.6 1.2 3.2 0 1.55 1.2 3.1 0 1.55 1.2 3.1 0 1.6 1.2 3.2 0 1.6 1.2 3.2 0V9"/><path d="M4 10.8V21M20 10.8V21M2.5 21h4M17.5 21h4"/></svg>Home</a>
   <a href="#zelt" data-g="race"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 7l1.5-1.5"/></svg>Rennen<em class="badge" id="tbBadge"></em></a>
@@ -557,6 +623,13 @@ dialog .in{padding:20px}
   </div>
 </dialog>
 
+<dialog id="letter">
+  <div class="in">
+    <div class="dhead"><h2>💌 Ein Brief für dich</h2><button type="button" id="ltX">Schliessen</button></div>
+    <div id="ltB"></div>
+  </div>
+</dialog>
+
 <div id="print"></div>
 <div id="toast" role="status"></div>
 <script src="config.js"></script>
@@ -592,8 +665,9 @@ const GUIDES=[
  ['Glocke und Pfiffe','Meist gibt es 3, 2 und 1 Minute vor dem Start ein Signal. Spätestens beim 1-Minuten-Signal solltest du aus dem Zelt gehen. Die Rennuhr in der App zeigt dir immer, wie lange es noch dauert.'],
  ['Die Zeit im Zelt','Die Pause ist kurz. Plane mit der Crew vorher, was bei welchem Stopp bereitliegt (Stopp-Plan). Sag unterwegs per Handy, was du willst. So musst du im Zelt nichts suchen oder entscheiden.'],
  ['Essen und Trinken','Früh anfangen und jede Runde etwas essen, nicht erst wenn du Hunger hast. Salz nicht vergessen, besonders bei Wärme. In der Nacht hilft warmes, echtes Essen. Koffein eher für später aufheben, wenn die Müdigkeit kommt.'],
+ ['Ablauf im Zelt (Vorschlag)','Das Wichtigste zuerst, falls die Zeit knapp wird: 1. Trinken und essen. 2. Was für die nächste Runde mitnehmen (Flasche, Gel). 3. Kleidung wechseln, wenn nötig. 4. Füsse checken, heisse Stellen sofort tapen. 5. Hinsetzen, Augen zu. Bei der 1-Minuten-Glocke raus. Besprecht die Reihenfolge vorher mit der Crew, dann muss im Rennen niemand nachdenken.'],
  ['Füsse, Nacht und Kopf','Heisse Stellen sofort tapen, nicht warten. Socken wechseln, bevor sie nass sind. Vor der Dämmerung Stirnlampe und warme Schicht bereitlegen. Denk nur an die nächste Runde, nicht ans Ende.']];
-const GROUPS={home:[['home','Home'],['rennen','Rennen']],race:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']],prod:[['produkte','Produkte']],team:[['team','Verbinden'],['plan','Stopp-Plan'],['pack','Packliste']]};
+const GROUPS={home:[['home','Home'],['rennen','Rennen']],race:[['zelt','Zelt'],['strecke','Strecke'],['crew','Crew'],['auswertung','Auswertung']],prod:[['produkte','Produkte']],team:[['team','Verbinden'],['plan','Stopp-Plan'],['pack','Packliste'],['einst','Einstellungen']]};
 const TITLE={home:'Home',rennen:'Rennen verwalten',race:'Rennen',prod:'Produkte',team:'Team'};
 const ZX='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const TS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
@@ -631,13 +705,14 @@ const qsp=new URLSearchParams(location.search);
 let TEAM=(qsp.get('team')||'').trim();
 try{if(TEAM)localStorage.setItem('byu-team',TEAM);else TEAM=localStorage.getItem('byu-team')||''}catch(x){}
 if(TEAM&&!qsp.get('team'))history.replaceState(null,'','?team='+encodeURIComponent(TEAM)+location.hash);
-function fbBackend(){
-  if(!CFG||TEAM.length<20||!window.firebase)return null;
+function fbBackend(code){
+  code=code||TEAM;
+  if(!CFG||code.length<20||!window.firebase)return null;
   try{
     if(!firebase.apps.length)firebase.initializeApp(CFG);
     const fs=firebase.firestore();
     fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-    const P=p=>'teams/'+TEAM+'/'+p;
+    const P=p=>'teams/'+code+'/'+p;
     return{
       set:(p,o)=>{fs.doc(P(p)).set(o).catch(()=>toast('Sync-Fehler'));return Promise.resolve()},
       del:p=>{fs.doc(P(p)).delete().catch(()=>toast('Löschen fehlgeschlagen'));return Promise.resolve()},
@@ -726,6 +801,8 @@ function checkNew(){
   msgs.forEach(m=>seen.add(m.id));
   const tent=fresh.filter(isRunner),run=fresh.filter(m=>m.kind==='torun');
   if(tent.length&&(view==='zelt'||view==='crew')){beep();toast('Von der Strecke: '+tent.map(m=>m.text).join(', '))}
+  if(tent.length&&DEV.role!=='runner')notify('Wunsch von der Strecke',tent.map(m=>m.text).join(', '));
+  if(run.length&&DEV.role==='runner')notify('Nachricht der Crew',run.map(m=>m.text).join(', '));
   if(run.length&&view==='strecke'){beep();toast('Crew: '+run.map(m=>m.text).join(', '))}
 }
 
@@ -743,6 +820,7 @@ function tick(){
       else{$('#slbl').textContent='Ankunft ca.';$('#stat').innerHTML='<span class="acc">'+esc(hm(e.t))+'</span><small>'+(e.t>now?'in '+esc(mins(e.t-now)):'überfällig seit '+esc(mins(now-e.t)))+'</small>'}
     }
   }
+  bellTick();napTick();$$('[data-cd]').forEach(e=>{e.textContent=dur(+e.dataset.cd-Date.now())});
   if(view==='crew')renderCrewEta();
   if(view==='home'&&race&&!race.end&&race.start-Date.now()<2*864e5)renderHero();
 }
@@ -752,14 +830,15 @@ let view='home';const last={home:'home',race:'zelt',prod:'produkte',team:'team'}
 const ALIAS={setup:'produkte'};
 const groupOf=v=>Object.keys(GROUPS).find(k=>GROUPS[k].some(x=>x[0]===v));
 function route(){
+  if(BRIEF_ON)return;
   let h=location.hash.slice(1);h=ALIAS[h]||h;
   const all=Object.values(GROUPS).flat().map(x=>x[0]);
   view=all.includes(h)?h:'home';const g=groupOf(view);last[g]=view;
   document.body.className='g-'+g;
   $$('#tabbar a').forEach(a=>{const on=a.dataset.g===g;a.classList.toggle('on',on);a.setAttribute('href','#'+last[a.dataset.g]);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  $('#ptitle').textContent=view==='rennen'?TITLE.rennen:TITLE[g];
+  $('#ptitle').textContent=view==='rennen'?TITLE.rennen:view==='einst'?'Einstellungen':TITLE[g];
   const s=$('#sub'),show=g==='race'||g==='team';s.hidden=!show;
-  s.innerHTML=show?GROUPS[g].map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join(''):'';
+  s.innerHTML=show?GROUPS[g].filter(x=>x[0]!=='einst').map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join(''):'';
   all.forEach(v=>$('#v-'+v).classList.toggle('on',v===view));
   window.scrollTo(0,0);
   render();
@@ -789,7 +868,7 @@ function renderHero(){
   $('#hero').innerHTML=h;
 }
 function renderHome(){
-  renderHero();
+  renderHero();renderLiveCard();renderLetters();
   $('#steps').innerHTML=steps().map((s,i)=>`<div class="step${s.ok?' done':''}"><span class="num">${s.ok?'✓':i+1}</span><div><b>${esc(s.t)}</b><small>${esc(s.d)}</small></div><a class="go" href="#${s.h}">${s.ok?'Ansehen':'Los'}</a></div>`).join('');
   const rs=[...races].sort((a,b)=>(b.loops||0)-(a.loops||0)||b.start-a.start);
   $('#lb').innerHTML=rs.length?rs.map((x,i)=>`<button data-use="${esc(x.id)}" class="${x.id===rid?'on':''}"><span class="rk">${i+1}.</span><span><b>${esc(x.name)}</b><small>${esc(new Date(x.start).toLocaleDateString('de-CH'))}${x.id===rid?' · aktiv':' · antippen zum Wechseln'}${x.end?' · beendet':''}</small></span><span class="lp">${x.loops||0}<small> Runden</small></span></button>`).join(''):'<div class="empty">Noch keine Läufe. Starte im Training einen Testlauf.</div>';
@@ -822,6 +901,7 @@ function lageHTML(){
     `<div><b>${Math.round(sum(last3,'na')/w3)}</b><span>mg Natrium / Std</span></div>`+
     `<div><b>${Math.round(sum(last3,'water')/w3)}</b><span>ml Wasser / Std</span></div>`+
     `<div><b>${Math.round(sum(items,'caf'))}</b><span>mg Koffein${lastCaf?' · zuletzt '+hm(lastCaf):''}</span></div></div><p class="mute small" style="margin:6px 0 0">Pro Stunde = Schnitt der letzten 3 Stunden.</p>`;
+  h+=compassHTML(items,now,el);
   const hints=[],red=[];
   if(el>1.5){
     const h2=Math.min(2,el),cph=sum(win(2),'carbs')/h2;if(cph<30)hints.push(`Wenig Kohlenhydrate: ca. ${Math.round(cph)} g pro Stunde in den letzten 2 Std.`);
@@ -855,6 +935,7 @@ function renderShared(){
   const cn=crewNotes().slice(0,8),nh=cn.length?cn.map(m=>msgHTML(m,false)).join(''):'<div class="empty">Noch keine Notizen.</div>';
   $$('.nlist').forEach(e=>e.innerHTML=nh);
   const th=tlistHTML();$$('.tlist').forEach(e=>e.innerHTML=th);
+  const nh2=napHTML();$$('.napc').forEach(e=>e.innerHTML=nh2);
   const bh=bmLapHTML();$$('.bmLap').forEach(e=>e.innerHTML=bh);
   if((L.sym||[]).some(s=>PSYM.includes(s))||(L.pain&&Object.keys(L.pain).length)||bmSel.lap)$$('details.bmd').forEach(d=>d.open=true);
 }
@@ -884,14 +965,14 @@ function renderZelt(){
 }
 function renderStrecke(){
   $$('#v-strecke [data-end]').forEach(b=>{b.closest('.card').hidden=!race||Date.now()<race.start;if(!endArmed())b.textContent=race&&race.end?endWord()+' fortsetzen (Ende rückgängig)':endWord()+' beenden'});
-  $('#liveCur').innerHTML=race&&okUrl(race.live)?`Gespeichert: <a href="${esc(race.live)}" target="_blank" rel="noopener noreferrer">Live-Karte öffnen</a> · Für einen neuen Link einfach den neuen einfügen.`:'Noch kein Link gespeichert.';
+  if(0)$('#liveCur').innerHTML=race&&okUrl(race.live)?`Gespeichert: <a href="${esc(race.live)}" target="_blank" rel="noopener noreferrer">Live-Karte öffnen</a> · Für einen neuen Link einfach den neuen einfügen.`:'Noch kein Link gespeichert.';
   const tr=toRun().filter(m=>!m.done);
   $('#torun').innerHTML=tr.map(m=>`<div class="msg torun"><div><small>Von der Crew · ${esc(hm(m.t))}</small><b>${esc(m.text)}</b></div><button data-done="${esc(m.id)}">Gelesen</button></div>`).join('');
   renderGps();
   $('#halfQ').innerHTML=halfQHTML();
-  $('#wgrid').innerHTML=WISH.map(([w,e])=>`<button class="tile" data-w="${esc(w)}"><span class="ic">${e}</span><span><b>${esc(w)}</b></span></button>`).join('');
+  $('#wgrid').innerHTML=WISH.map(([w,e])=>`<button class="ktile" data-w="${esc(w)}"><span class="ke">${e}</span><b>${esc(w)}</b></button>`).join('')+`<button class="ktile lt" data-letter="1"><span class="ke">💌</span><b>Brief lesen</b></button>`;
   const c=cur(),s=msgs.filter(m=>m.lap===c&&(isRunner(m)||m.kind==='half')).sort((a,b)=>b.t-a.t);
-  $('#sent').innerHTML=s.length?s.map(m=>msgHTML(m,false).replace('</small>',isRunner(m)&&m.done?' · erledigt ✓</small>':'</small>')).join(''):'<div class="empty">Noch nichts gesendet.</div>';
+  const sw=s.filter(isRunner).slice(0,6);$('#sent').innerHTML=sw.length?'<span class="mute small">Gesendet:</span> '+sw.map(m=>`<span class="sc${m.done?' ok':''}">${m.done?'✓':'⏳'} ${esc(m.text)}</span>`).join(''):'';
 }
 function renderGps(){
   const e=$('#gpsBox');
@@ -933,7 +1014,7 @@ function barsHTML(){
   return a.map(l=>{const d=lt(l);return`<div class="bar"><button class="lnk" data-lp="${l.n}">R ${l.n}</button><i class="${d>md*1.08?'slow':''}" style="width:${Math.min(100,d/H*100).toFixed(1)}%"></i><span>${mins(d)}</span></div>`}).join('');
 }
 function renderCrew(){
-  renderCrewEta();
+  renderCrewEta();if(!$('#crewDuty').contains(document.activeElement))$('#crewDuty').innerHTML=dutyHTML();
   if(race){renderShared();$('#cfTitle').textContent='Essen eintragen · Stopp nach Runde '+target()}
   else{$('#v-crew .fgrid.food').innerHTML='';$$('#v-crew .prep,#v-crew .lage').forEach(e=>e.innerHTML='')}
   const lastL=lapArr().filter(l=>(l.sc&&Object.keys(l.sc).length)||(l.sym&&l.sym.length)||(l.pain&&Object.keys(l.pain).length)).pop();
@@ -1051,7 +1132,7 @@ function renderStats(){
   if(pz.length){$('#painMap').innerHTML=bodyMap(Object.fromEntries(pz.map(z=>[z,ph[z].max])),{ro:1});$('#painList').innerHTML=`<ul class="nxl">${pz.sort((a,b)=>ph[b].max-ph[a].max).map(z=>`<li><b>${esc(bzName(z))}</b>: ab Runde ${ph[z].first}, max ${ph[z].max}, zuletzt ${ph[z].last}</li>`).join('')}</ul>`}
   const fc=$('#fbCard');fc.hidden=!(race&&(race.end||race.fb));if(!fc.hidden){$('#fbSum').innerHTML=fbSumHTML(race.fb);$('#fbOpen').textContent=fbEmpty(race.fb)?'Ausfüllen':'Bearbeiten'}
   $('#perh').innerHTML=MAIN.map(k=>{const[,l,u]=NM[k];return`<div><b>${Math.round(done?all[k]/done:0)}</b><span>${u?u+' ':''}${l} pro Runde</span></div>`}).join('');
-  $('#bars').innerHTML=barsHTML();
+  $('#bars').innerHTML=barsHTML();$('#trend').innerHTML=trendHTML();
   $('#wbars').innerHTML=countBars(msgs.filter(isRunner).map(m=>m.text))||'<div class="empty">Noch keine Wünsche gesendet.</div>';
   $('#sbars').innerHTML=countBars(a.flatMap(l=>l.sym||[]))||'<div class="empty">Keine Symptome eingetragen.</div>';
   draw();
@@ -1119,7 +1200,7 @@ function chrome(){
 function render(){
   if(!B)return;
   chrome();
-  ({home:renderHome,rennen:renderRennen,zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,team:renderTeam,plan:renderPlan,pack:renderPack}[view]||renderHome)();
+  ({home:renderHome,rennen:renderRennen,zelt:renderZelt,strecke:renderStrecke,crew:renderCrew,auswertung:renderStats,produkte:renderProdukte,team:renderTeam,plan:renderPlan,pack:renderPack,einst:renderEinst}[view]||renderHome)();
   if($('#lp').open)renderLoop();
   tick();
 }
@@ -1417,6 +1498,7 @@ const lhChips=(k,opts,cv,multi,lw)=>`<div class="syms" style="margin-top:8px">${
 function firstAfterMidnight(n){if(!race||n<2)return false;const a=new Date(ls(n)),b=new Date(ls(n-1));return a.getDate()!==b.getDate()&&a.getHours()<6}
 function lapFupsHTML(n,L){
   const sc=L.sc||{},h=L.hlp||{},sy=L.sym||[];let o='';
+  if(((sc.mood&&sc.mood<=3)||(sc.bock&&sc.bock<=3))&&letters.length)o+=fupBox('brief'+n,'💌','Tief? Ein Brief wartet',`<p class="mute small" style="margin:4px 0 8px">${letters.some(l=>!l.opened)?'Noch '+letters.filter(l=>!l.opened).length+' ungeöffnet.':'Alle gelesen – einer nochmals.'}</p><button type="button" class="pri" data-letter="1">Jetzt öffnen und vorlesen</button>`);
   if(sc.gut&&sc.gut<=4)o+=fupBox('gut'+n,'🤢','Magen tief – was hilft?',lhChips('gut',['Bouillon','Cola','Ingwer','langsamer','nichts rein'],h.gut,1,'Magen: ')+'<p class="mute small" style="margin:6px 0 0">Antippen schickt es als Wunsch an die Crew.</p>');
   if(sc.bock&&sc.bock<=3)o+=fupBox('bock'+n,'😶','Bock tief – was würde helfen?',lhChips('bock',['Musik','Gesellschaft','Ruhe','Essen'],h.bock,1,'Bock tief: '));
   if(firstAfterMidnight(n))o+=fupBox('night'+n,'🌙','Erste Runde nach Mitternacht – müde?',lhChips('night',['1 · wach','2 · geht','3 · sehr müde'],h.night)+lhChips('nact',['Kaffee','2 Min Augen zu'],h.nact,1,''));
@@ -1453,6 +1535,8 @@ function suggCards(s){
   const nx=race.start+s*H,lc=myLoc(),ss=sunset(nx,lc[0],lc[1]);
   if(ss&&nx+H>ss-10*60e3&&nx<ss+30*60e3){const dn=(prep['S'+s]||{}).done||{};
     o+=fupBox('nacht'+s,'🔦','Die nächste Runde wird dunkel',`<p class="mute small" style="margin:4px 0 8px">Sonnenuntergang ca. ${hm(ss)} Uhr</p>`+['Stirnlampe','Jacke','Ersatzakku'].map(x=>{const id='night_'+x;return`<button class="pi${dn[id]?' ok':''}" data-prep="${id}">${dn[id]?'✓':'○'} ${x}</button>`}).join(''))}
+  const lcx=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length).pop();
+  if(view==='crew'&&lcx&&((lcx.sc.mood&&lcx.sc.mood<=3)||(lcx.sc.bock&&lcx.sc.bock<=3))&&letters.length)o+=`<div class="sugg"><b>💌 Stimmung tief nach Runde ${lcx.n}.</b> Einen Brief vorlesen?<div class="btns" style="margin-top:8px"><button class="pri" data-letter="1">Brief öffnen</button></div></div>`;
   const done=lapArr().filter(l=>l.fin),tr=[],l2=done.slice(-2);
   if(l2.length===2&&l2.every(l=>tot(l.items).kcal<100))tr.push(['kcal'+l2[1].n,'Seit 2 Runden kaum Kalorien','Kartoffel oder Gel bereitlegen?','Kartoffel / Gel bereit']);
   const ck=lapArr().filter(l=>l.sc&&Object.keys(l.sc).length).slice(-3);
@@ -1672,15 +1756,156 @@ $('#xLog').addEventListener('click',()=>download(fileBase()+'_zeitachse.csv',log
 $('#xJson').addEventListener('click',()=>download(fileBase()+'_backup.json',JSON.stringify({race,laps:lapArr(),msgs,prep,trks,foods,plan,pack},null,1),'application/json'));
 $('#csv').addEventListener('click',()=>{const txt=lapsCSV(),o=$('#csvOut');o.value=txt;navigator.clipboard.writeText(txt).then(()=>toast('CSV kopiert'),()=>{o.hidden=false;o.select();toast('Bitte manuell kopieren')})});
 
+/* ===== Einstellungen, Glocke, Nickerchen, Briefe, Essen-Kompass ===== */
+let naps=[],letters=[],BB=null,BCODE='',BRIEF_ON=false;
+const REF0={kh:[30,90],na:[300,600],wa:[400,800]};
+const REFK=[['kh','Kohlenhydrate','g'],['na','Natrium','mg'],['wa','Wasser','ml']];
+const normSet=d=>({napLead:d&&+d.napLead>0?+d.napLead:4,ref:{...REF0,...(d&&d.ref||{})}});
+let SET=normSet(null),CREW={members:[],note:''};
+const DEV=(()=>{const z={role:'',bell:false,notif:false};try{return{...z,...JSON.parse(localStorage.getItem('byu-dev')||'{}')}}catch(x){return z}})();
+const saveDev=()=>{try{localStorage.setItem('byu-dev',JSON.stringify(DEV))}catch(x){}};
+const ROLES=[['runner','🏃 Läufer'],['crew','👥 Crew'],['zelt','⛺ Zelt-Tablet']];
+const BRIEF=(qsp.get('brief')||'').trim();
+
+function tone(n,f){try{navigator.vibrate&&navigator.vibrate(Array.from({length:n*2-1},(_,i)=>i%2?120:260))}catch(x){}
+  if(!actx)return;try{for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f||988;g.gain.value=.3;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+i*.35);o.stop(actx.currentTime+i*.35+.22)}}catch(x){}}
+function notify(t,b){if(!DEV.notif||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;
+  const o={body:b,tag:'byu-'+t,renotify:true,icon:'icon-192.png'};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});else try{new Notification(t,o)}catch(x){}}
+
+/* Glocke: nur auf Geräten, die nicht dem Läufer gehören */
+let bellLast='';
+function bellTick(){if(!DEV.bell||DEV.role==='runner'||!running())return;const c=cur(),left=race.start+c*H-Date.now();
+  for(const m of[3,2,1]){const k=rid+':'+c+':'+m;if(left<=m*60e3&&left>(m-1)*60e3&&bellLast!==k){if(bellLast.startsWith(rid+':'+c+':')&&+bellLast.split(':')[2]<m)return;bellLast=k;tone(4-m,m===1?1175:988);toast('🔔 Noch '+m+(m===1?' Minute':' Minuten')+' bis zum Start');notify('🔔 Noch '+m+' Min bis zum Start','Runde '+(c+1));return}}}
+
+/* Nickerchen mit Wecker */
+const napNow=()=>naps.find(n=>!n.end);
+const nextStart=()=>running()?race.start+cur()*H:null;
+let napRingT=0,napSeen='';
+function napTick(){const n=napNow();if(!n||Date.now()<n.wake||Date.now()>n.next+3*60e3)return;
+  if(Date.now()-napRingT>2500){napRingT=Date.now();tone(3,1319);if(napSeen!==n.id){napSeen=n.id;notify('⏰ Aufwachen!','Start um '+hm(n.next));render()}}}
+function napHTML(){
+  if(!race)return'';const n=napNow(),done=naps.filter(x=>x.end),tt=done.reduce((s,x)=>s+(x.end-x.start),0);
+  const sum=done.length?`<p class="mute small" style="margin:8px 0 0">Geschlafen bisher: <b>${hmDur(tt)}</b> (${done.length}×)</p>`:'';
+  if(n){const ring=Date.now()>=n.wake;
+    return`<h3>😴 Nickerchen</h3><div class="napbig${ring?' ring':''}">${ring?'⏰ Aufwachen!':`Wecker um ${hm(n.wake)} · in <span data-cd="${n.wake}">${dur(n.wake-Date.now())}</span>`}</div><p class="mute small" style="margin:0 0 8px">Schläft seit ${hm(n.start)} · Start um ${hm(n.next)}</p><button class="heroBtn" data-nap="end" style="min-height:60px;font-size:26px">Aufgewacht</button>`+sum}
+  const ns=nextStart();if(!ns)return`<h3>😴 Nickerchen</h3><p class="mute" style="margin:0">Im Rennen startet ihr hier ein Nickerchen mit Wecker.</p>`+sum;
+  const wk=ns-SET.napLead*60e3,ok=wk-Date.now()>60e3;
+  return`<h3>😴 Nickerchen</h3><button class="pri" data-nap="start" style="width:100%;min-height:54px"${ok?'':' disabled'}>Nickerchen starten</button><p class="mute small" style="margin:6px 0 0">${ok?`Wecker um ${hm(wk)}, ${SET.napLead} Min vor dem Start um ${hm(ns)}. Ändern unter ⚙️ Einstellungen.`:'Zu wenig Zeit bis zum nächsten Start.'}</p>`+sum}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-nap]');if(!t)return;if(!rid){toast('Kein Rennen aktiv');return}
+  if(t.dataset.nap==='start'){const ns=nextStart();if(!ns)return;const n={id:uid('n'),start:Date.now(),wake:ns-SET.napLead*60e3,next:ns,lap:cur()};naps.push(n);put(`races/${rid}/naps/${n.id}`,n);toast('Gute Nacht – Wecker um '+hm(n.wake))}
+  else{const n=napNow();if(!n)return;const o={...n,end:Date.now()};naps=naps.map(x=>x.id===o.id?o:x);put(`races/${rid}/naps/${o.id}`,o);toast('Geschlafen: '+hmDur(o.end-o.start))}
+  render()});
+
+/* Crew-Dienst */
+function dutyHTML(){const m=CREW.members||[];if(!m.length)return'';
+  return`<div class="card duty"><div class="dutyr">${m.map(x=>`<button type="button" data-duty="${esc(x.id)}" class="${x.on===false?'off':'on'}" aria-label="${esc(x.name)}: ${x.on===false?'schläft':'im Dienst'}, antippen zum Wechseln">${x.on===false?'😴':'🟢'} ${esc(x.name)}${x.job?` <span class="mute small">· ${esc(x.job)}</span>`:''}</button>`).join('')}</div><form class="msgf dutyF"><input value="${esc(CREW.note||'')}" maxlength="200" placeholder="Übergabe-Notiz, z.B. zuletzt Bouillon, Magen 4" aria-label="Übergabe-Notiz"><button>Speichern</button></form></div>`}
+document.addEventListener('submit',e=>{const f=e.target.closest('.dutyF');if(!f)return;e.preventDefault();CREW={...CREW,note:f.querySelector('input').value.trim()};put('app/crew',CREW);f.querySelector('input').blur();toast('Übergabe-Notiz gespeichert');render()});
+
+/* Einstellungen */
+function renderEinst(){
+  $('#setRole').innerHTML=ROLES.map(([k,l])=>`<button type="button" data-role="${k}" class="${DEV.role===k?'on':''}">${l}</button>`).join('');
+  const rb=DEV.role==='runner';$('#setBell').checked=DEV.bell&&!rb;$('#setBell').disabled=rb;
+  $('#bellInfo').textContent=rb?'Auf dem Handy des Läufers ist die Glocke aus. Sie soll dich nicht wecken.':'Für Crew-Handys. Klingt nur, solange die App offen und der Bildschirm an ist. Die App hält den Bildschirm dafür wach.';
+  const ns='Notification' in window,perm=ns?Notification.permission:'';$('#setNotif').checked=DEV.notif&&perm==='granted';$('#setNotif').disabled=!ns;
+  $('#notifInfo').textContent=!ns?'Dieser Browser kann keine Benachrichtigungen. Auf dem iPhone: die Seite zuerst «Zum Home-Bildschirm» hinzufügen und von dort öffnen.':perm==='denied'?'Benachrichtigungen sind blockiert. In den Browser-Einstellungen für diese Seite erlauben.':'Kommt, wenn die App im Hintergrund noch offen ist. Ist das Handy länger gesperrt, pausiert der Browser die App, dann kommt nichts.';
+  $('#napLead').textContent=SET.napLead;
+  if(!$('#refF').contains(document.activeElement))$('#refF').innerHTML=REFK.map(([k,l,u])=>`<div><label for="ref_${k}_0">${l} von (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_0" value="${SET.ref[k][0]}"></div><div><label for="ref_${k}_1">bis (${u})</label><input type="number" inputmode="numeric" min="0" id="ref_${k}_1" value="${SET.ref[k][1]}"></div>`).join('');
+  $('#crewList').innerHTML=(CREW.members||[]).map(x=>`<div class="frow"><div><b>${esc(x.name)}</b><small>${esc(x.job||'')}${x.job?' · ':''}${x.on===false?'schläft':'im Dienst'}</small></div><button data-duty="${esc(x.id)}">${x.on===false?'Im Dienst':'Schläft'}</button><button class="warn" data-crewdel="${esc(x.id)}" aria-label="${esc(x.name)} entfernen">✕</button></div>`).join('')||'<div class="empty">Noch niemand eingetragen.</div>';
+}
+$('#setBell').addEventListener('change',e=>{DEV.bell=e.target.checked;saveDev();if(DEV.bell){keepAwake();tone(1);toast('Glocke an – Probeton')}render()});
+$('#setNotif').addEventListener('change',async e=>{if(e.target.checked&&'Notification' in window){const p=await Notification.requestPermission();DEV.notif=p==='granted';if(!DEV.notif)toast('Nicht erlaubt')}else DEV.notif=false;saveDev();render()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-role],[data-nl],[data-duty],[data-crewdel],#refSave,#refReset,#crewAdd,[data-letter],[data-cpl],[data-shl],#ownSave');if(!t)return;const d=t.dataset;
+  if(d.role){DEV.role=DEV.role===d.role?'':d.role;if(DEV.role==='runner')DEV.bell=false;saveDev();render()}
+  else if(d.nl){SET={...SET,napLead:Math.min(15,Math.max(1,SET.napLead+(+d.nl)))};put('app/settings',SET);render()}
+  else if(d.duty){CREW={...CREW,members:CREW.members.map(x=>x.id===d.duty?{...x,on:x.on===false}:x)};put('app/crew',CREW);render()}
+  else if(d.crewdel){CREW={...CREW,members:CREW.members.filter(x=>x.id!==d.crewdel)};put('app/crew',CREW);render()}
+  else if(t.id==='refSave'){const ref={};for(const[k]of REFK){const a=+$('#ref_'+k+'_0').value,b=+$('#ref_'+k+'_1').value;if(!(a>=0&&b>a)){toast('Bitte «von» kleiner als «bis»');return}ref[k]=[a,b]}SET={...SET,ref};put('app/settings',SET);toast('Richtwerte gespeichert')}
+  else if(t.id==='refReset'){SET={...SET,ref:{...REF0}};put('app/settings',SET);$('#refF').innerHTML='';render();toast('Startwerte gesetzt')}
+  else if(t.id==='crewAdd'){const n=$('#crewName').value.trim();if(!n){$('#crewName').focus();return}CREW={...CREW,members:[...(CREW.members||[]),{id:uid('c'),name:n,job:$('#crewJob').value.trim(),on:true}]};put('app/crew',CREW);$('#crewName').value='';$('#crewJob').value='';render()}
+  else if(d.letter)openLetter();
+  else if(d.cpl){const u=letterLink();navigator.clipboard.writeText(u).then(()=>toast('Link kopiert'),()=>toast('Bitte den Link markieren und kopieren'))}
+  else if(d.shl){navigator.share({title:'Ein Brief fürs Tief',text:'Schreib mir einen Brief für das Tief im Backyard Ultra:',url:letterLink()}).catch(()=>{})}
+  else if(t.id==='ownSave'){const v=$('#ownL').value.trim(),own=letters.find(l=>l.own);if(!v){if(own)letterDel('self');toast('Gelöscht');return}
+    letterPut({id:'self',own:true,from:'Du selbst',text:v,t:Date.now(),opened:own&&own.opened||0});$('#ownL').blur();toast('Dein Brief ist gespeichert')}
+});
+
+/* Briefe fürs Tief */
+async function briefCode(){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEAM+':brief'));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)}
+const letterPut=o=>BB?BB.set('letters/'+o.id,o):LB.set('brief/letters/'+o.id,o);
+const letterDel=id=>BB?BB.del('letters/'+id):LB.del('brief/letters/'+id);
+const letterLink=()=>BCODE?location.origin+location.pathname+'?brief='+BCODE:'';
+const sortL=a=>a.filter(Boolean).sort((x,y)=>(y.own?1:0)-(x.own?1:0)||x.t-y.t);
+function watchLetters(local){
+  if(local||!(window.crypto&&crypto.subtle)){LB.coll('brief/letters',a=>{letters=sortL(a);render()});return}
+  briefCode().then(c=>{BCODE=c;BB=fbBackend(c);if(BB)BB.coll('letters',a=>{letters=sortL(a);render()});render()}).catch(()=>{});
+}
+function renderLetters(){const el=$('#letters');if(el.contains(document.activeElement))return;
+  const own=letters.find(l=>l.own),others=letters.filter(l=>!l.own),un=others.filter(l=>!l.opened).length,link=letterLink();
+  el.innerHTML=`<p style="margin-top:0">Wenn es nachts hart wird, öffnet die Crew einen Brief und liest ihn dir vor. Oder du tippst unterwegs auf «💌 Brief lesen».</p>
+  <h4>Dein 3-Uhr-Brief an dich selbst</h4><p class="mute small" style="margin-top:0">Wann ist Aufhören okay? Was hilft dir im Tief? Warum machst du das?</p>
+  <textarea id="ownL" rows="4" placeholder="z.B. Du hörst nur auf, wenn du verletzt bist. Iss etwas, zieh dich warm an, denk nur an die nächste Runde.">${esc(own?own.text:'')}</textarea>
+  <div class="btns" style="margin-top:8px"><button id="ownSave" class="pri">Speichern</button></div>
+  <h4>Briefe von Familie &amp; Freunden</h4><p style="margin-top:0"><b>${others.length}</b> ${others.length===1?'Brief':'Briefe'} erhalten${others.length?` · ${un} noch verschlossen`:''}. Den Inhalt siehst du erst, wenn ein Brief geöffnet wird.</p>
+  ${link?`<p class="mute small">Schick diesen Link an Familie und Freunde. Damit können sie nur einen Brief schreiben, sonst sehen sie nichts von der App.</p><code class="lnkc">${esc(link)}</code><div class="btns" style="margin-top:8px"><button data-cpl="1" class="pri">Link kopieren</button>${navigator.share?'<button data-shl="1">Teilen</button>':''}</div>`:'<p class="mute small">Der Link für Familie und Freunde erscheint, sobald die Geräte verbunden sind (Team → Verbinden).</p>'}`}
+function openLetter(){
+  if(!letters.length){toast('Noch keine Briefe. Unter Home → Briefe fürs Tief');return}
+  const un=letters.filter(l=>!l.opened);let l=un.find(x=>x.own)||un[Math.floor(Math.random()*un.length)];const again=!l;if(!l)l=letters[Math.floor(Math.random()*letters.length)];
+  if(!l.opened){l={...l,opened:Date.now(),lap:cur()};letterPut(l)}
+  const left=letters.filter(x=>!x.opened&&x.id!==l.id).length;
+  $('#ltB').innerHTML=`${again?'<p class="mute small">Alle Briefe sind gelesen. Hier nochmals einer.</p>':''}<div class="ltr"><p class="ltt">${esc(l.text).replace(/\n/g,'<br>')}</p><p class="ltf">– ${esc(l.from||'Jemand, der an dich glaubt')}</p></div>${left?`<p class="mute small">Noch ${left} ungeöffnet.</p>`:''}`;
+  const d=$('#letter');if(!d.open)d.showModal()}
+$('#ltX').addEventListener('click',()=>$('#letter').close());
+function briefMode(){
+  BRIEF_ON=true;document.body.className='briefm';const p=$('#briefPage');p.hidden=false;
+  const bb=fbBackend(BRIEF);
+  p.innerHTML=`<div class="wrap"><div class="hero" style="margin-top:20px"><span class="kick">Backyard Ultra</span><b class="hname">💌 Ein Brief fürs Tief</b><p class="hsub">Beim Backyard Ultra läuft man jede Stunde 6.7 km, so lange, bis nur noch eine Person übrig ist. Irgendwann in der Nacht kommt ein Tief. Dann öffnet die Crew einen Brief und liest ihn vor. Schreib etwas, das Mut macht.</p></div>
+  <div class="card" id="bfC"><label for="bfFrom" style="margin-top:0">Dein Name</label><input id="bfFrom" maxlength="40" placeholder="z.B. Mama, Lea, Onkel Tom"><label for="bfText">Dein Brief</label><textarea id="bfText" rows="8" maxlength="2000" placeholder="Was möchtest du sagen, wenn es schwer wird?"></textarea><div class="btns"><button id="bfSend" class="pri" style="width:100%;min-height:54px">Brief verschlossen abschicken</button></div><p class="mute small">Der Brief bleibt verschlossen, bis er gebraucht wird. Du kannst auch mehrere schreiben.</p></div></div>`;
+  if(!bb)$('#bfC').insertAdjacentHTML('afterbegin','<div class="hint" style="margin:0 0 10px">Die Verbindung klappt gerade nicht. Bitte später nochmals versuchen.</div>');
+  $('#bfSend').addEventListener('click',()=>{const text=$('#bfText').value.trim();if(!text){$('#bfText').focus();return}if(!bb){toast('Keine Verbindung');return}
+    const o={id:uid('l'),from:$('#bfFrom').value.trim()||'Jemand, der an dich glaubt',text,t:Date.now(),opened:0};bb.set('letters/'+o.id,o);
+    $('#bfC').innerHTML='<h3 style="margin-top:0">Danke! 💌</h3><p>Dein Brief ist verschlossen angekommen. Er wird geöffnet, wenn es schwer wird.</p><button class="pri" id="bfMore">Noch einen Brief schreiben</button>';$('#bfMore').addEventListener('click',briefMode)})}
+
+/* Live-Link auf Home */
+function renderLiveCard(){const c=$('#liveCard');c.hidden=!race||!!race.end;if(c.hidden)return;
+  $('#liveCur').innerHTML=okUrl(race.live)?`Gespeichert: <a href="${esc(race.live)}" target="_blank" rel="noopener noreferrer">Live-Karte öffnen</a> · Für einen neuen Link einfach den neuen einfügen.`:'Noch kein Link gespeichert.'}
+
+/* Essen-Kompass: mehr, passt oder weniger */
+function compassHTML(items,now,el){if(el<1)return'';const w=Math.min(3,el),win=items.filter(i=>i._t>now-w*H),prev=items.filter(i=>i._t<=now-w*H&&i._t>now-2*w*H);
+  const rows=[['kh','carbs','Kohlenhydrate','g'],['na','na','Natrium','mg'],['wa','water','Wasser','ml']].map(([k,f,l,u])=>{const v=sumK(win,f)/w,[a,b]=SET.ref[k];
+    const st=v<a?['mehr','⬆','lo']:v>b?['weniger','⬇','hi']:['passt','✓','ok'];const pv=el>=2*w?sumK(prev,f)/w:null;
+    const tr=pv==null?'':v>pv*1.15+1?' · steigt':v<pv*.85-1?' · sinkt':' · gleich';
+    return`<div class="cmp ${st[2]}"><span>${l}</span><b>${Math.round(v)} ${u}/Std</b><em>${st[1]} ${st[0]}</em><small>Richtwert ${a}–${b}${tr}</small></div>`}).join('');
+  return`<h4 style="margin:14px 0 6px">🧭 Essen-Kompass</h4><div class="cmpg">${rows}</div><p class="mute small" style="margin:6px 0 0">Letzte ${w<3?Math.round(w*60)+' Min':'3 Std'} pro Stunde. Richtwerte unter ⚙️ Einstellungen.</p>`}
+
+/* Mehr Statistik: Verlauf pro Runde */
+function miniBars(vals,lab,unit,band,col){
+  if(!vals.length)return'';const W=320,Hh=96,mx=Math.max(...vals.map(x=>x[1]),band?band[1]*1.15:0,1),bw=(W-30)/vals.length,Y=v=>Hh-16-Math.max(0,v)/mx*(Hh-26);
+  let g=vals.map(([n,v],i)=>`<rect x="${(26+i*bw+bw*.15).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${Math.max(0,Hh-16-Y(v)).toFixed(1)}" rx="2" style="fill:${col}"><title>Runde ${n}: ${Math.round(v)} ${unit}</title></rect>`).join('');
+  if(band)g+=band.map(b=>`<line x1="26" x2="${W-4}" y1="${Y(b).toFixed(1)}" y2="${Y(b).toFixed(1)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".45"/>`).join('');
+  g+=`<text x="0" y="12" font-size="11" fill="currentColor" opacity=".7">${Math.round(mx)}</text><text x="0" y="${Hh-16}" font-size="11" fill="currentColor" opacity=".7">0</text>`;
+  const step=Math.max(1,Math.ceil(vals.length/8));vals.forEach(([n],i)=>{if(i%step===0)g+=`<text x="${(26+i*bw+bw/2).toFixed(1)}" y="${Hh-2}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${n}</text>`});
+  const av=vals.reduce((s,x)=>s+x[1],0)/vals.length;
+  return`<div class="mb"><div class="mbh"><b>${lab}</b><span class="mute small">Ø ${Math.round(av)} ${unit}</span></div><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lab)} pro Runde">${g}</svg></div>`}
+function trendHTML(){const a=lapArr();if(!a.length)return'<div class="empty">Noch keine Runden.</div>';
+  const per=k=>a.map(l=>[l.n,tot(l.items)[k]]),R=SET.ref;
+  let h='<div class="mbg">'+miniBars(per('kcal'),'Kalorien','kcal',null,'#ff5a1f')+miniBars(per('carbs'),'Kohlenhydrate','g',R.kh,'#d99a00')+miniBars(per('na'),'Natrium','mg',R.na,'#2f7de1')+miniBars(per('water'),'Wasser','ml',R.wa,'#1aa37a')+miniBars(per('caf'),'Koffein','mg',null,'#7a4cc2');
+  const pz=a.filter(l=>l.fin).map(l=>[l.n,Math.max(0,pauseOf(race,l)/60000)]);if(pz.length)h+=miniBars(pz,'Pause im Zelt','Min',null,'#69716d');
+  h+='</div>';const dn=naps.filter(x=>x.end);
+  if(dn.length)h+=`<p style="margin:12px 0 0">😴 Geschlafen: <b>${hmDur(dn.reduce((s,x)=>s+x.end-x.start,0))}</b> in ${dn.length} ${dn.length===1?'Nickerchen':'Nickerchen'} (${dn.map(x=>hm(x.start)).join(', ')})</p>`;
+  return h}
+
 /* boot */
 function watchRace(id){
   if(gps&&id!==rid)gpsToggle();
-  subs.forEach(unsub);subs=[];laps={};msgs=[];prep={};trks={};live=null;sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;mapFit='';
+  subs.forEach(unsub);subs=[];naps=[];laps={};msgs=[];prep={};trks={};live=null;sel=null;seen=null;rid=id;race=races.find(r=>r.id===id)||null;mapFit='';
   if(!id){render();return}
   subs.push(B.coll(`races/${id}/laps`,a=>{laps={};a.forEach(l=>{if(l&&l.n)laps['L'+l.n]=l});render()}));
   subs.push(B.coll(`races/${id}/msgs`,a=>{msgs=a.filter(Boolean);checkNew();render()}));
   subs.push(B.coll(`races/${id}/prep`,a=>{prep={};a.forEach(p=>{if(p&&p.n)prep['S'+p.n]=p});render()}));
   subs.push(B.coll(`races/${id}/trk`,a=>{trks={};a.forEach(t=>{if(t&&t.n)trks['L'+t.n]=t});if(view==='auswertung'||$('#lp').open)render()}));
+  subs.push(B.coll(`races/${id}/naps`,a=>{naps=a.filter(Boolean).sort((x,y)=>x.start-y.start);render()}));
   subs.push(B.doc(`races/${id}/live/now`,d=>{live=d;if(view==='crew'||view==='strecke')render()}));
 }
 function start(b,local){
@@ -1691,9 +1916,12 @@ function start(b,local){
   B.coll('plan',a=>{plan=a.filter(Boolean);render()});
   B.coll('pack',a=>{pack=a.filter(Boolean);render()});
   B.coll('races',a=>{races=a.filter(Boolean);race=races.find(r=>r.id===rid)||null;render()});
+  B.doc('app/settings',d=>{SET=normSet(d);render()});
+  B.doc('app/crew',d=>{CREW=d&&d.members?d:{members:[],note:''};render()});
+  watchLetters(local);
   B.doc('app/current',d=>{const id=d&&d.raceId||null;if(id!==rid)watchRace(id);else render()});
 }
-{const fb=fbBackend();start(fb||LB,!fb)}
+if(BRIEF&&!TEAM)briefMode();else{const fb=fbBackend();start(fb||LB,!fb)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 window.addEventListener('beforeunload',e=>{if(running()||gps){e.preventDefault();e.returnValue=''}});
