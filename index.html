@@ -1228,9 +1228,9 @@ function renderTeam(){
   if(!TEAM||isLocal){
     t.innerHTML=`<div class="card"><h3>Team erstellen</h3><p class="mute">${TEAM?'Sync konnte nicht starten (kein Netz beim ersten Laden?). Seite mit Internet neu laden.':'Am besten auf dem Tablet. Danach erscheinen drei QR-Codes, die du mit den anderen Geräten scannst.'}</p>
       <button id="tNew" class="pri">Team erstellen</button>
-      <label for="tCode">Oder Team-Code eingeben</label><div class="row"><input id="tCode" autocomplete="off"><button id="tJoin">Verbinden</button></div></div>`;
+      <label for="tCode">Oder Team-Link bzw. Code einfügen</label><div class="row"><input id="tCode" autocomplete="off" placeholder="Team-Link hier einfügen"><button id="tJoin">Verbinden</button></div></div>`;
     $('#tNew').addEventListener('click',()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);go([...a].map(b=>b.toString(16).padStart(2,'0')).join(''))});
-    $('#tJoin').addEventListener('click',()=>{const c=$('#tCode').value.trim();if(c.length<20){toast('Code zu kurz');return}go(c)});
+    $('#tJoin').addEventListener('click',()=>{let c=$('#tCode').value.trim();const mm=c.match(/team=([0-9A-Za-z_%-]{20,})/);if(mm)c=decodeURIComponent(mm[1]);if(c.length<20){toast('Code zu kurz');return}go(c)});
     return;
   }
   const base=location.origin+location.pathname+'?team='+encodeURIComponent(TEAM);
