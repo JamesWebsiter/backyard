@@ -1959,7 +1959,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('#pushOn,#p
 async function briefCode(){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEAM+':brief'));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40)}
 const letterPut=o=>BB?BB.set('letters/'+o.id,o):LB.set('brief/letters/'+o.id,o);
 const letterDel=id=>BB?BB.del('letters/'+id):LB.del('brief/letters/'+id);
-const letterLink=()=>BCODE?location.origin+location.pathname+'?brief='+BCODE:'';
+const letterLink=()=>BCODE?new URL('brief.html?c='+BCODE,location.href).href:'';
 const sortL=a=>a.filter(Boolean).sort((x,y)=>(y.own?1:0)-(x.own?1:0)||x.t-y.t);
 function watchLetters(local){
   if(local||!(window.crypto&&crypto.subtle)){LB.coll('brief/letters',a=>{letters=sortL(a);render()});return}
@@ -2273,7 +2273,7 @@ function start(b,local){
   watchLetters(local);
   B.doc('app/current',d=>{const id=d&&d.raceId||null;if(id!==rid)watchRace(id);else render()});
 }
-if(BRIEF)briefMode();else{const fb=fbBackend();start(fb||LB,!fb)}
+if(BRIEF)location.replace('brief.html?c='+encodeURIComponent(BRIEF));else{const fb=fbBackend();start(fb||LB,!fb)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 window.addEventListener('beforeunload',e=>{if(running()||gps){e.preventDefault();e.returnValue=''}});
