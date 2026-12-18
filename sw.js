@@ -1,6 +1,6 @@
-// Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
-// fällt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurück.
-const C = 'backyard-v17';
+﻿// Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
+// fÃ¤llt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurÃ¼ck.
+const C = 'backyard-v18';
 const PCFG = 'byu-push-cfg'; // Push-Einstellungen von der Seite (Worker-URL, Team-Hash, Rolle)
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
@@ -33,7 +33,7 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// Web Push: kommt auch bei gesperrtem Handy. Inhalt ist verschlüsselt dabei;
+// Web Push: kommt auch bei gesperrtem Handy. Inhalt ist verschlÃ¼sselt dabei;
 // falls nicht, wird die letzte Nachricht beim Push-Worker abgeholt.
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
