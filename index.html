@@ -562,7 +562,7 @@ dialog .in{padding:20px}
 
 <section id="v-pack" class="view">
   <div class="card">
-    <div class="msgf" style="margin-top:0"><input id="pkText" maxlength="80" placeholder="Neuer Gegenstand" aria-label="Neuer Gegenstand"><button id="pkAdd">Hinzufügen</button></div>
+    <div class="msgf" style="margin-top:0"><input id="pkText" maxlength="80" placeholder="Neuer Gegenstand" aria-label="Neuer Gegenstand"><select id="pkCat" aria-label="Bereich" style="max-width:9.5em"><option value="">Ausrüstung</option><option>Nutrition</option></select><button id="pkAdd">Hinzufügen</button></div>
     <p class="mute" id="pkCount"></p>
     <div id="pkList"></div>
   </div>
@@ -1211,8 +1211,10 @@ function renderPlan(){
 function renderPack(){
   const ps=[...pack].sort((a,b)=>(a.done-b.done)||(a.o||0)-(b.o||0)),d=pack.filter(p=>p.done).length;
   $('#pkCount').textContent=pack.length?`${d} von ${pack.length} eingepackt`:'';
-  $('#pkList').innerHTML=ps.length?ps.map(p=>`<div class="frow${p.done?' done':''}"><input type="checkbox" data-pk="${esc(p.id)}"${p.done?' checked':''} aria-label="${esc(p.text)} eingepackt"><div><b>${esc(p.text)}</b></div><button data-pkd="${esc(p.id)}" class="warn" aria-label="${esc(p.text)} löschen">✕</button></div>`).join(''):'<div class="empty">Noch leer. Übernimm die Vorschlagsliste oder füge eigene Dinge hinzu.</div>';
-  $('#pkSeed').hidden=pack.length>0;
+  const row=p=>`<div class="frow${p.done?' done':''}"><input type="checkbox" data-pk="${esc(p.id)}"${p.done?' checked':''} aria-label="${esc(p.text)} eingepackt"><div><b>${esc(p.text)}</b></div><button data-pkd="${esc(p.id)}" class="warn" aria-label="${esc(p.text)} löschen">✕</button></div>`;
+  const cats=[...new Set(ps.map(p=>p.cat||''))].sort((a,b)=>(a==='')?-1:(b==='')?1:a.localeCompare(b,'de'));
+  $('#pkList').innerHTML=ps.length?(cats.length>1||cats[0]?cats.map(c=>{const g=ps.filter(p=>(p.cat||'')===c);return`<h4 style="margin:14px 0 6px">${c==='Nutrition'?'🍽️ ':''}${esc(c||'Ausrüstung')} <span class="mute small">${g.filter(p=>p.done).length}/${g.length}</span></h4>`+g.map(row).join('')}).join(''):ps.map(row).join('')):'<div class="empty">Noch leer. Übernimm die Vorschlagsliste oder füge eigene Dinge hinzu.</div>';
+  $('#pkSeed').hidden=pack.some(p=>!p.cat);
 }
 function renderRennen(){
   $('#raceSel').innerHTML=races.length?[...races].sort((a,b)=>b.start-a.start).map(r=>`<option value="${esc(r.id)}"${r.id===rid?' selected':''}>${esc(r.name)} · ${esc(new Date(r.start).toLocaleDateString('de-CH'))}</option>`).join(''):'<option value="">Noch kein Rennen</option>';
@@ -1638,8 +1640,8 @@ $('#plPrint').addEventListener('click',()=>{
   $('#print').innerHTML=`<h1>Stopp-Plan${race?' · '+esc(race.name):''}</h1><p>Was die Crew nach jeder Runde bereitlegt.</p><h3>Regeln</h3><ul>${ps.map(r=>`<li>${esc(r.text)}: ${esc(ruleTxt(r))}</li>`).join('')}</ul><table><thead><tr><th>Stopp</th><th>Bereitlegen</th><th>✓</th></tr></thead><tbody>${rows}</tbody></table>`;
   window.print();
 });
-function addPack(text,o){const p={id:uid('k'),text,done:false,o:o??Date.now()};put('pack/'+p.id,p)}
-$('#pkAdd').addEventListener('click',()=>{const v=$('#pkText').value.trim();if(!v)return;addPack(v);$('#pkText').value=''});
+function addPack(text,o,cat){const p={id:uid('k'),text,done:false,o:o??Date.now(),...(cat?{cat}:{})};put('pack/'+p.id,p)}
+$('#pkAdd').addEventListener('click',()=>{const v=$('#pkText').value.trim();if(!v)return;addPack(v,undefined,$('#pkCat').value);$('#pkText').value=''});
 $('#pkText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#pkAdd').click()}});
 $('#pkSeed').addEventListener('click',()=>{PACK_SEED.forEach((t,i)=>addPack(t,i));toast('Vorschlagsliste übernommen')});
 $('#pkReset').addEventListener('click',()=>{pack.filter(p=>p.done).forEach(p=>put('pack/'+p.id,{...p,done:false}));toast('Häkchen entfernt')});
