@@ -1,6 +1,6 @@
 // Offline-Cache: holt immer zuerst die neueste Version aus dem Netz,
 // fällt nach 4 Sekunden oder ohne Netz auf die gespeicherte Kopie zurück.
-const C = 'backyard-v15';
+const C = 'backyard-v16';
 const PCFG = 'byu-push-cfg'; // Push-Einstellungen von der Seite (Worker-URL, Team-Hash, Rolle)
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

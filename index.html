@@ -752,7 +752,7 @@ const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_
 const qsp=new URLSearchParams(location.search);
 let TEAM=(qsp.get('team')||'').trim();
 try{if(TEAM)localStorage.setItem('byu-team',TEAM);else TEAM=localStorage.getItem('byu-team')||''}catch(x){}
-if(TEAM&&!qsp.get('team'))history.replaceState(null,'','?team='+encodeURIComponent(TEAM)+location.hash);
+if(TEAM&&!qsp.get('team')&&!qsp.get('brief'))history.replaceState(null,'','?team='+encodeURIComponent(TEAM)+location.hash);
 function fbBackend(code){
   code=code||TEAM;
   if(!CFG||code.length<20||!window.firebase)return null;
@@ -2273,7 +2273,7 @@ function start(b,local){
   watchLetters(local);
   B.doc('app/current',d=>{const id=d&&d.raceId||null;if(id!==rid)watchRace(id);else render()});
 }
-if(BRIEF&&!TEAM)briefMode();else{const fb=fbBackend();start(fb||LB,!fb)}
+if(BRIEF)briefMode();else{const fb=fbBackend();start(fb||LB,!fb)}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 window.addEventListener('beforeunload',e=>{if(running()||gps){e.preventDefault();e.returnValue=''}});
